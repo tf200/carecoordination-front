@@ -2,15 +2,15 @@
 
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Plus, 
-  Search, 
-  Download, 
-  Calendar, 
-  CheckCircle, 
-  Clock, 
-  AlertCircle, 
-  FileSpreadsheet, 
+import {
+  Plus,
+  Search,
+  Download,
+  Calendar,
+  CheckCircle,
+  Clock,
+  AlertCircle,
+  FileSpreadsheet,
   FileText,
   User,
   Users,
@@ -59,97 +59,26 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { IntakeDialog } from "./_components/intake-dialog";
 
-// Types
-interface Intake {
-  id: string;
-  clientNaam: string;
-  clientEmail: string;
-  clientPhone: string;
-  intakeDatum: string;
-  intakeTijd: string;
-  status: "gepland" | "afgerond" | "in_afwachting" | "geannuleerd";
-  coordinator: string;
-  locatie: string;
-  locatieType: "beschermd_wonen" | "zelfstandig_wonen" | "ambulant";
-  rapportStatus: "compleet" | "ontbreekt" | "in_behandeling" | "goedgekeurd";
-  urgency: "hoog" | "medium" | "laag";
-  duration: number; // in minutes
-  notes: string;
-  followUpDate?: string;
-  createdAt: string;
-}
+import { Intake, IntakeStatus } from "./types";
 
 // Configuration objects
-const statusConfig = {
-  gepland: { 
-    label: "Gepland", 
-    variant: "default" as const, 
-    icon: Calendar, 
-    color: "text-blue-400",
-    bgColor: "bg-blue-500/10",
-    borderColor: "border-blue-500/30"
-  },
-  afgerond: { 
-    label: "Afgerond", 
-    variant: "default" as const, 
-    icon: CheckCircle, 
-    color: "text-green-400",
-    bgColor: "bg-green-500/10",
-    borderColor: "border-green-500/30"
-  },
-  in_afwachting: { 
-    label: "In Afwachting", 
-    variant: "secondary" as const, 
-    icon: Clock, 
+const statusConfig: Record<IntakeStatus, { label: string; variant: "default" | "secondary" | "destructive" | "outline"; icon: any; color: string; bgColor: string; borderColor: string }> = {
+  pending: {
+    label: "In Afwachting",
+    variant: "secondary",
+    icon: Clock,
     color: "text-amber-400",
     bgColor: "bg-amber-500/10",
     borderColor: "border-amber-500/30"
   },
-  geannuleerd: { 
-    label: "Geannuleerd", 
-    variant: "destructive" as const, 
-    icon: AlertCircle, 
-    color: "text-red-400",
-    bgColor: "bg-red-500/10",
-    borderColor: "border-red-500/30"
-  },
-};
-
-const rapportStatusConfig = {
-  compleet: { 
-    label: "Compleet", 
-    variant: "default" as const, 
+  completed: {
+    label: "Afgerond",
+    variant: "default",
+    icon: CheckCircle,
     color: "text-green-400",
     bgColor: "bg-green-500/10",
-    icon: FileCheck
+    borderColor: "border-green-500/30"
   },
-  ontbreekt: { 
-    label: "Ontbreekt", 
-    variant: "destructive" as const, 
-    color: "text-red-400",
-    bgColor: "bg-red-500/10",
-    icon: FileX
-  },
-  in_behandeling: { 
-    label: "In Behandeling", 
-    variant: "secondary" as const, 
-    color: "text-amber-400",
-    bgColor: "bg-amber-500/10",
-    icon: Clock
-  },
-  goedgekeurd: { 
-    label: "Goedgekeurd", 
-    variant: "default" as const, 
-    color: "text-emerald-400",
-    bgColor: "bg-emerald-500/10",
-    icon: CheckCircle
-  },
-};
-
-const urgencyConfig = {
-  hoog: { label: "Hoog", color: "text-red-400", bgColor: "bg-red-500/10" },
-  medium: { label: "Medium", color: "text-amber-400", bgColor: "bg-amber-500/10" },
-  laag: { label: "Laag", color: "text-blue-400", bgColor: "bg-blue-500/10" },
 };
 
 // Generate dummy data
@@ -158,34 +87,33 @@ const generateDummyData = (): Intake[] => {
   const lastNames = ["de Vries", "Jansen", "van den Berg", "Bakker", "Visser", "Smit", "Meijer", "de Boer", "Mulder", "de Groot"];
   const coordinators = ["Dr. Sarah van der Berg", "Dr. Mohammed El-Amin", "Drs. Linda Bakker", "Dr. Thomas de Vries"];
   const locations = ["De Haven, Rotterdam", "Zonnewende, Amsterdam", "Begeleid Wonen Noord, Utrecht", "Zelfstandig Plus, Den Haag"];
-  const locationTypes = ["beschermd_wonen", "zelfstandig_wonen", "ambulant"] as const;
-  const statuses = ["gepland", "afgerond", "in_afwachting", "geannuleerd"] as const;
-  const rapportStatuses = ["compleet", "ontbreekt", "in_behandeling", "goedgekeurd"] as const;
-  const urgencies = ["hoog", "medium", "laag"] as const;
+  const statuses: IntakeStatus[] = ["pending", "completed"];
 
   return Array.from({ length: 30 }, (_, i) => {
     const intakeDate = new Date(Date.now() + Math.random() * 30 * 24 * 60 * 60 * 1000);
-    const createdAt = new Date(Date.now() - Math.random() * 90 * 24 * 60 * 60 * 1000);
-    
+    const updatedAt = new Date(Date.now() - Math.random() * 90 * 24 * 60 * 60 * 1000);
+
+    const coordinatorName = coordinators[Math.floor(Math.random() * coordinators.length)];
+    const [coordFirst, ...coordLastParts] = coordinatorName.split(" ");
+    const coordLast = coordLastParts.join(" ");
+
     return {
       id: `INT-${String(i + 1).padStart(3, '0')}`,
-      clientNaam: `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`,
-      clientEmail: `client${i + 1}@example.com`,
-      clientPhone: `06-${Math.floor(10000000 + Math.random() * 90000000)}`,
-      intakeDatum: intakeDate.toLocaleDateString('nl-NL'),
-      intakeTijd: `${Math.floor(8 + Math.random() * 9)}:${['00', '15', '30', '45'][Math.floor(Math.random() * 4)]}`,
+      registrationFormId: `REG-${String(i + 1).padStart(3, '0')}`,
+      intakeDate: intakeDate.toISOString(),
+      intakeTime: `${Math.floor(8 + Math.random() * 9)}:${['00', '15', '30', '45'][Math.floor(Math.random() * 4)]}`,
+      locationId: `LOC-${Math.floor(Math.random() * 10)}`,
+      coordinatorId: `COORD-${Math.floor(Math.random() * 5)}`,
+      mainProvider: "ZorgInstelling BV",
+      updatedAt: updatedAt.toISOString(),
+      clientFirstName: firstNames[Math.floor(Math.random() * firstNames.length)],
+      clientLastName: lastNames[Math.floor(Math.random() * lastNames.length)],
+      clientBSN: `${Math.floor(100000000 + Math.random() * 900000000)}`,
+      organizationName: "Verwijzende Instantie X",
+      locationName: locations[Math.floor(Math.random() * locations.length)],
+      coordinatorFirstName: coordFirst,
+      coordinatorLastName: coordLast,
       status: statuses[Math.floor(Math.random() * statuses.length)],
-      coordinator: coordinators[Math.floor(Math.random() * coordinators.length)],
-      locatie: locations[Math.floor(Math.random() * locations.length)],
-      locatieType: locationTypes[Math.floor(Math.random() * locationTypes.length)],
-      rapportStatus: rapportStatuses[Math.floor(Math.random() * rapportStatuses.length)],
-      urgency: urgencies[Math.floor(Math.random() * urgencies.length)],
-      duration: [30, 45, 60, 90][Math.floor(Math.random() * 4)],
-      notes: Math.random() > 0.7 ? "Speciale aandacht nodig voor deze intake" : "",
-      followUpDate: Math.random() > 0.5 
-        ? new Date(intakeDate.getTime() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('nl-NL') 
-        : undefined,
-      createdAt: createdAt.toISOString(),
     };
   });
 };
@@ -203,76 +131,50 @@ const getInitials = (name: string) => {
   return name.split(' ').map(n => n[0]).join('').toUpperCase();
 };
 
-const getLocationTypeConfig = (type: Intake["locatieType"]) => {
-  switch (type) {
-    case "beschermd_wonen":
-      return { label: "Beschermd Wonen", icon: Shield, color: "text-purple-400" };
-    case "zelfstandig_wonen":
-      return { label: "Zelfstandig Wonen", icon: Home, color: "text-blue-400" };
-    case "ambulant":
-      return { label: "Ambulant", icon: Users, color: "text-emerald-400" };
-  }
-};
+
 
 export default function IntakesPage() {
   const [intakes, setIntakes] = useState<Intake[]>(generateDummyData());
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("alle");
-  const [rapportFilter, setRapportFilter] = useState<string>("alle");
-  const [urgencyFilter, setUrgencyFilter] = useState<string>("alle");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedIntake, setSelectedIntake] = useState<Intake | undefined>();
   const [activeTab, setActiveTab] = useState("alle");
 
   // Filter intakes
+  // Filter intakes
   const filteredIntakes = useMemo(() => {
     return intakes.filter((intake) => {
+      const fullName = `${intake.clientFirstName} ${intake.clientLastName}`;
       const matchesSearch =
-        intake.clientNaam.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        intake.locatie.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        intake.coordinator.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        intake.clientEmail.toLowerCase().includes(searchQuery.toLowerCase());
+        fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (intake.locationName || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (intake.coordinatorFirstName || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (intake.coordinatorLastName || "").toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchesStatus = statusFilter === "alle" || intake.status === statusFilter;
-      const matchesRapport = rapportFilter === "alle" || intake.rapportStatus === rapportFilter;
-      const matchesUrgency = urgencyFilter === "alle" || intake.urgency === urgencyFilter;
       const matchesTab = activeTab === "alle" || intake.status === activeTab;
 
-      return matchesSearch && matchesStatus && matchesRapport && matchesUrgency && matchesTab;
+      return matchesSearch && matchesStatus && matchesTab;
     });
-  }, [intakes, searchQuery, statusFilter, rapportFilter, urgencyFilter, activeTab]);
+  }, [intakes, searchQuery, statusFilter, activeTab]);
 
   // Calculate statistics
   const stats = useMemo(() => {
     const totalIntakes = intakes.length;
-    const gepland = intakes.filter(i => i.status === "gepland").length;
-    const afgerond = intakes.filter(i => i.status === "afgerond").length;
-    const inAfwachting = intakes.filter(i => i.status === "in_afwachting").length;
-    const geannuleerd = intakes.filter(i => i.status === "geannuleerd").length;
-    
-    const rapportCompleet = intakes.filter(i => i.rapportStatus === "compleet" || i.rapportStatus === "goedgekeurd").length;
-    const urgentHoog = intakes.filter(i => i.urgency === "hoog").length;
-    
-    const conversionRate = totalIntakes > 0 
-      ? Math.round((afgerond / totalIntakes) * 100)
-      : 0;
-    
-    const avgDuration = totalIntakes > 0
-      ? Math.round(intakes.reduce((sum, i) => sum + i.duration, 0) / totalIntakes)
+    const pending = intakes.filter(i => i.status === "pending").length;
+    const completed = intakes.filter(i => i.status === "completed").length;
+
+    // Calculate conversion rate (completed / total)
+    const conversionRate = totalIntakes > 0
+      ? Math.round((completed / totalIntakes) * 100)
       : 0;
 
     return {
       total: totalIntakes,
-      gepland,
-      afgerond,
-      inAfwachting,
-      geannuleerd,
-      rapportCompleet,
-      urgentHoog,
+      pending,
+      completed,
       conversionRate,
-      avgDuration,
-      rapportPercentage: Math.round((rapportCompleet / totalIntakes) * 100),
-      urgencyPercentage: Math.round((urgentHoog / totalIntakes) * 100),
     };
   }, [intakes]);
 
@@ -288,18 +190,16 @@ export default function IntakesPage() {
 
   const handleExport = (type: "excel" | "pdf") => {
     const dataToExport = filteredIntakes.map((intake) => ({
-      "Client Naam": intake.clientNaam,
-      "Intake Datum": intake.intakeDatum,
-      "Intake Tijd": intake.intakeTijd,
+      "Client Naam": `${intake.clientFirstName} ${intake.clientLastName}`,
+      "Intake Datum": formatDate(intake.intakeDate),
+      "Intake Tijd": intake.intakeTime,
       "Status": statusConfig[intake.status].label,
-      "Coördinator": intake.coordinator,
-      "Locatie": intake.locatie,
-      "Rapport Status": rapportStatusConfig[intake.rapportStatus].label,
-      "Urgentie": urgencyConfig[intake.urgency].label,
+      "Coördinator": `${intake.coordinatorFirstName} ${intake.coordinatorLastName}`,
+      "Locatie": intake.locationName,
     }));
-    
+
     const filename = `intakes-export-${new Date().toISOString().split('T')[0]}`;
-    
+
     alert(`${type === "excel" ? "Excel" : "PDF"} export gestart voor ${dataToExport.length} intakes`);
     console.log("Export data:", dataToExport);
   };
@@ -338,14 +238,14 @@ export default function IntakesPage() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="bg-slate-900 border-slate-700">
-                <DropdownMenuItem 
+                <DropdownMenuItem
                   onClick={() => handleExport("excel")}
                   className="text-slate-300 hover:text-white hover:bg-slate-800"
                 >
                   <FileSpreadsheet className="h-4 w-4 mr-2" />
                   Export naar Excel
                 </DropdownMenuItem>
-                <DropdownMenuItem 
+                <DropdownMenuItem
                   onClick={() => handleExport("pdf")}
                   className="text-slate-300 hover:text-white hover:bg-slate-800"
                 >
@@ -371,7 +271,7 @@ export default function IntakesPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+          className="grid grid-cols-1 md:grid-cols-3 gap-6"
         >
           <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
             <CardContent className="p-6">
@@ -416,37 +316,12 @@ export default function IntakesPage() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-400">Rapporten Compleet</p>
-                  <p className="text-3xl font-bold text-white mt-2">{stats.rapportCompleet}</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${stats.rapportPercentage}%` }}
-                        transition={{ duration: 1, delay: 0.4 }}
-                        className="h-full bg-gradient-to-r from-emerald-500 to-teal-500"
-                      />
-                    </div>
-                    <span className="text-xs text-emerald-400">{stats.rapportPercentage}%</span>
-                  </div>
+                  <p className="text-sm text-slate-400">In Afwachting</p>
+                  <p className="text-3xl font-bold text-white mt-2">{stats.pending}</p>
+                  <p className="text-xs text-slate-500 mt-1">Vereist actie</p>
                 </div>
-                <div className="p-3 rounded-xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20">
-                  <FileCheck className="h-6 w-6 text-emerald-400" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-400">Hoge Urgentie</p>
-                  <p className="text-3xl font-bold text-white mt-2">{stats.urgentHoog}</p>
-                  <p className="text-xs text-slate-500 mt-1">Dringende aandacht nodig</p>
-                </div>
-                <div className="p-3 rounded-xl bg-gradient-to-r from-red-500/20 to-pink-500/20">
-                  <AlertCircle className="h-6 w-6 text-red-400" />
+                <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20">
+                  <Clock className="h-6 w-6 text-amber-400" />
                 </div>
               </div>
             </CardContent>
@@ -460,23 +335,21 @@ export default function IntakesPage() {
           transition={{ delay: 0.15 }}
           className="grid grid-cols-1 lg:grid-cols-3 gap-6"
         >
-          <Card className="lg:col-span-2 bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+          <Card className="lg:col-span-3 bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
             <CardHeader>
               <CardTitle className="text-white">Status Verdeling</CardTitle>
               <CardDescription className="text-slate-400">Overzicht van intake statussen</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 gap-4">
                 {Object.entries({
-                  gepland: stats.gepland,
-                  afgerond: stats.afgerond,
-                  in_afwachting: stats.inAfwachting,
-                  geannuleerd: stats.geannuleerd,
+                  pending: stats.pending,
+                  completed: stats.completed,
                 }).map(([status, count], index) => {
-                  const config = statusConfig[status as keyof typeof statusConfig];
+                  const config = statusConfig[status as IntakeStatus];
                   const Icon = config.icon;
                   const percentage = Math.round((count / stats.total) * 100);
-                  
+
                   return (
                     <motion.div
                       key={status}
@@ -506,37 +379,7 @@ export default function IntakesPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-            <CardHeader>
-              <CardTitle className="text-white">Gemiddelde Duur</CardTitle>
-              <CardDescription className="text-slate-400">Intake gesprek lengte</CardDescription>
-            </CardHeader>
-            <CardContent className="text-center">
-              <div className="text-5xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent mb-4">
-                {stats.avgDuration} min
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-400">Kort (&lt; 30 min)</span>
-                  <span className="text-white">12%</span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-400">Normaal (45-60 min)</span>
-                  <span className="text-white">68%</span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-400">Lang (&gt; 75 min)</span>
-                  <span className="text-white">20%</span>
-                </div>
-              </div>
-              <div className="mt-6 p-3 bg-slate-800/30 rounded-lg border border-slate-700">
-                <div className="flex items-center gap-2 text-sm text-slate-400">
-                  <Zap className="h-4 w-4 text-yellow-400" />
-                  Tip: Langere intakes hebben 30% hogere conversie
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+
         </motion.div>
 
         {/* Filters and Search */}
@@ -556,7 +399,7 @@ export default function IntakesPage() {
                 className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
               />
             </div>
-            
+
             <div className="flex gap-3">
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
@@ -567,41 +410,11 @@ export default function IntakesPage() {
                   <SelectItem value="alle" className="text-white hover:bg-slate-800">
                     Alle statussen
                   </SelectItem>
-                  <SelectItem value="gepland" className="text-white hover:bg-slate-800">
-                    Gepland
-                  </SelectItem>
-                  <SelectItem value="afgerond" className="text-white hover:bg-slate-800">
-                    Afgerond
-                  </SelectItem>
-                  <SelectItem value="in_afwachting" className="text-white hover:bg-slate-800">
+                  <SelectItem value="pending" className="text-white hover:bg-slate-800">
                     In Afwachting
                   </SelectItem>
-                  <SelectItem value="geannuleerd" className="text-white hover:bg-slate-800">
-                    Geannuleerd
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select value={rapportFilter} onValueChange={setRapportFilter}>
-                <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
-                  <FileText className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Rapport" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-700">
-                  <SelectItem value="alle" className="text-white hover:bg-slate-800">
-                    Alle rapporten
-                  </SelectItem>
-                  <SelectItem value="compleet" className="text-white hover:bg-slate-800">
-                    Compleet
-                  </SelectItem>
-                  <SelectItem value="goedgekeurd" className="text-white hover:bg-slate-800">
-                    Goedgekeurd
-                  </SelectItem>
-                  <SelectItem value="in_behandeling" className="text-white hover:bg-slate-800">
-                    In Behandeling
-                  </SelectItem>
-                  <SelectItem value="ontbreekt" className="text-white hover:bg-slate-800">
-                    Ontbreekt
+                  <SelectItem value="completed" className="text-white hover:bg-slate-800">
+                    Afgerond
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -617,29 +430,23 @@ export default function IntakesPage() {
         >
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="bg-slate-800/50 border border-slate-700">
-              <TabsTrigger 
-                value="alle" 
+              <TabsTrigger
+                value="alle"
                 className="data-[state=active]:bg-slate-900 data-[state=active]:text-white"
               >
                 Alle ({stats.total})
               </TabsTrigger>
-              <TabsTrigger 
-                value="gepland" 
-                className="data-[state=active]:bg-blue-500/10 data-[state=active]:text-blue-400"
-              >
-                Gepland ({stats.gepland})
-              </TabsTrigger>
-              <TabsTrigger 
-                value="afgerond" 
-                className="data-[state=active]:bg-green-500/10 data-[state=active]:text-green-400"
-              >
-                Afgerond ({stats.afgerond})
-              </TabsTrigger>
-              <TabsTrigger 
-                value="in_afwachting" 
+              <TabsTrigger
+                value="pending"
                 className="data-[state=active]:bg-amber-500/10 data-[state=active]:text-amber-400"
               >
-                In Afwachting ({stats.inAfwachting})
+                In Afwachting ({stats.pending})
+              </TabsTrigger>
+              <TabsTrigger
+                value="completed"
+                className="data-[state=active]:bg-green-500/10 data-[state=active]:text-green-400"
+              >
+                Afgerond ({stats.completed})
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -667,13 +474,8 @@ export default function IntakesPage() {
             ) : (
               filteredIntakes.map((intake, index) => {
                 const statusConf = statusConfig[intake.status];
-                const rapportConf = rapportStatusConfig[intake.rapportStatus];
-                const urgencyConf = urgencyConfig[intake.urgency];
-                const locationConf = getLocationTypeConfig(intake.locatieType);
                 const StatusIcon = statusConf.icon;
-                const RapportIcon = rapportConf.icon;
-                const LocationIcon = locationConf.icon;
-                const initials = getInitials(intake.clientNaam);
+                const initials = getInitials(`${intake.clientFirstName} ${intake.clientLastName}`);
                 const avatarColors = [
                   "from-purple-600 to-pink-600",
                   "from-blue-600 to-cyan-600",
@@ -681,7 +483,7 @@ export default function IntakesPage() {
                   "from-amber-600 to-orange-600"
                 ];
                 const randomColor = avatarColors[Math.floor(Math.random() * avatarColors.length)];
-                
+
                 return (
                   <motion.div
                     key={intake.id}
@@ -696,7 +498,7 @@ export default function IntakesPage() {
                         <div className="flex">
                           {/* Status Sidebar */}
                           <div className={`w-1.5 ${statusConf.bgColor}`} />
-                          
+
                           {/* Main Content */}
                           <div className="flex-1 p-6">
                             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
@@ -713,37 +515,26 @@ export default function IntakesPage() {
                                       <div>
                                         <div className="flex items-center gap-3 flex-wrap">
                                           <h3 className="text-xl font-semibold text-white group-hover:text-purple-300 transition-colors">
-                                            {intake.clientNaam}
+                                            {intake.clientFirstName} {intake.clientLastName}
                                           </h3>
-                                          <Badge 
-                                            variant="outline" 
+                                          <Badge
+                                            variant="outline"
                                             className={`border ${statusConf.borderColor} ${statusConf.color} gap-1.5 px-3 py-1`}
                                           >
                                             <StatusIcon className="h-3.5 w-3.5" />
                                             {statusConf.label}
                                           </Badge>
-                                          <Badge className={`${urgencyConf.bgColor} ${urgencyConf.color}`}>
-                                            {urgencyConf.label} urgentie
-                                          </Badge>
                                         </div>
                                         <div className="flex items-center gap-4 mt-2 text-sm text-slate-400">
                                           <div className="flex items-center gap-1">
                                             <Calendar className="h-3.5 w-3.5" />
-                                            {intake.intakeDatum} om {intake.intakeTijd}
-                                          </div>
-                                          <div className="flex items-center gap-1">
-                                            <Clock className="h-3.5 w-3.5" />
-                                            {intake.duration} minuten
+                                            {formatDate(intake.intakeDate)} om {intake.intakeTime}
                                           </div>
                                         </div>
                                         <div className="flex items-center gap-2 mt-1">
-                                          <Badge className={`${rapportConf.bgColor} ${rapportConf.color} gap-1.5`}>
-                                            <RapportIcon className="h-3.5 w-3.5" />
-                                            {rapportConf.label}
-                                          </Badge>
                                           <Badge variant="outline" className="border-slate-700 text-slate-400 gap-1.5">
-                                            <LocationIcon className="h-3.5 w-3.5" />
-                                            {locationConf.label}
+                                            <MapPin className="h-3.5 w-3.5" />
+                                            {intake.locationName}
                                           </Badge>
                                         </div>
                                       </div>
@@ -753,29 +544,20 @@ export default function IntakesPage() {
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-3">
                                       <div className="space-y-1">
                                         <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
-                                          <Mail className="h-3.5 w-3.5" />
-                                          Email
-                                        </p>
-                                        <p className="font-semibold text-white truncate">
-                                          {intake.clientEmail}
-                                        </p>
-                                      </div>
-                                      <div className="space-y-1">
-                                        <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
-                                          <Phone className="h-3.5 w-3.5" />
-                                          Telefoon
-                                        </p>
-                                        <p className="font-semibold text-white">
-                                          {intake.clientPhone}
-                                        </p>
-                                      </div>
-                                      <div className="space-y-1">
-                                        <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
                                           <User className="h-3.5 w-3.5" />
                                           Coördinator
                                         </p>
                                         <p className="font-semibold text-white">
-                                          {intake.coordinator}
+                                          {intake.coordinatorFirstName} {intake.coordinatorLastName}
+                                        </p>
+                                      </div>
+                                      <div className="space-y-1">
+                                        <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
+                                          <Building className="h-3.5 w-3.5" />
+                                          Organisatie
+                                        </p>
+                                        <p className="font-semibold text-white">
+                                          {intake.organizationName || "-"}
                                         </p>
                                       </div>
                                       <div className="space-y-1">
@@ -784,30 +566,10 @@ export default function IntakesPage() {
                                           Locatie
                                         </p>
                                         <p className="font-semibold text-white">
-                                          {intake.locatie}
+                                          {intake.locationName}
                                         </p>
                                       </div>
                                     </div>
-
-                                    {/* Notes */}
-                                    {intake.notes && (
-                                      <div className="pt-3 border-t border-slate-800">
-                                        <p className="text-sm font-medium text-slate-400 mb-1">Notities</p>
-                                        <p className="text-sm text-amber-300">{intake.notes}</p>
-                                      </div>
-                                    )}
-
-                                    {/* Follow-up */}
-                                    {intake.followUpDate && (
-                                      <div className="pt-3 border-t border-slate-800">
-                                        <p className="text-sm font-medium text-slate-400 mb-1">
-                                          Opvolging gepland
-                                        </p>
-                                        <p className="text-sm text-emerald-400">
-                                          Vervolggesprek op {intake.followUpDate}
-                                        </p>
-                                      </div>
-                                    )}
                                   </div>
                                 </div>
                               </div>

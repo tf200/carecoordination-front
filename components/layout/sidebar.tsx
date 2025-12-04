@@ -71,9 +71,8 @@ export default function Sidebar() {
       initial={{ x: -100, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className={`flex flex-col h-screen bg-gradient-to-b from-slate-900/90 to-slate-950/90 backdrop-blur-xl border-r border-slate-800 transition-all duration-300 ${
-        isCollapsed ? "w-20" : "w-64"
-      }`}
+      className={`flex flex-col h-screen bg-gradient-to-b from-slate-900/90 to-slate-950/90 backdrop-blur-xl border-r border-slate-800 transition-all duration-300 ${isCollapsed ? "w-20" : "w-64"
+        }`}
     >
       {/* Logo Section */}
       <div className="p-6 border-b border-slate-800">
@@ -89,7 +88,7 @@ export default function Sidebar() {
               </div>
               <div>
                 <h1 className="text-xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
-                  SecurePortal
+                  Zorgcoördinatie
                 </h1>
                 <p className="text-xs text-slate-500">Enterprise Suite</p>
               </div>
@@ -141,7 +140,7 @@ export default function Sidebar() {
               className="flex-1 overflow-hidden"
             >
               <h3 className="font-semibold text-white truncate">John Doe</h3>
-              <p className="text-xs text-slate-400 truncate">Admin • Pro Plan</p>
+              <p className="text-xs text-slate-400 truncate">Admin </p>
             </motion.div>
           )}
         </div>
@@ -186,11 +185,10 @@ export default function Sidebar() {
                     <Link href={item.href}>
                       <Button
                         variant={isActive ? "secondary" : "ghost"}
-                        className={`w-full justify-start h-10 mb-1 relative overflow-hidden ${
-                          isActive
-                            ? "bg-gradient-to-r from-purple-600/20 to-pink-600/20 border border-purple-500/30 text-white"
-                            : "text-slate-400 hover:text-white hover:bg-slate-800/50"
-                        } ${isCollapsed ? "px-2" : "px-3"}`}
+                        className={`w-full justify-start h-10 mb-1 relative overflow-hidden ${isActive
+                          ? "bg-gradient-to-r from-purple-600/20 to-pink-600/20 border border-purple-500/30 text-white"
+                          : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+                          } ${isCollapsed ? "px-2" : "px-3"}`}
                       >
                         <div className="relative flex items-center">
                           <item.icon className="h-4 w-4" />
@@ -268,27 +266,24 @@ export default function Sidebar() {
         <div className="space-y-1">
           <Button
             variant="ghost"
-            className={`w-full justify-start text-slate-400 hover:text-white hover:bg-slate-800/50 ${
-              isCollapsed ? "px-2" : "px-3"
-            }`}
+            className={`w-full justify-start text-slate-400 hover:text-white hover:bg-slate-800/50 ${isCollapsed ? "px-2" : "px-3"
+              }`}
           >
             <Settings className="h-4 w-4" />
             {!isCollapsed && <span className="ml-3 text-sm">Settings</span>}
           </Button>
           <Button
             variant="ghost"
-            className={`w-full justify-start text-slate-400 hover:text-white hover:bg-slate-800/50 ${
-              isCollapsed ? "px-2" : "px-3"
-            }`}
+            className={`w-full justify-start text-slate-400 hover:text-white hover:bg-slate-800/50 ${isCollapsed ? "px-2" : "px-3"
+              }`}
           >
             <HelpCircle className="h-4 w-4" />
             {!isCollapsed && <span className="ml-3 text-sm">Help & Support</span>}
           </Button>
           <Button
             variant="ghost"
-            className={`w-full justify-start text-red-400 hover:text-red-300 hover:bg-red-900/20 ${
-              isCollapsed ? "px-2" : "px-3"
-            }`}
+            className={`w-full justify-start text-red-400 hover:text-red-300 hover:bg-red-900/20 ${isCollapsed ? "px-2" : "px-3"
+              }`}
           >
             <LogOut className="h-4 w-4" />
             {!isCollapsed && <span className="ml-3 text-sm">Logout</span>}

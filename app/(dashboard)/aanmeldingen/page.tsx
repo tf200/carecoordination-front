@@ -2,18 +2,18 @@
 
 import { useMemo, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Plus, 
-  Search, 
-  Download, 
-  FileText, 
-  CheckCircle, 
-  XCircle, 
-  Clock, 
-  FileSpreadsheet, 
-  Edit, 
-  Eye, 
-  AlertCircle, 
+import {
+  Plus,
+  Search,
+  Download,
+  FileText,
+  CheckCircle,
+  XCircle,
+  Clock,
+  FileSpreadsheet,
+  Edit,
+  Eye,
+  AlertCircle,
   Calendar,
   Filter,
   ChevronDown,
@@ -59,74 +59,59 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import MainLayout from "@/components/layout/main-layout";
-import {AanmeldingDialog} from "./_components/aanmelding-dialog";
-// Types
+import { AanmeldingDialog } from "./_components/aanmelding-dialog";
+// Types - matches Go backend ListRegistrationFormsResponse struct
 interface Registration {
   id: string;
-  client_first_name: string;
-  client_last_name: string;
-  client_email: string;
-  client_phone_number: string;
-  application_date: string;
-  form_status: "pending" | "approved" | "rejected";
-  referrer_organization: string;
-  referrer_first_name: string;
-  referrer_last_name: string;
-  referrer_phone_number: string;
-  referrer_email: string;
-  risk_count: number;
-  document_referral: boolean;
-  document_id_copy: boolean;
-  document_psychiatric_report: boolean;
-  document_diagnosis: boolean;
-  document_education_report: boolean;
-  document_safety_plan: boolean;
-  document_action_plan: boolean;
+  firstName: string;
+  lastName: string;
+  bsn: string;
+  dateOfBirth: string; // ISO date string from Go time.Time
+  refferingOrgId: string | null;
+  orgName: string | null;
+  orgContactPerson: string | null;
+  orgPhoneNumber: string | null;
+  orgEmail: string | null;
+  careType: string;
+  registrationDate: string; // ISO date string from Go time.Time
+  registrationReason: string;
+  additionalNotes: string | null;
+  numberOfAttachments: number;
+  status: string | null;
 }
 
 type StatusFilter = "alle" | "pending" | "approved" | "rejected";
 
 // Status Configuration
 const statusConfig = {
-  pending: { 
-    label: "In behandeling", 
-    variant: "secondary" as const, 
-    icon: Clock, 
-    color: "text-amber-500",
-    bgColor: "bg-amber-500/10",
-    borderColor: "border-amber-500/30",
-    gradient: "from-amber-500/20 to-yellow-500/20"
+  pending: {
+    label: "In behandeling",
+    variant: "secondary" as const,
+    icon: Clock,
+    color: "text-amber-600",
+    bgColor: "bg-amber-600/10",
+    borderColor: "border-amber-600/70",
+    gradient: "from-amber-600/20 to-yellow-600/20"
   },
-  approved: { 
-    label: "Goedgekeurd", 
-    variant: "default" as const, 
-    icon: CheckCircle, 
+  approved: {
+    label: "Goedgekeurd",
+    variant: "default" as const,
+    icon: CheckCircle,
     color: "text-green-500",
     bgColor: "bg-green-500/10",
-    borderColor: "border-green-500/30",
+    borderColor: "border-green-500/70",
     gradient: "from-green-500/20 to-emerald-500/20"
   },
-  rejected: { 
-    label: "Afgewezen", 
-    variant: "destructive" as const, 
-    icon: XCircle, 
-    color: "text-red-500",
-    bgColor: "bg-red-500/10",
-    borderColor: "border-red-500/30",
-    gradient: "from-red-500/20 to-pink-500/20"
+  rejected: {
+    label: "Afgewezen",
+    variant: "destructive" as const,
+    icon: XCircle,
+    color: "text-red-600",
+    bgColor: "bg-red-600/10",
+    borderColor: "border-red-600/70",
+    gradient: "from-red-600/20 to-rose-700/20"
   },
 };
-
-// Document Fields
-const documentFields = [
-  { key: "document_referral", label: "Verwijsbrief", icon: FileText },
-  { key: "document_id_copy", label: "ID Kopie", icon: User },
-  { key: "document_psychiatric_report", label: "Psychiatrisch verslag", icon: Shield },
-  { key: "document_diagnosis", label: "Diagnose", icon: FileCheck },
-  { key: "document_education_report", label: "Onderwijsrapport", icon: GraduationCap },
-  { key: "document_safety_plan", label: "Veiligheidsplan", icon: Shield },
-  { key: "document_action_plan", label: "Actieplan", icon: Workflow },
-] as const;
 
 // Care Type Configuration
 const careTypes = [
@@ -141,46 +126,36 @@ const generateDummyData = (): Registration[] => {
   const firstNames = ["Emma", "Liam", "Olivia", "Noah", "Ava", "Lucas", "Isabella", "Mason", "Sophia", "Logan"];
   const lastNames = ["de Vries", "Jansen", "van den Berg", "Bakker", "Visser", "Smit", "Meijer", "de Boer", "Mulder", "de Groot"];
   const organizations = ["GGZ Centraal", "Jeugdzorg Nederland", "UMC Utrecht", "Erasmus MC", "AMC Amsterdam", "Mentaal Beter", "Parnassia Groep", "Lentis", "Dimence", "Arkin"];
-  
-  const statuses: ("pending" | "approved" | "rejected")[] = ["pending", "approved", "rejected"];
-  
+  const careTypeOptions = ["Ambulante begeleiding", "Begeleid wonen", "Beschermd wonen", "Kamertrainingscentrum"];
+  const registrationReasons = ["Crisis", "Doorverwijzing", "Zelfmelding", "Herindicatie", "Overgang 18+"];
+
+  const statuses = ["pending", "approved", "rejected"];
+
   return Array.from({ length: 25 }, (_, i) => {
     const status = statuses[Math.floor(Math.random() * statuses.length)];
     const hasReferral = Math.random() > 0.3;
-    const riskCount = Math.floor(Math.random() * 5);
-    
+
     return {
       id: `REG-${String(i + 1).padStart(3, '0')}`,
-      client_first_name: firstNames[Math.floor(Math.random() * firstNames.length)],
-      client_last_name: lastNames[Math.floor(Math.random() * lastNames.length)],
-      client_email: `client${i + 1}@example.com`,
-      client_phone_number: `06-${Math.floor(10000000 + Math.random() * 90000000)}`,
-      application_date: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
-      form_status: status,
-      referrer_organization: hasReferral ? organizations[Math.floor(Math.random() * organizations.length)] : "",
-      referrer_first_name: hasReferral ? "Dr." : "",
-      referrer_last_name: hasReferral ? lastNames[Math.floor(Math.random() * lastNames.length)] : "",
-      referrer_phone_number: hasReferral ? `020-${Math.floor(1000000 + Math.random() * 9000000)}` : "",
-      referrer_email: hasReferral ? `referrer${i + 1}@ggz.nl` : "",
-      risk_count: riskCount,
-      document_referral: Math.random() > 0.3,
-      document_id_copy: Math.random() > 0.4,
-      document_psychiatric_report: Math.random() > 0.5,
-      document_diagnosis: Math.random() > 0.6,
-      document_education_report: Math.random() > 0.7,
-      document_safety_plan: Math.random() > 0.8,
-      document_action_plan: Math.random() > 0.9,
+      firstName: firstNames[Math.floor(Math.random() * firstNames.length)],
+      lastName: lastNames[Math.floor(Math.random() * lastNames.length)],
+      bsn: `${Math.floor(100000000 + Math.random() * 900000000)}`,
+      dateOfBirth: new Date(1980 + Math.floor(Math.random() * 30), Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1).toISOString(),
+      refferingOrgId: hasReferral ? `org-${Math.floor(Math.random() * 100)}` : null,
+      orgName: hasReferral ? organizations[Math.floor(Math.random() * organizations.length)] : null,
+      orgContactPerson: hasReferral ? `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}` : null,
+      orgPhoneNumber: hasReferral ? `020-${Math.floor(1000000 + Math.random() * 9000000)}` : null,
+      orgEmail: hasReferral ? `contact${i + 1}@ggz.nl` : null,
+      careType: careTypeOptions[Math.floor(Math.random() * careTypeOptions.length)],
+      registrationDate: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
+      registrationReason: registrationReasons[Math.floor(Math.random() * registrationReasons.length)],
+      additionalNotes: Math.random() > 0.5 ? "Extra informatie over de aanmelding" : null,
+      numberOfAttachments: Math.floor(Math.random() * 7),
+      status: status,
     };
   });
-};
-
+}
 // Helper Functions
-const getDocuments = (registration: Registration) => {
-  return documentFields
-    .filter(({ key }) => registration[key as keyof Registration])
-    .map(({ label, icon }) => ({ label, icon }));
-};
-
 const formatDate = (dateString: string) => {
   const date = new Date(dateString);
   return new Intl.DateTimeFormat("nl-NL", {
@@ -216,21 +191,21 @@ export default function AanmeldingenPage() {
   // Filter data
   const filteredAanmeldingen = useMemo(() => {
     return dummyData.filter((registration) => {
-      const naam = `${registration.client_first_name} ${registration.client_last_name}`.toLowerCase();
+      const naam = `${registration.firstName} ${registration.lastName}`.toLowerCase();
       const search = searchQuery.toLowerCase();
       const matchesSearch =
         naam.includes(search) ||
-        registration.referrer_organization?.toLowerCase().includes(search) ||
-        registration.referrer_email?.toLowerCase().includes(search) ||
-        registration.client_email?.toLowerCase().includes(search);
+        registration.orgName?.toLowerCase().includes(search) ||
+        registration.orgEmail?.toLowerCase().includes(search) ||
+        registration.bsn?.toLowerCase().includes(search);
 
       const matchesStatus =
         statusFilter === "alle" ||
-        registration.form_status === statusFilter;
+        registration.status === statusFilter;
 
       const matchesTab =
         activeTab === "alle" ||
-        registration.form_status === activeTab;
+        registration.status === activeTab;
 
       return matchesSearch && matchesStatus && matchesTab;
     });
@@ -240,27 +215,25 @@ export default function AanmeldingenPage() {
   const stats = useMemo(() => {
     return Object.keys(statusConfig).reduce((acc, key) => {
       const statusKey = key as keyof typeof statusConfig;
-      acc[statusKey] = dummyData.filter(item => item.form_status === statusKey).length;
+      acc[statusKey] = dummyData.filter(item => item.status === statusKey).length;
       return acc;
     }, {} as Record<keyof typeof statusConfig, number>);
   }, [dummyData]);
 
   const totalAanmeldingen = dummyData.length;
-  const completionRate = totalAanmeldingen > 0 
+  const completionRate = totalAanmeldingen > 0
     ? Math.round((stats.approved / totalAanmeldingen) * 100)
     : 0;
 
-  // Calculate document completion
-  const documentStats = useMemo(() => {
-    const totalDocs = dummyData.length * documentFields.length;
-    const completedDocs = dummyData.reduce((total, registration) => {
-      return total + documentFields.filter(({ key }) => registration[key as keyof Registration]).length;
+  // Calculate attachment stats (replacing document stats)
+  const attachmentStats = useMemo(() => {
+    const totalAttachments = dummyData.reduce((total, registration) => {
+      return total + registration.numberOfAttachments;
     }, 0);
-    
+
     return {
-      total: totalDocs,
-      completed: completedDocs,
-      percentage: totalDocs > 0 ? Math.round((completedDocs / totalDocs) * 100) : 0
+      total: totalAttachments,
+      average: dummyData.length > 0 ? Math.round(totalAttachments / dummyData.length) : 0
     };
   }, [dummyData]);
 
@@ -276,17 +249,20 @@ export default function AanmeldingenPage() {
 
   const handleExport = (type: "excel" | "pdf") => {
     const dataToExport = filteredAanmeldingen.map((aanmelding) => {
-      const documenten = getDocuments(aanmelding);
-      const config = statusConfig[aanmelding.form_status];
+      const statusKey = aanmelding.status as keyof typeof statusConfig;
+      const config = statusConfig[statusKey];
       return {
-        "Cliënt": `${aanmelding.client_first_name} ${aanmelding.client_last_name}`,
-        "Aanvraagdatum": formatDate(aanmelding.application_date),
-        "Status": config?.label ?? aanmelding.form_status,
-        "Verwijzer": aanmelding.referrer_organization || `${aanmelding.referrer_first_name} ${aanmelding.referrer_last_name}`,
-        "Telefoon verwijzer": aanmelding.referrer_phone_number || "-",
-        "Documenten": documenten.map(d => d.label).join(", ") || "Geen",
-        "Aantal Documenten": documenten.length,
-        "Risicofactoren": aanmelding.risk_count,
+        "Cliënt": `${aanmelding.firstName} ${aanmelding.lastName}`,
+        "BSN": aanmelding.bsn,
+        "Geboortedatum": formatDate(aanmelding.dateOfBirth),
+        "Aanmelddatum": formatDate(aanmelding.registrationDate),
+        "Status": config?.label ?? aanmelding.status,
+        "Zorgvorm": aanmelding.careType,
+        "Reden": aanmelding.registrationReason,
+        "Verwijzer": aanmelding.orgName || "Directe aanmelding",
+        "Contactpersoon": aanmelding.orgContactPerson || "-",
+        "Telefoon verwijzer": aanmelding.orgPhoneNumber || "-",
+        "Aantal Bijlagen": aanmelding.numberOfAttachments,
       };
     });
 
@@ -388,19 +364,9 @@ export default function AanmeldingenPage() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-400">Documenten</p>
-                  <p className="text-3xl font-bold text-white mt-2">{documentStats.completed}/{documentStats.total}</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${documentStats.percentage}%` }}
-                        transition={{ duration: 1, delay: 0.4 }}
-                        className="h-full bg-gradient-to-r from-blue-500 to-cyan-500"
-                      />
-                    </div>
-                    <span className="text-xs text-blue-400">{documentStats.percentage}%</span>
-                  </div>
+                  <p className="text-sm text-slate-400">Bijlagen</p>
+                  <p className="text-3xl font-bold text-white mt-2">{attachmentStats.total}</p>
+                  <p className="text-xs text-slate-500 mt-1">Gemiddeld {attachmentStats.average} per aanmelding</p>
                 </div>
                 <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
                   <FileCheck className="h-6 w-6 text-blue-400" />
@@ -444,7 +410,7 @@ export default function AanmeldingenPage() {
                   const count = Math.floor(Math.random() * 15) + 5;
                   const percentage = Math.round((count / totalAanmeldingen) * 100);
                   const Icon = careType.icon;
-                  
+
                   return (
                     <motion.div
                       key={careType.label}
@@ -486,17 +452,17 @@ export default function AanmeldingenPage() {
           {/* Search and Filters */}
           <div className="flex-1 flex flex-col md:flex-row gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/70" />
               <Input
                 placeholder="Zoek op cliëntnaam, verwijzer of organisatie..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-white/70"
               />
             </div>
-            
+
             <div className="flex gap-3">
-              <Select value={statusFilter} onValueChange={(value:string) => setStatusFilter(value as StatusFilter)}>
+              <Select value={statusFilter} onValueChange={(value: string) => setStatusFilter(value as StatusFilter)}>
                 <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
                   <Filter className="h-4 w-4 mr-2" />
                   <SelectValue placeholder="Status filter" />
@@ -553,26 +519,26 @@ export default function AanmeldingenPage() {
         >
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="bg-slate-800/50 border border-slate-700">
-              <TabsTrigger 
-                value="alle" 
+              <TabsTrigger
+                value="alle"
                 className="data-[state=active]:bg-slate-900 data-[state=active]:text-white"
               >
                 Alle ({totalAanmeldingen})
               </TabsTrigger>
-              <TabsTrigger 
-                value="pending" 
+              <TabsTrigger
+                value="pending"
                 className="data-[state=active]:bg-amber-500/10 data-[state=active]:text-amber-400"
               >
                 In behandeling ({stats.pending})
               </TabsTrigger>
-              <TabsTrigger 
-                value="approved" 
+              <TabsTrigger
+                value="approved"
                 className="data-[state=active]:bg-green-500/10 data-[state=active]:text-green-400"
               >
                 Goedgekeurd ({stats.approved})
               </TabsTrigger>
-              <TabsTrigger 
-                value="rejected" 
+              <TabsTrigger
+                value="rejected"
                 className="data-[state=active]:bg-red-500/10 data-[state=active]:text-red-400"
               >
                 Afgewezen ({stats.rejected})
@@ -602,10 +568,10 @@ export default function AanmeldingenPage() {
               </motion.div>
             ) : (
               filteredAanmeldingen.map((aanmelding, index) => {
-                const config = statusConfig[aanmelding.form_status];
+                const statusKey = aanmelding.status as keyof typeof statusConfig;
+                const config = statusConfig[statusKey] || statusConfig.pending;
                 const Icon = config.icon;
-                const documenten = getDocuments(aanmelding);
-                const initials = getInitials(aanmelding.client_first_name, aanmelding.client_last_name);
+                const initials = getInitials(aanmelding.firstName, aanmelding.lastName);
                 const avatarColors = [
                   "from-purple-600 to-pink-600",
                   "from-blue-600 to-cyan-600",
@@ -614,7 +580,7 @@ export default function AanmeldingenPage() {
                   "from-rose-600 to-pink-600"
                 ];
                 const randomColor = avatarColors[Math.floor(Math.random() * avatarColors.length)];
-                
+
                 return (
                   <motion.div
                     key={aanmelding.id}
@@ -629,7 +595,7 @@ export default function AanmeldingenPage() {
                         <div className="flex">
                           {/* Status Sidebar */}
                           <div className={`w-1.5 ${config.bgColor}`} />
-                          
+
                           {/* Main Content */}
                           <div className="flex-1 p-6">
                             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
@@ -646,11 +612,11 @@ export default function AanmeldingenPage() {
                                       <div>
                                         <div className="flex items-center gap-3">
                                           <h3 className="text-xl font-semibold text-white group-hover:text-purple-300 transition-colors">
-                                            {aanmelding.client_first_name} {aanmelding.client_last_name}
+                                            {aanmelding.firstName} {aanmelding.lastName}
                                           </h3>
-                                          <Badge 
-                                            variant="outline" 
-                                            className={`border ${config.borderColor} ${config.color} gap-1.5 px-3 py-1`}
+                                          <Badge
+                                            variant="outline"
+                                            className={`border-2 ${config.borderColor} ${config.color} gap-1.5 px-3 py-1`}
                                           >
                                             <Icon className="h-3.5 w-3.5" />
                                             {config.label}
@@ -658,7 +624,7 @@ export default function AanmeldingenPage() {
                                         </div>
                                         <p className="text-sm text-slate-400 flex items-center gap-2 mt-1">
                                           <Calendar className="h-3.5 w-3.5" />
-                                          Aangemeld op {formatDate(aanmelding.application_date)}
+                                          Aangemeld op {formatDate(aanmelding.registrationDate)}
                                         </p>
                                         <p className="text-sm text-slate-400 flex items-center gap-2 mt-1">
                                           ID: {aanmelding.id}
@@ -666,76 +632,83 @@ export default function AanmeldingenPage() {
                                       </div>
                                     </div>
 
-                                    {/* Contact & Referrer Info */}
+                                    {/* Client & Referrer Info */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-3">
                                       <div className="space-y-1">
-                                        <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
-                                          <Mail className="h-3.5 w-3.5" />
-                                          Email cliënt
+                                        <p className="text-sm font-medium text-purple-300 flex items-center gap-2">
+                                          <User className="h-3.5 w-3.5" />
+                                          BSN
                                         </p>
                                         <p className="font-semibold text-white truncate">
-                                          {aanmelding.client_email}
+                                          {aanmelding.bsn}
                                         </p>
                                       </div>
                                       <div className="space-y-1">
-                                        <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
-                                          <Phone className="h-3.5 w-3.5" />
-                                          Telefoon
+                                        <p className="text-sm font-medium text-purple-300 flex items-center gap-2">
+                                          <Calendar className="h-3.5 w-3.5" />
+                                          Geboortedatum
                                         </p>
                                         <p className="font-semibold text-white">
-                                          {aanmelding.client_phone_number}
+                                          {formatDate(aanmelding.dateOfBirth)}
                                         </p>
                                       </div>
                                       <div className="space-y-1">
-                                        <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
+                                        <p className="text-sm font-medium text-purple-300 flex items-center gap-2">
                                           <Building className="h-3.5 w-3.5" />
                                           Verwijzer
                                         </p>
                                         <p className="font-semibold text-white truncate">
-                                          {aanmelding.referrer_organization || "Directe aanmelding"}
+                                          {aanmelding.orgName || "Directe aanmelding"}
                                         </p>
                                       </div>
                                       <div className="space-y-1">
-                                        <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
-                                          <AlertCircle className="h-3.5 w-3.5" />
-                                          Risico's
+                                        <p className="text-sm font-medium text-purple-300 flex items-center gap-2">
+                                          <Heart className="h-3.5 w-3.5" />
+                                          Zorgvorm
                                         </p>
-                                        <div className="flex items-center gap-2">
-                                          <Badge 
-                                            variant="outline" 
-                                            className={`${aanmelding.risk_count > 0 ? 'border-amber-500/30 text-amber-400' : 'border-green-500/30 text-green-400'}`}
-                                          >
-                                            {aanmelding.risk_count} risico's
-                                          </Badge>
-                                        </div>
+                                        <p className="font-semibold text-white truncate">
+                                          {aanmelding.careType}
+                                        </p>
                                       </div>
                                     </div>
 
-                                    {/* Documents */}
+                                    {/* Additional Info */}
                                     <div className="space-y-2 pt-4 border-t border-slate-800">
-                                      <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
-                                        <FileCheck className="h-3.5 w-3.5" />
-                                        Documenten ({documenten.length}/{documentFields.length})
-                                      </p>
-                                      <div className="flex flex-wrap gap-2">
-                                        {documenten.length > 0 ? (
-                                          documenten.map((doc) => {
-                                            const DocIcon = doc.icon;
-                                            return (
-                                              <Badge
-                                                key={doc.label}
-                                                variant="secondary"
-                                                className="text-xs px-2.5 py-1 bg-blue-500/10 text-blue-400 border-blue-500/20 gap-1.5"
-                                              >
-                                                <DocIcon className="h-3 w-3" />
-                                                {doc.label}
-                                              </Badge>
-                                            );
-                                          })
-                                        ) : (
-                                          <span className="text-sm text-slate-500">Geen documenten toegevoegd</span>
+                                      <div className="flex flex-wrap gap-4">
+                                        <div className="flex items-center gap-2">
+                                          <p className="text-sm font-medium text-slate-400">Reden:</p>
+                                          <Badge variant="secondary" className="text-xs px-2.5 py-1 bg-purple-500/10 text-purple-400 border-purple-500/20">
+                                            {aanmelding.registrationReason}
+                                          </Badge>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                          <FileCheck className="h-3.5 w-3.5 text-slate-400" />
+                                          <p className="text-sm text-slate-400">
+                                            {aanmelding.numberOfAttachments} bijlage{aanmelding.numberOfAttachments !== 1 ? 'n' : ''}
+                                          </p>
+                                        </div>
+                                        {aanmelding.orgContactPerson && (
+                                          <div className="flex items-center gap-2">
+                                            <User className="h-3.5 w-3.5 text-slate-400" />
+                                            <p className="text-sm text-slate-400">
+                                              Contact: {aanmelding.orgContactPerson}
+                                            </p>
+                                          </div>
+                                        )}
+                                        {aanmelding.orgPhoneNumber && (
+                                          <div className="flex items-center gap-2">
+                                            <Phone className="h-3.5 w-3.5 text-slate-400" />
+                                            <p className="text-sm text-slate-400">
+                                              {aanmelding.orgPhoneNumber}
+                                            </p>
+                                          </div>
                                         )}
                                       </div>
+                                      {aanmelding.additionalNotes && (
+                                        <p className="text-sm text-slate-500 italic mt-2">
+                                          "{aanmelding.additionalNotes}"
+                                        </p>
+                                      )}
                                     </div>
                                   </div>
                                 </div>
@@ -782,37 +755,39 @@ export default function AanmeldingenPage() {
         </AnimatePresence>
 
         {/* Summary Footer */}
-        {filteredAanmeldingen.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="flex items-center justify-between pt-4 border-t border-slate-800"
-          >
-            <div className="text-sm text-slate-400">
-              Toon {filteredAanmeldingen.length} van {totalAanmeldingen} aanmeldingen
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="border-slate-700 text-slate-300 hover:text-white"
-                onClick={() => handleExport("pdf")}
-              >
-                <FileText className="h-3.5 w-3.5 mr-2" />
-                Rapport genereren
-              </Button>
-            </div>
-          </motion.div>
-        )}
-      </div>
+        {
+          filteredAanmeldingen.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.3 }}
+              className="flex items-center justify-between pt-4 border-t border-slate-800"
+            >
+              <div className="text-sm text-slate-400">
+                Toon {filteredAanmeldingen.length} van {totalAanmeldingen} aanmeldingen
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-slate-700 text-slate-300 hover:text-white"
+                  onClick={() => handleExport("pdf")}
+                >
+                  <FileText className="h-3.5 w-3.5 mr-2" />
+                  Rapport genereren
+                </Button>
+              </div>
+            </motion.div>
+          )
+        }
+      </div >
 
       {/* Dialog Component */}
-      <AanmeldingDialog
+      < AanmeldingDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         aanmelding={selectedAanmelding}
       />
-      </>
+    </>
   );
 }

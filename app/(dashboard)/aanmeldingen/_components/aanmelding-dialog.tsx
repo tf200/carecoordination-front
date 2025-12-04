@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { DatePickerInput } from "@/components/ui/date-picker-input";
 import {
   Select,
   SelectContent,
@@ -31,13 +32,13 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useState, useEffect } from "react";
-import { 
-  Upload, 
-  X, 
-  XCircle, 
-  CheckCircle, 
-  User, 
-  Building, 
+import {
+  Upload,
+  X,
+  XCircle,
+  CheckCircle,
+  User,
+  Building,
   Calendar,
   FileText,
   Phone,
@@ -56,20 +57,39 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
+const createReferringOrgSchema = z.object({
+  name: z.string().min(2, "Organisatienaam is verplicht"),
+  contactPerson: z.string().min(2, "Contactpersoon is verplicht"),
+  phoneNumber: z.string().min(10, "Geldig telefoonnummer is verplicht"),
+  email: z.string().email("Ongeldig e-mailadres"),
+});
+
 const formSchema = z.object({
-  naam: z.string().min(2, "Naam cliënt is verplicht"),
-  geboortedatum: z.string().min(1, "Geboortedatum is verplicht"),
+  firstName: z.string().min(2, "Voornaam is verplicht"),
+  lastName: z.string().min(2, "Achternaam is verplicht"),
   bsn: z.string().min(9, "BSN moet 9 cijfers bevatten").max(9),
-  verwijzendOrganisatie: z.string().min(2, "Verwijzende organisatie is verplicht"),
-  verwijzer_contactpersoon: z.string().optional(),
-  verwijzer_telefoon: z.string().optional(),
-  verwijzer_email: z.string().email("Ongeldig e-mailadres").optional().or(z.literal("")),
-  aanmelddatum: z.string().min(1, "Aanmelddatum is verplicht"),
-  gewenste_zorgvorm: z.string().min(1, "Zorgvorm is verplicht"),
-  reden: z.string().min(10, "Reden moet minimaal 10 karakters bevatten"),
-  status: z.enum(["nieuw", "in_behandeling", "compleet", "afgewezen"]),
-  coordinator: z.string().min(1, "Coördinator is verplicht"),
-  bijzonderheden: z.string().optional(),
+  dateOfBirth: z.string().min(1, "Geboortedatum is verplicht"),
+  gender: z.enum(["male", "female", "other"]),
+  refferingOrgId: z.string().min(1, "Verwijzende organisatie is verplicht"),
+  newOrganization: createReferringOrgSchema.optional(),
+  careType: z.enum([
+    "protected_living",
+    "semi_independent_living",
+    "independent_assisted_living",
+    "ambulatory_care"
+  ]),
+  registrationDate: z.string().min(1, "Aanmelddatum is verplicht"),
+  registrationReason: z.string().min(10, "Reden moet minimaal 10 karakters bevatten"),
+  additionalNotes: z.string().optional(),
+  attachmentIds: z.array(z.string()).optional(),
+}).superRefine((data, ctx) => {
+  if (data.refferingOrgId === "custom" && !data.newOrganization) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Nieuwe organisatie gegevens zijn verplicht",
+      path: ["newOrganization"],
+    });
+  }
 });
 
 interface AanmeldingDialogProps {
@@ -91,10 +111,10 @@ const veelVoorkomendOrganisaties = [
 
 // Care types configuration
 const zorgvormen = [
-  { value: "Beschermd Wonen 24/7", label: "Beschermd Wonen 24/7", icon: Shield, color: "text-purple-400" },
-  { value: "Semi Zelfstandig Wonen", label: "Semi Zelfstandig Wonen", icon: Home, color: "text-blue-400" },
-  { value: "Zelfstandig Begeleid Wonen", label: "Zelfstandig Begeleid Wonen", icon: Heart, color: "text-pink-400" },
-  { value: "Ambulante begeleiding", label: "Ambulante begeleiding", icon: User, color: "text-emerald-400" },
+  { value: "protected_living", label: "Beschermd Wonen 24/7", icon: Shield, color: "text-purple-400" },
+  { value: "semi_independent_living", label: "Semi Zelfstandig Wonen", icon: Home, color: "text-blue-400" },
+  { value: "independent_assisted_living", label: "Zelfstandig Begeleid Wonen", icon: Heart, color: "text-pink-400" },
+  { value: "ambulatory_care", label: "Ambulante begeleiding", icon: User, color: "text-emerald-400" },
 ];
 
 // Status configuration
@@ -125,24 +145,28 @@ export function AanmeldingDialog({
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: aanmelding || {
-      naam: "",
-      geboortedatum: "",
+      firstName: "",
+      lastName: "",
       bsn: "",
-      verwijzendOrganisatie: "",
-      verwijzer_contactpersoon: "",
-      verwijzer_telefoon: "",
-      verwijzer_email: "",
-      aanmelddatum: new Date().toISOString().split('T')[0],
-      gewenste_zorgvorm: "",
-      reden: "",
-      status: "nieuw",
-      coordinator: "",
-      bijzonderheden: "",
+      dateOfBirth: "",
+      gender: undefined,
+      refferingOrgId: "",
+      careType: undefined,
+      registrationDate: new Date().toISOString().split('T')[0],
+      registrationReason: "",
+      additionalNotes: "",
+      attachmentIds: [],
+      newOrganization: {
+        name: "",
+        contactPerson: "",
+        phoneNumber: "",
+        email: "",
+      }
     },
   });
 
-  const currentStatus = form.watch("status");
-  const currentZorgvorm = form.watch("gewenste_zorgvorm");
+  const selectedOrgId = form.watch("refferingOrgId");
+  const showNewOrgFields = selectedOrgId === "custom";
 
   useEffect(() => {
     if (open && !aanmelding) {
@@ -156,17 +180,17 @@ export function AanmeldingDialog({
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
       setIsUploading(true);
-      
+
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1500));
-      
+
       console.log("Form submitted:", values);
       console.log("Gezinsplan file:", gezinsplanFile);
       console.log("Other documents:", andereDocumenten.length);
-      
+
       // Show success message
-      alert(`Aanmelding succesvol ${aanmelding ? 'bijgewerkt' : 'toegevoegd'} voor ${values.naam}`);
-      
+      alert(`Aanmelding succesvol ${aanmelding ? 'bijgewerkt' : 'toegevoegd'} voor ${values.firstName} ${values.lastName}`);
+
       onOpenChange(false);
     } catch (error) {
       console.error('Error submitting aanmelding:', error);
@@ -217,49 +241,98 @@ export function AanmeldingDialog({
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 mt-4">
               {/* Client Information Section */}
               <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
-                <div className="p-5">
-                  <div className="flex items-center gap-3 mb-4">
+                <div className="p-4">
+                  <div className="flex items-center gap-3 mb-3">
                     <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-pink-500/20">
                       <User className="h-5 w-5 text-purple-400" />
                     </div>
                     <h3 className="text-lg font-semibold text-white">Cliëntgegevens</h3>
                   </div>
-                  
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField
                       control={form.control}
-                      name="naam"
+                      name="firstName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-300">Naam Cliënt *</FormLabel>
+                          <FormLabel className="text-slate-300">Voornaam *</FormLabel>
                           <FormControl>
-                            <Input 
-                              placeholder="Volledige naam" 
+                            <Input
+                              placeholder="Voornaam"
                               className="bg-slate-800/50 border-slate-700 text-white"
-                              {...field} 
+                              {...field}
+                              value={field.value as string || ""}
                             />
                           </FormControl>
                           <FormMessage className="text-red-400" />
                         </FormItem>
                       )}
                     />
-                    
+
                     <FormField
                       control={form.control}
-                      name="geboortedatum"
+                      name="lastName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-slate-300">Achternaam *</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Achternaam"
+                              className="bg-slate-800/50 border-slate-700 text-white"
+                              {...field}
+                              value={field.value as string || ""}
+                            />
+                          </FormControl>
+                          <FormMessage className="text-red-400" />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="dateOfBirth"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="text-slate-300">Geboortedatum *</FormLabel>
                           <FormControl>
-                            <div className="relative">
-                              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
-                              <Input 
-                                type="date" 
-                                className="bg-slate-800/50 border-slate-700 text-white pl-10"
-                                {...field} 
-                              />
-                            </div>
+                            <DatePickerInput
+                              value={field.value ? new Date(field.value) : undefined}
+                              onChange={(date) => {
+                                if (date) {
+                                  const year = date.getFullYear();
+                                  const month = String(date.getMonth() + 1).padStart(2, '0');
+                                  const day = String(date.getDate()).padStart(2, '0');
+                                  field.onChange(`${year}-${month}-${day}`);
+                                } else {
+                                  field.onChange("");
+                                }
+                              }}
+                              placeholder="Selecteer geboortedatum"
+                            />
                           </FormControl>
+                          <FormMessage className="text-red-400" />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="gender"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-slate-300">Geslacht *</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                                <SelectValue placeholder="Selecteer geslacht" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent className="bg-slate-900 border-slate-700">
+                              <SelectItem value="male" className="text-white hover:bg-slate-800">Man</SelectItem>
+                              <SelectItem value="female" className="text-white hover:bg-slate-800">Vrouw</SelectItem>
+                              <SelectItem value="other" className="text-white hover:bg-slate-800">Anders</SelectItem>
+                            </SelectContent>
+                          </Select>
                           <FormMessage className="text-red-400" />
                         </FormItem>
                       )}
@@ -275,11 +348,12 @@ export function AanmeldingDialog({
                         <FormControl>
                           <div className="relative">
                             <Shield className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
-                            <Input 
-                              placeholder="123456789" 
+                            <Input
+                              placeholder="123456789"
                               maxLength={9}
                               className="bg-slate-800/50 border-slate-700 text-white pl-10"
-                              {...field} 
+                              {...field}
+                              value={field.value as string || ""}
                             />
                           </div>
                         </FormControl>
@@ -292,8 +366,8 @@ export function AanmeldingDialog({
 
               {/* Referrer Information Section */}
               <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
-                <div className="p-5">
-                  <div className="flex items-center gap-3 mb-4">
+                <div className="p-4">
+                  <div className="flex items-center gap-3 mb-3">
                     <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
                       <Building className="h-5 w-5 text-blue-400" />
                     </div>
@@ -302,20 +376,15 @@ export function AanmeldingDialog({
 
                   <FormField
                     control={form.control}
-                    name="verwijzendOrganisatie"
+                    name="refferingOrgId"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-slate-300">Organisatie *</FormLabel>
-                        <Select 
+                        <Select
                           onValueChange={(value) => {
                             field.onChange(value);
-                            if (value === "custom") {
-                              setShowCustomOrg(true);
-                            } else {
-                              setShowCustomOrg(false);
-                            }
-                          }} 
-                          value={field.value === "" ? "select" : field.value}
+                          }}
+                          value={field.value}
                         >
                           <FormControl>
                             <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
@@ -327,9 +396,9 @@ export function AanmeldingDialog({
                               Selecteer organisatie
                             </SelectItem>
                             {veelVoorkomendOrganisaties.map((org) => (
-                              <SelectItem 
-                                key={org.id} 
-                                value={org.organisatie_naam}
+                              <SelectItem
+                                key={org.id}
+                                value={org.id.toString()}
                                 className="text-white hover:bg-slate-800"
                               >
                                 {org.organisatie_naam}
@@ -343,93 +412,120 @@ export function AanmeldingDialog({
                             </SelectItem>
                           </SelectContent>
                         </Select>
-                        {showCustomOrg && (
-                          <div className="mt-2">
-                            <Input 
-                              placeholder="Typ nieuwe organisatienaam..."
-                              className="bg-slate-800/50 border-slate-700 text-white"
-                              onChange={field.onChange}
-                              value={field.value}
-                            />
-                          </div>
-                        )}
                         <FormMessage className="text-red-400" />
                       </FormItem>
                     )}
                   />
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                    <FormField
-                      control={form.control}
-                      name="verwijzer_contactpersoon"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-slate-300">Contactpersoon</FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
-                              <Input 
-                                placeholder="Naam contactpersoon" 
-                                className="bg-slate-800/50 border-slate-700 text-white pl-10"
-                                {...field} 
-                              />
-                            </div>
-                          </FormControl>
-                          <FormMessage className="text-red-400" />
-                        </FormItem>
-                      )}
-                    />
+                  <AnimatePresence>
+                    {showNewOrgFields && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="space-y-4 mt-4 overflow-hidden"
+                      >
+                        <div className="p-4 rounded-lg bg-slate-800/30 border border-slate-700/50 space-y-4">
+                          <h4 className="text-sm font-medium text-purple-300 mb-2">Nieuwe Organisatie Gegevens</h4>
 
-                    <FormField
-                      control={form.control}
-                      name="verwijzer_telefoon"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-slate-300">Telefoonnummer</FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
-                              <Input 
-                                placeholder="06-12345678" 
-                                className="bg-slate-800/50 border-slate-700 text-white pl-10"
-                                {...field} 
-                              />
-                            </div>
-                          </FormControl>
-                          <FormMessage className="text-red-400" />
-                        </FormItem>
-                      )}
-                    />
+                          <FormField
+                            control={form.control}
+                            name="newOrganization.name"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-slate-300">Naam Organisatie *</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    placeholder="Naam organisatie"
+                                    className="bg-slate-800/50 border-slate-700 text-white"
+                                    {...field}
+                                    value={field.value as string || ""}
+                                  />
+                                </FormControl>
+                                <FormMessage className="text-red-400" />
+                              </FormItem>
+                            )}
+                          />
 
-                    <FormField
-                      control={form.control}
-                      name="verwijzer_email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-slate-300">E-mailadres</FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
-                              <Input 
-                                type="email" 
-                                placeholder="email@organisatie.nl" 
-                                className="bg-slate-800/50 border-slate-700 text-white pl-10"
-                                {...field} 
-                              />
-                            </div>
-                          </FormControl>
-                          <FormMessage className="text-red-400" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <FormField
+                              control={form.control}
+                              name="newOrganization.contactPerson"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="text-slate-300">Contactpersoon *</FormLabel>
+                                  <FormControl>
+                                    <div className="relative">
+                                      <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                                      <Input
+                                        placeholder="Naam contactpersoon"
+                                        className="bg-slate-800/50 border-slate-700 text-white pl-10"
+                                        {...field}
+                                        value={field.value as string || ""}
+                                      />
+                                    </div>
+                                  </FormControl>
+                                  <FormMessage className="text-red-400" />
+                                </FormItem>
+                              )}
+                            />
+
+                            <FormField
+                              control={form.control}
+                              name="newOrganization.phoneNumber"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="text-slate-300">Telefoonnummer *</FormLabel>
+                                  <FormControl>
+                                    <div className="relative">
+                                      <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                                      <Input
+                                        placeholder="06-12345678"
+                                        className="bg-slate-800/50 border-slate-700 text-white pl-10"
+                                        {...field}
+                                        value={field.value as string || ""}
+                                      />
+                                    </div>
+                                  </FormControl>
+                                  <FormMessage className="text-red-400" />
+                                </FormItem>
+                              )}
+                            />
+
+                            <FormField
+                              control={form.control}
+                              name="newOrganization.email"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="text-slate-300">E-mailadres *</FormLabel>
+                                  <FormControl>
+                                    <div className="relative">
+                                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                                      <Input
+                                        type="email"
+                                        placeholder="email@organisatie.nl"
+                                        className="bg-slate-800/50 border-slate-700 text-white pl-10"
+                                        {...field}
+                                        value={field.value as string || ""}
+                                      />
+                                    </div>
+                                  </FormControl>
+                                  <FormMessage className="text-red-400" />
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </Card>
 
               {/* Registration Details Section */}
               <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
-                <div className="p-5">
-                  <div className="flex items-center gap-3 mb-4">
+                <div className="p-4">
+                  <div className="flex items-center gap-3 mb-3">
                     <div className="p-2 rounded-lg bg-gradient-to-r from-emerald-500/20 to-green-500/20">
                       <Calendar className="h-5 w-5 text-emerald-400" />
                     </div>
@@ -439,7 +535,7 @@ export function AanmeldingDialog({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField
                       control={form.control}
-                      name="gewenste_zorgvorm"
+                      name="careType"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="text-slate-300">Zorgvorm *</FormLabel>
@@ -453,8 +549,8 @@ export function AanmeldingDialog({
                               {zorgvormen.map((zorg) => {
                                 const Icon = zorg.icon;
                                 return (
-                                  <SelectItem 
-                                    key={zorg.value} 
+                                  <SelectItem
+                                    key={zorg.value}
                                     value={zorg.value}
                                     className="text-white hover:bg-slate-800"
                                   >
@@ -474,99 +570,26 @@ export function AanmeldingDialog({
 
                     <FormField
                       control={form.control}
-                      name="coordinator"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-slate-300">Coördinator *</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
-                                <SelectValue placeholder="Selecteer coördinator" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent className="bg-slate-900 border-slate-700">
-                              {coordinators.map((coord) => (
-                                <SelectItem 
-                                  key={coord.value} 
-                                  value={coord.value}
-                                  className="text-white hover:bg-slate-800"
-                                >
-                                  {coord.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage className="text-red-400" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
-                    <FormField
-                      control={form.control}
-                      name="aanmelddatum"
+                      name="registrationDate"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="text-slate-300">Aanmelddatum *</FormLabel>
                           <FormControl>
-                            <div className="relative">
-                              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
-                              <Input 
-                                type="date" 
-                                className="bg-slate-800/50 border-slate-700 text-white pl-10"
-                                {...field}
-                              />
-                            </div>
+                            <DatePickerInput
+                              value={field.value ? new Date(field.value) : undefined}
+                              onChange={(date) => {
+                                if (date) {
+                                  const year = date.getFullYear();
+                                  const month = String(date.getMonth() + 1).padStart(2, '0');
+                                  const day = String(date.getDate()).padStart(2, '0');
+                                  field.onChange(`${year}-${month}-${day}`);
+                                } else {
+                                  field.onChange("");
+                                }
+                              }}
+                              placeholder="Selecteer aanmelddatum"
+                            />
                           </FormControl>
-                          <FormMessage className="text-red-400" />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="status"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-slate-300">Status *</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
-                                <SelectValue>
-                                  <div className="flex items-center gap-2">
-                                    {statusOptions.find(s => s.value === currentStatus) && (
-                                      <>
-                                        {(() => {
-                                          const Icon = statusOptions.find(s => s.value === currentStatus)!.icon;
-                                          const color = statusOptions.find(s => s.value === currentStatus)!.color;
-                                          return <Icon className={`h-4 w-4 ${color}`} />;
-                                        })()}
-                                        <span>{statusOptions.find(s => s.value === currentStatus)?.label}</span>
-                                      </>
-                                    )}
-                                  </div>
-                                </SelectValue>
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent className="bg-slate-900 border-slate-700">
-                              {statusOptions.map((status) => {
-                                const Icon = status.icon;
-                                return (
-                                  <SelectItem 
-                                    key={status.value} 
-                                    value={status.value}
-                                    className="text-white hover:bg-slate-800"
-                                  >
-                                    <div className="flex items-center gap-2">
-                                      <Icon className={`h-4 w-4 ${status.color}`} />
-                                      {status.label}
-                                    </div>
-                                  </SelectItem>
-                                );
-                              })}
-                            </SelectContent>
-                          </Select>
                           <FormMessage className="text-red-400" />
                         </FormItem>
                       )}
@@ -576,26 +599,27 @@ export function AanmeldingDialog({
               </Card>
 
               {/* Additional Information Section */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 gap-6">
                 <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
-                  <div className="p-5">
-                    <div className="flex items-center gap-3 mb-4">
+                  <div className="p-4">
+                    <div className="flex items-center gap-3 mb-3">
                       <div className="p-2 rounded-lg bg-gradient-to-r from-amber-500/20 to-yellow-500/20">
                         <AlertCircle className="h-5 w-5 text-amber-400" />
                       </div>
                       <h3 className="text-lg font-semibold text-white">Reden van Aanmelding *</h3>
                     </div>
-                    
+
                     <FormField
                       control={form.control}
-                      name="reden"
+                      name="registrationReason"
                       render={({ field }) => (
                         <FormItem>
                           <FormControl>
-                            <Textarea 
+                            <Textarea
                               placeholder="Beschrijf de reden van aanmelding..."
                               className="min-h-[120px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
-                              {...field} 
+                              {...field}
+                              value={field.value as string || ""}
                             />
                           </FormControl>
                           <FormMessage className="text-red-400" />
@@ -606,24 +630,25 @@ export function AanmeldingDialog({
                 </Card>
 
                 <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
-                  <div className="p-5">
-                    <div className="flex items-center gap-3 mb-4">
+                  <div className="p-4">
+                    <div className="flex items-center gap-3 mb-3">
                       <div className="p-2 rounded-lg bg-gradient-to-r from-slate-500/20 to-gray-500/20">
                         <FileText className="h-5 w-5 text-slate-400" />
                       </div>
                       <h3 className="text-lg font-semibold text-white">Bijzonderheden</h3>
                     </div>
-                    
+
                     <FormField
                       control={form.control}
-                      name="bijzonderheden"
+                      name="additionalNotes"
                       render={({ field }) => (
                         <FormItem>
                           <FormControl>
-                            <Textarea 
+                            <Textarea
                               placeholder="Eventuele bijzonderheden..."
                               className="min-h-[120px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
-                              {...field} 
+                              {...field}
+                              value={field.value as string || ""}
                             />
                           </FormControl>
                           <FormMessage className="text-red-400" />
@@ -636,8 +661,8 @@ export function AanmeldingDialog({
 
               {/* Documents Section */}
               <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
-                <div className="p-5">
-                  <div className="flex items-center gap-3 mb-6">
+                <div className="p-4">
+                  <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
                       <FileCheck className="h-5 w-5 text-blue-400" />
                     </div>
@@ -698,7 +723,7 @@ export function AanmeldingDialog({
                         <FileCheck className="h-4 w-4" />
                         Andere Documenten
                       </Label>
-                      
+
                       <div className="space-y-3">
                         <input
                           id="andere-documenten-upload"
@@ -781,7 +806,7 @@ export function AanmeldingDialog({
                     Annuleren
                   </Button>
                 </motion.div>
-                
+
                 <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                   <Button
                     type="submit"
