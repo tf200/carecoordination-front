@@ -391,57 +391,6 @@ export default function AanmeldingenPage() {
           </Card>
         </motion.div>
 
-        {/* Care Types */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-        >
-          <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-            <CardHeader>
-              <CardTitle className="text-white">Zorgvormen Overzicht</CardTitle>
-              <CardDescription className="text-slate-400">
-                Verdeling van aangevraagde zorgvormen
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {careTypes.map((careType, index) => {
-                  const count = Math.floor(Math.random() * 15) + 5;
-                  const percentage = Math.round((count / totalAanmeldingen) * 100);
-                  const Icon = careType.icon;
-
-                  return (
-                    <motion.div
-                      key={careType.label}
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: 0.2 + index * 0.1 }}
-                      whileHover={{ y: -5 }}
-                      className="text-center p-4 rounded-xl bg-slate-800/30 border border-slate-700 hover:border-purple-500/30 transition-all"
-                    >
-                      <div className={`p-3 rounded-full bg-gradient-to-r ${careType.color.replace('text-', 'from-')}/20 to-slate-800/20 w-12 h-12 mx-auto mb-3`}>
-                        <Icon className={`h-6 w-6 ${careType.color} mx-auto`} />
-                      </div>
-                      <h4 className="font-semibold text-white mb-1">{careType.label}</h4>
-                      <p className="text-2xl font-bold text-white mb-2">{count}</p>
-                      <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${percentage}%` }}
-                          transition={{ duration: 1, delay: 0.5 + index * 0.1 }}
-                          className={`h-full bg-gradient-to-r ${careType.color.replace('text-', '')} ${careType.color.replace('text-', 'to-')}/70`}
-                        />
-                      </div>
-                      <p className="text-xs text-slate-400 mt-1">{percentage}% van alle aanvragen</p>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
-
         {/* Filters and Controls */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -482,70 +431,10 @@ export default function AanmeldingenPage() {
                   </SelectItem>
                 </SelectContent>
               </Select>
-
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" className="border-slate-700 text-slate-300 hover:text-white">
-                    <MoreVertical className="h-4 w-4 mr-2" />
-                    Meer filters
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56 bg-slate-900 border-slate-700">
-                  <DropdownMenuLabel className="text-white">Geavanceerde filters</DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-slate-700" />
-                  <DropdownMenuItem className="text-slate-300 hover:text-white hover:bg-slate-800">
-                    Met risicofactoren
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="text-slate-300 hover:text-white hover:bg-slate-800">
-                    Volledige documentatie
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="text-slate-300 hover:text-white hover:bg-slate-800">
-                    Recente aanvragen
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="text-slate-300 hover:text-white hover:bg-slate-800">
-                    Verwijzer specifiek
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
             </div>
           </div>
         </motion.div>
 
-        {/* Status Tabs */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.25 }}
-        >
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="bg-slate-800/50 border border-slate-700">
-              <TabsTrigger
-                value="alle"
-                className="data-[state=active]:bg-slate-900 data-[state=active]:text-white"
-              >
-                Alle ({totalAanmeldingen})
-              </TabsTrigger>
-              <TabsTrigger
-                value="pending"
-                className="data-[state=active]:bg-amber-500/10 data-[state=active]:text-amber-400"
-              >
-                In behandeling ({stats.pending})
-              </TabsTrigger>
-              <TabsTrigger
-                value="approved"
-                className="data-[state=active]:bg-green-500/10 data-[state=active]:text-green-400"
-              >
-                Goedgekeurd ({stats.approved})
-              </TabsTrigger>
-              <TabsTrigger
-                value="rejected"
-                className="data-[state=active]:bg-red-500/10 data-[state=active]:text-red-400"
-              >
-                Afgewezen ({stats.rejected})
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </motion.div>
 
         {/* Aanmeldingen Grid */}
         <AnimatePresence>
@@ -765,17 +654,6 @@ export default function AanmeldingenPage() {
             >
               <div className="text-sm text-slate-400">
                 Toon {filteredAanmeldingen.length} van {totalAanmeldingen} aanmeldingen
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="border-slate-700 text-slate-300 hover:text-white"
-                  onClick={() => handleExport("pdf")}
-                >
-                  <FileText className="h-3.5 w-3.5 mr-2" />
-                  Rapport genereren
-                </Button>
               </div>
             </motion.div>
           )

@@ -2,28 +2,46 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, Lock, Mail, Sparkles, Fingerprint, Shield } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, Sparkles, Fingerprint, Shield, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/components/providers/auth-provider";
+import { AxiosError } from "axios";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [loginMethod, setLoginMethod] = useState("email");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    setIsLoading(false);
-    // Handle successful login
+    setError(null);
+
+    try {
+      await login(email, password);
+      // Redirect is handled by the auth provider
+    } catch (err) {
+      const axiosError = err as AxiosError<{ message?: string }>;
+      if (axiosError.response?.status === 401) {
+        setError("Invalid email or password. Please try again.");
+      } else if (axiosError.response?.data?.message) {
+        setError(axiosError.response.data.message);
+      } else if (axiosError.message) {
+        setError(axiosError.message);
+      } else {
+        setError("An unexpected error occurred. Please try again.");
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -50,11 +68,11 @@ export default function LoginPage() {
                 SecurePortal
               </h1>
             </div>
-            
+
             <h2 className="text-2xl font-semibold text-white">
               Enterprise-grade security meets <span className="text-purple-300">beautiful design</span>
             </h2>
-            
+
             <div className="space-y-4">
               {[
                 { icon: Sparkles, text: "Zero-knowledge encryption" },
@@ -111,75 +129,51 @@ export default function LoginPage() {
           className="flex items-center justify-center"
         >
           <Card className="w-full max-w-md bg-slate-900/50 backdrop-blur-sm border-slate-700 shadow-2xl">
-            <CardHeader className="space-y-4">
+            <CardHeader className="space-y-2">
               <CardTitle className="text-2xl font-bold text-white">
                 Welcome Back
               </CardTitle>
               <CardDescription className="text-slate-400">
                 Sign in to access your secure workspace
               </CardDescription>
-              
-              <Tabs defaultValue="email" onValueChange={setLoginMethod} className="w-full">
-                <TabsList className="grid w-full grid-cols-3 bg-slate-800">
-                  <TabsTrigger value="email" className="data-[state=active]:bg-purple-600">
-                    <Mail className="h-4 w-4 mr-2" />
-                    Email
-                  </TabsTrigger>
-                  <TabsTrigger value="phone" className="data-[state=active]:bg-purple-600">
-                    <Fingerprint className="h-4 w-4 mr-2" />
-                    Phone
-                  </TabsTrigger>
-                  <TabsTrigger value="sso" className="data-[state=active]:bg-purple-600">
-                    <Shield className="h-4 w-4 mr-2" />
-                    SSO
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
             </CardHeader>
 
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="space-y-4">
-                  {loginMethod === "email" && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="space-y-2"
-                    >
-                      <Label htmlFor="email" className="text-slate-300">
-                        Email Address
-                      </Label>
-                      <div className="relative">
-                        <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
-                        <Input
-                          id="email"
-                          type="email"
-                          placeholder="you@example.com"
-                          className="pl-10 bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
-                          required
-                        />
-                      </div>
-                    </motion.div>
-                  )}
+                {/* Error Message */}
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400"
+                  >
+                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                    <p className="text-sm">{error}</p>
+                  </motion.div>
+                )}
 
-                  {loginMethod === "phone" && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="space-y-2"
-                    >
-                      <Label htmlFor="phone" className="text-slate-300">
-                        Phone Number
-                      </Label>
+                <div className="space-y-4">
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="space-y-2"
+                  >
+                    <Label htmlFor="email" className="text-slate-300">
+                      Email Address
+                    </Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
                       <Input
-                        id="phone"
-                        type="tel"
-                        placeholder="+1 (555) 123-4567"
-                        className="bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
+                        id="email"
+                        type="email"
+                        placeholder="you@example.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="pl-10 bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
                         required
                       />
-                    </motion.div>
-                  )}
+                    </div>
+                  </motion.div>
 
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
@@ -196,6 +190,8 @@ export default function LoginPage() {
                         id="password"
                         type={showPassword ? "text" : "password"}
                         placeholder="••••••••"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
                         className="pl-10 bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
                         required
                       />
@@ -255,30 +251,6 @@ export default function LoginPage() {
                     )}
                   </Button>
                 </motion.div>
-
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-slate-700"></div>
-                  </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-slate-900 px-2 text-slate-500">
-                      Or continue with
-                    </span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  {["Google", "GitHub"].map((provider) => (
-                    <Button
-                      key={provider}
-                      type="button"
-                      variant="outline"
-                      className="bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white"
-                    >
-                      {provider}
-                    </Button>
-                  ))}
-                </div>
               </form>
             </CardContent>
 
