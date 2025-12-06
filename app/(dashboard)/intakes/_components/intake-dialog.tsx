@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Dialog,
@@ -14,43 +14,227 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { Calendar, Clock, User, Mail, Phone, MapPin, XCircle, CheckCircle } from "lucide-react";
+import { TimeInput } from "@/components/ui/time-input";
+import { DatePickerInput } from "@/components/ui/date-picker-input";
+import {
+  Calendar,
+  User,
+  XCircle,
+  CheckCircle,
+  ChevronsUpDown,
+  Check,
+  FileText,
+  Loader2,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { getLocations } from "@/lib/services/locations";
+import { getRegistrations } from "@/lib/services/registrations";
+import { getEmployees } from "@/lib/services/employees";
+import { createIntake } from "@/lib/services/intakes";
+import { Location } from "@/lib/types/locations";
+import { Registration } from "@/lib/types/registrations";
+import { Employee } from "@/lib/types/employees";
+import { CreateIntakeRequest, Intake } from "../types";
 
 interface IntakeDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  intake?: any;
+  intake?: Intake;
+  onSuccess?: () => void;
 }
 
 export function IntakeDialog({
   open,
   onOpenChange,
   intake,
+  onSuccess,
 }: IntakeDialogProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Form state
+  const [formData, setFormData] = useState<Partial<CreateIntakeRequest>>({
+    registrationFormId: "",
+    intakeDate: "",
+    intakeTime: "09:00",
+    locationId: "",
+    coordinatorId: "",
+    mainProvider: "",
+    familySituation: "",
+    focusAreas: "",
+    goals: "",
+    limitations: "",
+    notes: "",
+  });
+
+  // Searchable select states
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [locationSearch, setLocationSearch] = useState("");
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [locationsLoading, setLocationsLoading] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
+
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+  const [registrationSearch, setRegistrationSearch] = useState("");
+  const [registrations, setRegistrations] = useState<Registration[]>([]);
+  const [registrationsLoading, setRegistrationsLoading] = useState(false);
+  const [selectedRegistration, setSelectedRegistration] = useState<Registration | null>(null);
+
+  const [coordinatorOpen, setCoordinatorOpen] = useState(false);
+  const [coordinatorSearch, setCoordinatorSearch] = useState("");
+  const [coordinators, setCoordinators] = useState<Employee[]>([]);
+  const [coordinatorsLoading, setCoordinatorsLoading] = useState(false);
+  const [selectedCoordinator, setSelectedCoordinator] = useState<Employee | null>(null);
+
+  // Fetch locations
+  const fetchLocations = useCallback(async (search: string) => {
+    setLocationsLoading(true);
+    try {
+      const response = await getLocations({ search: search || undefined, page_size: 20 });
+      setLocations(response.data || []);
+    } catch (err) {
+      console.error("Failed to fetch locations:", err);
+      setLocations([]);
+    } finally {
+      setLocationsLoading(false);
+    }
+  }, []);
+
+  // Fetch registrations
+  const fetchRegistrations = useCallback(async (search: string) => {
+    setRegistrationsLoading(true);
+    try {
+      const response = await getRegistrations({ search: search || undefined, page_size: 20 });
+      setRegistrations(response.data || []);
+    } catch (err) {
+      console.error("Failed to fetch registrations:", err);
+      setRegistrations([]);
+    } finally {
+      setRegistrationsLoading(false);
+    }
+  }, []);
+
+  // Fetch coordinators (employees)
+  const fetchCoordinators = useCallback(async (search: string) => {
+    setCoordinatorsLoading(true);
+    try {
+      const response = await getEmployees({ search: search || undefined, page_size: 20 });
+      setCoordinators(response.data || []);
+    } catch (err) {
+      console.error("Failed to fetch coordinators:", err);
+      setCoordinators([]);
+    } finally {
+      setCoordinatorsLoading(false);
+    }
+  }, []);
+
+  // Debounced search effects
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (locationOpen) fetchLocations(locationSearch);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [locationSearch, locationOpen, fetchLocations]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (registrationOpen) fetchRegistrations(registrationSearch);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [registrationSearch, registrationOpen, fetchRegistrations]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (coordinatorOpen) fetchCoordinators(coordinatorSearch);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [coordinatorSearch, coordinatorOpen, fetchCoordinators]);
+
+  // Initial load when popovers open
+  useEffect(() => {
+    if (locationOpen && locations.length === 0) fetchLocations("");
+  }, [locationOpen, locations.length, fetchLocations]);
+
+  useEffect(() => {
+    if (registrationOpen && registrations.length === 0) fetchRegistrations("");
+  }, [registrationOpen, registrations.length, fetchRegistrations]);
+
+  useEffect(() => {
+    if (coordinatorOpen && coordinators.length === 0) fetchCoordinators("");
+  }, [coordinatorOpen, coordinators.length, fetchCoordinators]);
+
+  // Reset form when dialog opens/closes
+  useEffect(() => {
+    if (!open) {
+      setFormData({
+        registrationFormId: "",
+        intakeDate: "",
+        intakeTime: "09:00",
+        locationId: "",
+        coordinatorId: "",
+        mainProvider: "",
+        familySituation: "",
+        focusAreas: "",
+        goals: "",
+        limitations: "",
+        notes: "",
+      });
+      setSelectedLocation(null);
+      setSelectedRegistration(null);
+      setSelectedCoordinator(null);
+    }
+  }, [open]);
+
   const handleSubmit = async () => {
+    // Validation
+    if (!formData.registrationFormId || !formData.locationId || !formData.coordinatorId ||
+      !formData.intakeDate || !formData.intakeTime) {
+      alert("Vul alle verplichte velden in");
+      return;
+    }
+
     setIsSubmitting(true);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    alert(`Intake succesvol ${intake ? 'bijgewerkt' : 'toegevoegd'}`);
-    onOpenChange(false);
-    setIsSubmitting(false);
+
+    try {
+      await createIntake({
+        registrationFormId: formData.registrationFormId!,
+        intakeDate: formData.intakeDate!,
+        intakeTime: formData.intakeTime!,
+        locationId: formData.locationId!,
+        coordinatorId: formData.coordinatorId!,
+        mainProvider: formData.mainProvider || "",
+        familySituation: formData.familySituation || "",
+        focusAreas: formData.focusAreas || "",
+        goals: formData.goals || "",
+        limitations: formData.limitations || "",
+        notes: formData.notes || "",
+      });
+
+      onOpenChange(false);
+      onSuccess?.();
+    } catch (err: any) {
+      console.error("Failed to create intake:", err);
+      alert(err.response?.data?.message || "Kon intake niet aanmaken");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -68,57 +252,80 @@ export function IntakeDialog({
           </DialogHeader>
 
           <div className="space-y-6 mt-4">
-            {/* Client Information */}
+            {/* Client Selection */}
             <div className="space-y-4">
               <div className="flex items-center gap-2 mb-4">
                 <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-pink-500/20">
-                  <User className="h-5 w-5 text-purple-400" />
+                  <FileText className="h-5 w-5 text-purple-400" />
                 </div>
-                <h3 className="text-lg font-semibold text-white">Cliënt Informatie</h3>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-slate-300">Naam Cliënt</Label>
-                  <Input 
-                    placeholder="Volledige naam"
-                    className="bg-slate-800/50 border-slate-700 text-white"
-                    defaultValue={intake?.clientNaam || ""}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-slate-300">Email</Label>
-                  <Input 
-                    type="email"
-                    placeholder="email@voorbeeld.nl"
-                    className="bg-slate-800/50 border-slate-700 text-white"
-                    defaultValue={intake?.clientEmail || ""}
-                  />
-                </div>
+                <h3 className="text-lg font-semibold text-white">Aanmelding Selecteren</h3>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-slate-300">Telefoonnummer</Label>
-                  <Input 
-                    placeholder="06-12345678"
-                    className="bg-slate-800/50 border-slate-700 text-white"
-                    defaultValue={intake?.clientPhone || ""}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-slate-300">Coördinator</Label>
-                  <Select defaultValue={intake?.coordinator || ""}>
-                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
-                      <SelectValue placeholder="Selecteer coördinator" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-700">
-                      <SelectItem value="Dr. Sarah van der Berg">Dr. Sarah van der Berg</SelectItem>
-                      <SelectItem value="Dr. Mohammed El-Amin">Dr. Mohammed El-Amin</SelectItem>
-                      <SelectItem value="Drs. Linda Bakker">Drs. Linda Bakker</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+              <div className="space-y-2">
+                <Label className="text-slate-300">Aanmelding (Cliënt) *</Label>
+                <Popover open={registrationOpen} onOpenChange={setRegistrationOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={registrationOpen}
+                      className="w-full justify-between bg-slate-800/50 border-slate-700 text-white hover:bg-slate-700"
+                    >
+                      {selectedRegistration
+                        ? `${selectedRegistration.firstName} ${selectedRegistration.lastName}`
+                        : "Zoek en selecteer cliënt..."}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[400px] p-0 bg-slate-900 border-slate-700">
+                    <Command className="bg-transparent">
+                      <CommandInput
+                        placeholder="Zoek op naam..."
+                        value={registrationSearch}
+                        onValueChange={setRegistrationSearch}
+                        className="text-white"
+                      />
+                      <CommandList>
+                        {registrationsLoading ? (
+                          <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-6 w-6 animate-spin text-purple-400" />
+                          </div>
+                        ) : (
+                          <>
+                            <CommandEmpty className="text-slate-400 py-6 text-center">
+                              Geen aanmeldingen gevonden
+                            </CommandEmpty>
+                            <CommandGroup>
+                              {registrations.map((registration) => (
+                                <CommandItem
+                                  key={registration.id}
+                                  value={`${registration.firstName} ${registration.lastName}`}
+                                  onSelect={() => {
+                                    setSelectedRegistration(registration);
+                                    setFormData(prev => ({ ...prev, registrationFormId: registration.id }));
+                                    setRegistrationOpen(false);
+                                  }}
+                                  className="text-white hover:bg-slate-800"
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      selectedRegistration?.id === registration.id ? "opacity-100" : "opacity-0"
+                                    )}
+                                  />
+                                  <div className="flex flex-col">
+                                    <span className="font-medium">{registration.firstName} {registration.lastName}</span>
+                                    <span className="text-xs text-slate-400">BSN: {registration.bsn}</span>
+                                  </div>
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </>
+                        )}
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
               </div>
             </div>
 
@@ -132,99 +339,238 @@ export function IntakeDialog({
                 </div>
                 <h3 className="text-lg font-semibold text-white">Intake Details</h3>
               </div>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Datum</Label>
-                  <div className="relative">
-                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
-                    <Input 
-                      type="date"
-                      className="bg-slate-800/50 border-slate-700 text-white pl-10"
-                      defaultValue={intake?.intakeDatum || ""}
-                    />
-                  </div>
+                  <Label className="text-slate-300">Datum *</Label>
+                  <DatePickerInput
+                    value={formData.intakeDate ? new Date(formData.intakeDate) : undefined}
+                    onChange={(date) => {
+                      if (date) {
+                        const year = date.getFullYear();
+                        const month = String(date.getMonth() + 1).padStart(2, '0');
+                        const day = String(date.getDate()).padStart(2, '0');
+                        setFormData(prev => ({ ...prev, intakeDate: `${year}-${month}-${day}` }));
+                      } else {
+                        setFormData(prev => ({ ...prev, intakeDate: '' }));
+                      }
+                    }}
+                    placeholder="Selecteer intake datum"
+                  />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Tijd</Label>
-                  <div className="relative">
-                    <Clock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
-                    <Input 
-                      type="time"
-                      className="bg-slate-800/50 border-slate-700 text-white pl-10"
-                      defaultValue={intake?.intakeTijd || "09:00"}
-                    />
-                  </div>
+                  <Label className="text-slate-300">Tijd *</Label>
+                  <TimeInput
+                    value={formData.intakeTime}
+                    onChange={(time) => setFormData(prev => ({ ...prev, intakeTime: time }))}
+                  />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Locatie</Label>
-                  <Select defaultValue={intake?.locatie || ""}>
-                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
-                      <SelectValue placeholder="Selecteer locatie" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-700">
-                      <SelectItem value="De Haven, Rotterdam">De Haven, Rotterdam</SelectItem>
-                      <SelectItem value="Zonnewende, Amsterdam">Zonnewende, Amsterdam</SelectItem>
-                      <SelectItem value="Begeleid Wonen Noord, Utrecht">Begeleid Wonen Noord, Utrecht</SelectItem>
-                      <SelectItem value="Zelfstandig Plus, Den Haag">Zelfstandig Plus, Den Haag</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label className="text-slate-300">Locatie *</Label>
+                  <Popover open={locationOpen} onOpenChange={setLocationOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={locationOpen}
+                        className="w-full justify-between bg-slate-800/50 border-slate-700 text-white hover:bg-slate-700"
+                      >
+                        {selectedLocation
+                          ? selectedLocation.name
+                          : "Selecteer locatie..."}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[300px] p-0 bg-slate-900 border-slate-700">
+                      <Command className="bg-transparent">
+                        <CommandInput
+                          placeholder="Zoek locatie..."
+                          value={locationSearch}
+                          onValueChange={setLocationSearch}
+                          className="text-white"
+                        />
+                        <CommandList>
+                          {locationsLoading ? (
+                            <div className="flex items-center justify-center py-6">
+                              <Loader2 className="h-6 w-6 animate-spin text-purple-400" />
+                            </div>
+                          ) : (
+                            <>
+                              <CommandEmpty className="text-slate-400 py-6 text-center">
+                                Geen locaties gevonden
+                              </CommandEmpty>
+                              <CommandGroup>
+                                {locations.map((location) => (
+                                  <CommandItem
+                                    key={location.id}
+                                    value={location.name}
+                                    onSelect={() => {
+                                      setSelectedLocation(location);
+                                      setFormData(prev => ({ ...prev, locationId: location.id }));
+                                      setLocationOpen(false);
+                                    }}
+                                    className="text-white hover:bg-slate-800"
+                                  >
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4",
+                                        selectedLocation?.id === location.id ? "opacity-100" : "opacity-0"
+                                      )}
+                                    />
+                                    <div className="flex flex-col">
+                                      <span>{location.name}</span>
+                                      <span className="text-xs text-slate-400">{location.address}</span>
+                                    </div>
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            </>
+                          )}
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-slate-300">Coördinator *</Label>
+                  <Popover open={coordinatorOpen} onOpenChange={setCoordinatorOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={coordinatorOpen}
+                        className="w-full justify-between bg-slate-800/50 border-slate-700 text-white hover:bg-slate-700"
+                      >
+                        {selectedCoordinator
+                          ? `${selectedCoordinator.firstName} ${selectedCoordinator.lastName}`
+                          : "Selecteer coördinator..."}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[300px] p-0 bg-slate-900 border-slate-700">
+                      <Command className="bg-transparent">
+                        <CommandInput
+                          placeholder="Zoek coördinator..."
+                          value={coordinatorSearch}
+                          onValueChange={setCoordinatorSearch}
+                          className="text-white"
+                        />
+                        <CommandList>
+                          {coordinatorsLoading ? (
+                            <div className="flex items-center justify-center py-6">
+                              <Loader2 className="h-6 w-6 animate-spin text-purple-400" />
+                            </div>
+                          ) : (
+                            <>
+                              <CommandEmpty className="text-slate-400 py-6 text-center">
+                                Geen coördinatoren gevonden
+                              </CommandEmpty>
+                              <CommandGroup>
+                                {coordinators.map((coordinator) => (
+                                  <CommandItem
+                                    key={coordinator.id}
+                                    value={`${coordinator.firstName} ${coordinator.lastName}`}
+                                    onSelect={() => {
+                                      setSelectedCoordinator(coordinator);
+                                      setFormData(prev => ({ ...prev, coordinatorId: coordinator.id }));
+                                      setCoordinatorOpen(false);
+                                    }}
+                                    className="text-white hover:bg-slate-800"
+                                  >
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4",
+                                        selectedCoordinator?.id === coordinator.id ? "opacity-100" : "opacity-0"
+                                      )}
+                                    />
+                                    {coordinator.firstName} {coordinator.lastName}
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            </>
+                          )}
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-slate-300">Hoofdaanbieder</Label>
+                <Input
+                  placeholder="Naam van de hoofdaanbieder..."
+                  className="bg-slate-800/50 border-slate-700 text-white"
+                  value={formData.mainProvider}
+                  onChange={(e) => setFormData(prev => ({ ...prev, mainProvider: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            <Separator className="bg-slate-800" />
+
+            {/* Additional Information */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="p-2 rounded-lg bg-gradient-to-r from-green-500/20 to-emerald-500/20">
+                  <User className="h-5 w-5 text-green-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-white">Aanvullende Informatie</h3>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-slate-300">Gezinssituatie</Label>
+                  <Textarea
+                    placeholder="Beschrijf de gezinssituatie..."
+                    className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                    value={formData.familySituation}
+                    onChange={(e) => setFormData(prev => ({ ...prev, familySituation: e.target.value }))}
+                  />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Duur (minuten)</Label>
-                  <Select defaultValue={intake?.duration?.toString() || "60"}>
-                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
-                      <SelectValue placeholder="Selecteer duur" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-700">
-                      <SelectItem value="30">30 minuten</SelectItem>
-                      <SelectItem value="45">45 minuten</SelectItem>
-                      <SelectItem value="60">60 minuten</SelectItem>
-                      <SelectItem value="90">90 minuten</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label className="text-slate-300">Aandachtsgebieden</Label>
+                  <Textarea
+                    placeholder="Belangrijke aandachtsgebieden..."
+                    className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                    value={formData.focusAreas}
+                    onChange={(e) => setFormData(prev => ({ ...prev, focusAreas: e.target.value }))}
+                  />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Status</Label>
-                  <Select defaultValue={intake?.status || "gepland"}>
-                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-700">
-                      <SelectItem value="gepland">Gepland</SelectItem>
-                      <SelectItem value="afgerond">Afgerond</SelectItem>
-                      <SelectItem value="in_afwachting">In Afwachting</SelectItem>
-                      <SelectItem value="geannuleerd">Geannuleerd</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label className="text-slate-300">Doelen</Label>
+                  <Textarea
+                    placeholder="Doelen van de intake..."
+                    className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                    value={formData.goals}
+                    onChange={(e) => setFormData(prev => ({ ...prev, goals: e.target.value }))}
+                  />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Urgentie</Label>
-                  <Select defaultValue={intake?.urgency || "medium"}>
-                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-700">
-                      <SelectItem value="laag">Laag</SelectItem>
-                      <SelectItem value="medium">Medium</SelectItem>
-                      <SelectItem value="hoog">Hoog</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label className="text-slate-300">Beperkingen</Label>
+                  <Textarea
+                    placeholder="Eventuele beperkingen..."
+                    className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                    value={formData.limitations}
+                    onChange={(e) => setFormData(prev => ({ ...prev, limitations: e.target.value }))}
+                  />
                 </div>
               </div>
 
               <div className="space-y-2">
                 <Label className="text-slate-300">Notities</Label>
-                <Textarea 
+                <Textarea
                   placeholder="Optionele notities voor deze intake..."
                   className="min-h-[100px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
-                  defaultValue={intake?.notes || ""}
+                  value={formData.notes}
+                  onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
                 />
               </div>
             </div>
@@ -251,7 +597,7 @@ export function IntakeDialog({
               >
                 {isSubmitting ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                     Bezig met opslaan...
                   </>
                 ) : (

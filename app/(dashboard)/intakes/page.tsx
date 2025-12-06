@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus,
@@ -20,30 +20,17 @@ import {
   ChevronDown,
   Eye,
   Edit,
-  FileCheck,
-  FileX,
   Filter,
-  MoreVertical,
-  Sparkles,
-  Zap,
-  BarChart3,
-  PieChart,
-  Mail,
-  Phone,
-  Shield,
-  Heart,
-  Home
+  UserPlus,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -53,11 +40,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Progress } from "@/components/ui/progress";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { IntakeDialog } from "./_components/intake-dialog";
+import { MoveToWaitingListDialog } from "./_components/move-to-waiting-list-dialog";
+import { LoadingState, ErrorState, EmptyState } from "@/components/ui/list-states";
+import { PaginationFooter } from "@/components/ui/pagination-footer";
+import { getIntakes } from "@/lib/services/intakes";
 
 import { Intake, IntakeStatus } from "./types";
 
@@ -81,43 +69,6 @@ const statusConfig: Record<IntakeStatus, { label: string; variant: "default" | "
   },
 };
 
-// Generate dummy data
-const generateDummyData = (): Intake[] => {
-  const firstNames = ["Emma", "Liam", "Olivia", "Noah", "Ava", "Lucas", "Isabella", "Mason", "Sophia", "Logan"];
-  const lastNames = ["de Vries", "Jansen", "van den Berg", "Bakker", "Visser", "Smit", "Meijer", "de Boer", "Mulder", "de Groot"];
-  const coordinators = ["Dr. Sarah van der Berg", "Dr. Mohammed El-Amin", "Drs. Linda Bakker", "Dr. Thomas de Vries"];
-  const locations = ["De Haven, Rotterdam", "Zonnewende, Amsterdam", "Begeleid Wonen Noord, Utrecht", "Zelfstandig Plus, Den Haag"];
-  const statuses: IntakeStatus[] = ["pending", "completed"];
-
-  return Array.from({ length: 30 }, (_, i) => {
-    const intakeDate = new Date(Date.now() + Math.random() * 30 * 24 * 60 * 60 * 1000);
-    const updatedAt = new Date(Date.now() - Math.random() * 90 * 24 * 60 * 60 * 1000);
-
-    const coordinatorName = coordinators[Math.floor(Math.random() * coordinators.length)];
-    const [coordFirst, ...coordLastParts] = coordinatorName.split(" ");
-    const coordLast = coordLastParts.join(" ");
-
-    return {
-      id: `INT-${String(i + 1).padStart(3, '0')}`,
-      registrationFormId: `REG-${String(i + 1).padStart(3, '0')}`,
-      intakeDate: intakeDate.toISOString(),
-      intakeTime: `${Math.floor(8 + Math.random() * 9)}:${['00', '15', '30', '45'][Math.floor(Math.random() * 4)]}`,
-      locationId: `LOC-${Math.floor(Math.random() * 10)}`,
-      coordinatorId: `COORD-${Math.floor(Math.random() * 5)}`,
-      mainProvider: "ZorgInstelling BV",
-      updatedAt: updatedAt.toISOString(),
-      clientFirstName: firstNames[Math.floor(Math.random() * firstNames.length)],
-      clientLastName: lastNames[Math.floor(Math.random() * lastNames.length)],
-      clientBSN: `${Math.floor(100000000 + Math.random() * 900000000)}`,
-      organizationName: "Verwijzende Instantie X",
-      locationName: locations[Math.floor(Math.random() * locations.length)],
-      coordinatorFirstName: coordFirst,
-      coordinatorLastName: coordLast,
-      status: statuses[Math.floor(Math.random() * statuses.length)],
-    };
-  });
-};
-
 // Helper functions
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString('nl-NL', {
@@ -131,52 +82,110 @@ const getInitials = (name: string) => {
   return name.split(' ').map(n => n[0]).join('').toUpperCase();
 };
 
-
+// Stable avatar colors based on intake ID
+const getAvatarColor = (id: string) => {
+  const colors = [
+    "from-purple-600 to-pink-600",
+    "from-blue-600 to-cyan-600",
+    "from-emerald-600 to-green-600",
+    "from-amber-600 to-orange-600"
+  ];
+  const hash = id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  return colors[hash % colors.length];
+};
 
 export default function IntakesPage() {
-  const [intakes, setIntakes] = useState<Intake[]>(generateDummyData());
+  // Data state
+  const [intakes, setIntakes] = useState<Intake[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Pagination state
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 10,
+    totalCount: 0,
+    totalPages: 0,
+  });
+
+  // UI state
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("alle");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedIntake, setSelectedIntake] = useState<Intake | undefined>();
-  const [activeTab, setActiveTab] = useState("alle");
+  const [waitingListDialogOpen, setWaitingListDialogOpen] = useState(false);
+  const [intakeForWaitingList, setIntakeForWaitingList] = useState<Intake | null>(null);
 
-  // Filter intakes
-  // Filter intakes
+  // Debounce search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Reset page when search changes
+  useEffect(() => {
+    setPagination(prev => ({ ...prev, page: 1 }));
+  }, [debouncedSearch]);
+
+  // Fetch intakes from API
+  const fetchIntakes = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await getIntakes({
+        page: pagination.page,
+        page_size: pagination.pageSize,
+        search: debouncedSearch || undefined,
+      });
+
+      setIntakes(response.data || []);
+      setPagination(prev => ({
+        ...prev,
+        totalCount: response.totalCount,
+        totalPages: response.totalPages,
+      }));
+    } catch (err: any) {
+      console.error("Failed to fetch intakes:", err);
+      setError(err.response?.data?.message || "Kon intakes niet laden");
+      setIntakes([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [pagination.page, pagination.pageSize, debouncedSearch]);
+
+  // Fetch intakes on mount and when params change
+  useEffect(() => {
+    fetchIntakes();
+  }, [fetchIntakes]);
+
+  // Filter by status (client-side since API might not support status filter)
   const filteredIntakes = useMemo(() => {
-    return intakes.filter((intake) => {
-      const fullName = `${intake.clientFirstName} ${intake.clientLastName}`;
-      const matchesSearch =
-        fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (intake.locationName || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (intake.coordinatorFirstName || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (intake.coordinatorLastName || "").toLowerCase().includes(searchQuery.toLowerCase());
+    if (statusFilter === "alle") return intakes;
+    return intakes.filter(intake => intake.status === statusFilter);
+  }, [intakes, statusFilter]);
 
-      const matchesStatus = statusFilter === "alle" || intake.status === statusFilter;
-      const matchesTab = activeTab === "alle" || intake.status === activeTab;
-
-      return matchesSearch && matchesStatus && matchesTab;
-    });
-  }, [intakes, searchQuery, statusFilter, activeTab]);
-
-  // Calculate statistics
+  // Calculate statistics from current page data
   const stats = useMemo(() => {
-    const totalIntakes = intakes.length;
     const pending = intakes.filter(i => i.status === "pending").length;
     const completed = intakes.filter(i => i.status === "completed").length;
+    const total = pagination.totalCount;
 
-    // Calculate conversion rate (completed / total)
-    const conversionRate = totalIntakes > 0
-      ? Math.round((completed / totalIntakes) * 100)
+    // Calculate conversion rate (completed / total on current page)
+    const conversionRate = intakes.length > 0
+      ? Math.round((completed / intakes.length) * 100)
       : 0;
 
     return {
-      total: totalIntakes,
+      total,
       pending,
       completed,
       conversionRate,
     };
-  }, [intakes]);
+  }, [intakes, pagination.totalCount]);
 
   const handleAdd = () => {
     setSelectedIntake(undefined);
@@ -198,17 +207,20 @@ export default function IntakesPage() {
       "Locatie": intake.locationName,
     }));
 
-    const filename = `intakes-export-${new Date().toISOString().split('T')[0]}`;
-
     alert(`${type === "excel" ? "Excel" : "PDF"} export gestart voor ${dataToExport.length} intakes`);
     console.log("Export data:", dataToExport);
   };
 
   const handleDeleteIntake = (id: string) => {
     if (confirm("Weet u zeker dat u deze intake wilt verwijderen?")) {
-      setIntakes(prev => prev.filter(i => i.id !== id));
+      // TODO: Implement API call to delete intake
+      fetchIntakes();
       alert("Intake verwijderd!");
     }
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setPagination(prev => ({ ...prev, page: newPage }));
   };
 
   return (
@@ -279,7 +291,7 @@ export default function IntakesPage() {
                 <div>
                   <p className="text-sm text-slate-400">Totaal Intakes</p>
                   <p className="text-3xl font-bold text-white mt-2">{stats.total}</p>
-                  <p className="text-xs text-slate-500 mt-1">Dit kwartaal</p>
+                  <p className="text-xs text-slate-500 mt-1">In systeem</p>
                 </div>
                 <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
                   <Users className="h-6 w-6 text-blue-400" />
@@ -328,60 +340,6 @@ export default function IntakesPage() {
           </Card>
         </motion.div>
 
-        {/* Distribution Cards */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="grid grid-cols-1 lg:grid-cols-3 gap-6"
-        >
-          <Card className="lg:col-span-3 bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-            <CardHeader>
-              <CardTitle className="text-white">Status Verdeling</CardTitle>
-              <CardDescription className="text-slate-400">Overzicht van intake statussen</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-4">
-                {Object.entries({
-                  pending: stats.pending,
-                  completed: stats.completed,
-                }).map(([status, count], index) => {
-                  const config = statusConfig[status as IntakeStatus];
-                  const Icon = config.icon;
-                  const percentage = Math.round((count / stats.total) * 100);
-
-                  return (
-                    <motion.div
-                      key={status}
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: 0.2 + index * 0.1 }}
-                      className="text-center p-4 rounded-xl bg-slate-800/30 border border-slate-700"
-                    >
-                      <div className={`p-3 rounded-full ${config.bgColor} w-12 h-12 mx-auto mb-3`}>
-                        <Icon className={`h-6 w-6 ${config.color} mx-auto`} />
-                      </div>
-                      <h4 className="font-semibold text-white mb-1">{config.label}</h4>
-                      <p className="text-2xl font-bold text-white mb-2">{count}</p>
-                      <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${percentage}%` }}
-                          transition={{ duration: 1, delay: 0.5 + index * 0.1 }}
-                          className={`h-full ${config.bgColor.replace('bg-', 'bg-').replace('/10', '')}`}
-                        />
-                      </div>
-                      <p className="text-xs text-slate-400 mt-1">{percentage}% van totaal</p>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-
-
-        </motion.div>
-
         {/* Filters and Search */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -422,67 +380,34 @@ export default function IntakesPage() {
           </div>
         </motion.div>
 
-        {/* Status Tabs */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.25 }}
-        >
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="bg-slate-800/50 border border-slate-700">
-              <TabsTrigger
-                value="alle"
-                className="data-[state=active]:bg-slate-900 data-[state=active]:text-white"
-              >
-                Alle ({stats.total})
-              </TabsTrigger>
-              <TabsTrigger
-                value="pending"
-                className="data-[state=active]:bg-amber-500/10 data-[state=active]:text-amber-400"
-              >
-                In Afwachting ({stats.pending})
-              </TabsTrigger>
-              <TabsTrigger
-                value="completed"
-                className="data-[state=active]:bg-green-500/10 data-[state=active]:text-green-400"
-              >
-                Afgerond ({stats.completed})
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </motion.div>
+        {/* Loading State */}
+        {isLoading && <LoadingState title="Intakes laden..." />}
+
+        {/* Error State */}
+        {error && !isLoading && (
+          <ErrorState message={error} onRetry={fetchIntakes} />
+        )}
+
+        {/* Empty State */}
+        {!isLoading && !error && intakes.length === 0 && (
+          <EmptyState
+            title="Geen intakes gevonden"
+            description={searchQuery ? "Probeer andere zoektermen" : "Voeg een nieuwe intake toe om te beginnen"}
+            icon={Calendar}
+            actionLabel="Nieuwe intake plannen"
+            onAction={handleAdd}
+          />
+        )}
 
         {/* Intakes Grid */}
-        <AnimatePresence>
-          <div className="grid grid-cols-1 gap-4">
-            {filteredIntakes.length === 0 ? (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="text-center py-20"
-              >
-                <div className="mx-auto w-24 h-24 bg-slate-800/50 rounded-full flex items-center justify-center mb-4">
-                  <Calendar className="h-12 w-12 text-slate-600" />
-                </div>
-                <h3 className="text-xl font-semibold text-white mb-2">Geen intakes gevonden</h3>
-                <p className="text-slate-400 mb-6">Probeer andere zoektermen of filters</p>
-                <Button onClick={handleAdd} className="bg-gradient-to-r from-purple-600 to-pink-600">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Nieuwe intake plannen
-                </Button>
-              </motion.div>
-            ) : (
-              filteredIntakes.map((intake, index) => {
+        {!isLoading && !error && filteredIntakes.length > 0 && (
+          <AnimatePresence>
+            <div className="grid grid-cols-1 gap-4">
+              {filteredIntakes.map((intake, index) => {
                 const statusConf = statusConfig[intake.status];
                 const StatusIcon = statusConf.icon;
                 const initials = getInitials(`${intake.clientFirstName} ${intake.clientLastName}`);
-                const avatarColors = [
-                  "from-purple-600 to-pink-600",
-                  "from-blue-600 to-cyan-600",
-                  "from-emerald-600 to-green-600",
-                  "from-amber-600 to-orange-600"
-                ];
-                const randomColor = avatarColors[Math.floor(Math.random() * avatarColors.length)];
+                const avatarColor = getAvatarColor(intake.id);
 
                 return (
                   <motion.div
@@ -508,7 +433,7 @@ export default function IntakesPage() {
                                   <div className="space-y-3">
                                     <div className="flex items-center gap-3">
                                       <Avatar className="h-14 w-14 border-2 border-purple-500/30">
-                                        <AvatarFallback className={`bg-gradient-to-r ${randomColor} text-white`}>
+                                        <AvatarFallback className={`bg-gradient-to-r ${avatarColor} text-white`}>
                                           {initials}
                                         </AvatarFallback>
                                       </Avatar>
@@ -541,7 +466,7 @@ export default function IntakesPage() {
                                     </div>
 
                                     {/* Contact & Location Info */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-3">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-3">
                                       <div className="space-y-1">
                                         <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
                                           <User className="h-3.5 w-3.5" />
@@ -575,7 +500,22 @@ export default function IntakesPage() {
                               </div>
 
                               {/* Action Buttons */}
-                              <div className="flex lg:flex-col gap-2 lg:min-w-[140px]">
+                              <div className="flex lg:flex-col gap-2 lg:min-w-[160px]">
+                                {/* Move to Waiting List - Only for pending */}
+                                {intake.status === "pending" && (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      setIntakeForWaitingList(intake);
+                                      setWaitingListDialogOpen(true);
+                                    }}
+                                    className="flex-1 lg:flex-none bg-slate-800/50 text-purple-400 border-purple-500/30 hover:bg-purple-500/10 hover:text-purple-300"
+                                  >
+                                    <UserPlus className="h-3.5 w-3.5 mr-2" />
+                                    Naar Wachtlijst
+                                  </Button>
+                                )}
                                 <Button
                                   variant="outline"
                                   size="sm"
@@ -610,32 +550,21 @@ export default function IntakesPage() {
                     </Card>
                   </motion.div>
                 );
-              })
-            )}
-          </div>
-        </AnimatePresence>
+              })}
+            </div>
+          </AnimatePresence>
+        )}
 
-        {/* Summary Footer */}
-        {filteredIntakes.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="flex items-center justify-between pt-4 border-t border-slate-800"
-          >
-            <div className="text-sm text-slate-400">
-              Toon {filteredIntakes.length} van {intakes.length} intakes
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="text-sm text-slate-400">
-                Gemiddelde conversie: {stats.conversionRate}%
-              </div>
-              <Separator orientation="vertical" className="h-4 bg-slate-700" />
-              <div className="text-sm text-slate-400">
-                Laatst bijgewerkt: {new Date().toLocaleDateString('nl-NL')}
-              </div>
-            </div>
-          </motion.div>
+        {/* Pagination Footer */}
+        {!isLoading && !error && intakes.length > 0 && (
+          <PaginationFooter
+            currentPage={pagination.page}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalCount}
+            itemsOnPage={intakes.length}
+            onPageChange={handlePageChange}
+            itemLabel="intakes"
+          />
         )}
       </div>
 
@@ -644,6 +573,15 @@ export default function IntakesPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         intake={selectedIntake}
+        onSuccess={fetchIntakes}
+      />
+
+      {/* Move to Waiting List Dialog */}
+      <MoveToWaitingListDialog
+        open={waitingListDialogOpen}
+        onOpenChange={setWaitingListDialogOpen}
+        intake={intakeForWaitingList}
+        onSuccess={fetchIntakes}
       />
     </>
   );

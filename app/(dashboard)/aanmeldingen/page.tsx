@@ -1,52 +1,32 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus,
   Search,
   Download,
-  FileText,
   CheckCircle,
-  XCircle,
   Clock,
-  FileSpreadsheet,
   Edit,
   Eye,
-  AlertCircle,
   Calendar,
   Filter,
-  ChevronDown,
   User,
   Building,
   Phone,
-  Mail,
-  Shield,
-  Zap,
-  TrendingUp,
   Users,
   FileCheck,
-  BarChart3,
-  MoreVertical,
   BookOpen,
   Briefcase,
   Home,
   Heart,
-  GraduationCap,
-  Workflow
+  Shield,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -54,35 +34,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Progress } from "@/components/ui/progress";
-import MainLayout from "@/components/layout/main-layout";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { AanmeldingDialog } from "./_components/aanmelding-dialog";
-// Types - matches Go backend ListRegistrationFormsResponse struct
-interface Registration {
-  id: string;
-  firstName: string;
-  lastName: string;
-  bsn: string;
-  dateOfBirth: string; // ISO date string from Go time.Time
-  refferingOrgId: string | null;
-  orgName: string | null;
-  orgContactPerson: string | null;
-  orgPhoneNumber: string | null;
-  orgEmail: string | null;
-  careType: string;
-  registrationDate: string; // ISO date string from Go time.Time
-  registrationReason: string;
-  additionalNotes: string | null;
-  numberOfAttachments: number;
-  status: string | null;
-}
+import { getRegistrations } from "@/lib/services/registrations";
+import { Registration, RegistrationStatus } from "@/lib/types/registrations";
+import { EmptyState, LoadingState, ErrorState } from "@/components/ui/list-states";
+import { PaginationFooter } from "@/components/ui/pagination-footer";
 
-type StatusFilter = "alle" | "pending" | "approved" | "rejected";
+type StatusFilter = "alle" | RegistrationStatus;
 
-// Status Configuration
+// Status Configuration - only completed and pending
 const statusConfig = {
   pending: {
     label: "In behandeling",
@@ -93,23 +54,14 @@ const statusConfig = {
     borderColor: "border-amber-600/70",
     gradient: "from-amber-600/20 to-yellow-600/20"
   },
-  approved: {
-    label: "Goedgekeurd",
+  completed: {
+    label: "Voltooid",
     variant: "default" as const,
     icon: CheckCircle,
     color: "text-green-500",
     bgColor: "bg-green-500/10",
     borderColor: "border-green-500/70",
     gradient: "from-green-500/20 to-emerald-500/20"
-  },
-  rejected: {
-    label: "Afgewezen",
-    variant: "destructive" as const,
-    icon: XCircle,
-    color: "text-red-600",
-    bgColor: "bg-red-600/10",
-    borderColor: "border-red-600/70",
-    gradient: "from-red-600/20 to-rose-700/20"
   },
 };
 
@@ -120,41 +72,6 @@ const careTypes = [
   { label: "Beschermd wonen", icon: Shield, color: "text-purple-500" },
   { label: "Kamertrainingscentrum", icon: BookOpen, color: "text-emerald-500" },
 ];
-
-// Generate Dummy Data
-const generateDummyData = (): Registration[] => {
-  const firstNames = ["Emma", "Liam", "Olivia", "Noah", "Ava", "Lucas", "Isabella", "Mason", "Sophia", "Logan"];
-  const lastNames = ["de Vries", "Jansen", "van den Berg", "Bakker", "Visser", "Smit", "Meijer", "de Boer", "Mulder", "de Groot"];
-  const organizations = ["GGZ Centraal", "Jeugdzorg Nederland", "UMC Utrecht", "Erasmus MC", "AMC Amsterdam", "Mentaal Beter", "Parnassia Groep", "Lentis", "Dimence", "Arkin"];
-  const careTypeOptions = ["Ambulante begeleiding", "Begeleid wonen", "Beschermd wonen", "Kamertrainingscentrum"];
-  const registrationReasons = ["Crisis", "Doorverwijzing", "Zelfmelding", "Herindicatie", "Overgang 18+"];
-
-  const statuses = ["pending", "approved", "rejected"];
-
-  return Array.from({ length: 25 }, (_, i) => {
-    const status = statuses[Math.floor(Math.random() * statuses.length)];
-    const hasReferral = Math.random() > 0.3;
-
-    return {
-      id: `REG-${String(i + 1).padStart(3, '0')}`,
-      firstName: firstNames[Math.floor(Math.random() * firstNames.length)],
-      lastName: lastNames[Math.floor(Math.random() * lastNames.length)],
-      bsn: `${Math.floor(100000000 + Math.random() * 900000000)}`,
-      dateOfBirth: new Date(1980 + Math.floor(Math.random() * 30), Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1).toISOString(),
-      refferingOrgId: hasReferral ? `org-${Math.floor(Math.random() * 100)}` : null,
-      orgName: hasReferral ? organizations[Math.floor(Math.random() * organizations.length)] : null,
-      orgContactPerson: hasReferral ? `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}` : null,
-      orgPhoneNumber: hasReferral ? `020-${Math.floor(1000000 + Math.random() * 9000000)}` : null,
-      orgEmail: hasReferral ? `contact${i + 1}@ggz.nl` : null,
-      careType: careTypeOptions[Math.floor(Math.random() * careTypeOptions.length)],
-      registrationDate: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
-      registrationReason: registrationReasons[Math.floor(Math.random() * registrationReasons.length)],
-      additionalNotes: Math.random() > 0.5 ? "Extra informatie over de aanmelding" : null,
-      numberOfAttachments: Math.floor(Math.random() * 7),
-      status: status,
-    };
-  });
-}
 // Helper Functions
 const formatDate = (dateString: string) => {
   const date = new Date(dateString);
@@ -183,59 +100,84 @@ const exportToPDF = (data: any[], filename: string, title: string) => {
 export default function AanmeldingenPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("alle");
-  const [activeTab, setActiveTab] = useState("alle");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedAanmelding, setSelectedAanmelding] = useState<Registration | undefined>();
-  const [dummyData] = useState<Registration[]>(generateDummyData());
 
-  // Filter data
-  const filteredAanmeldingen = useMemo(() => {
-    return dummyData.filter((registration) => {
-      const naam = `${registration.firstName} ${registration.lastName}`.toLowerCase();
-      const search = searchQuery.toLowerCase();
-      const matchesSearch =
-        naam.includes(search) ||
-        registration.orgName?.toLowerCase().includes(search) ||
-        registration.orgEmail?.toLowerCase().includes(search) ||
-        registration.bsn?.toLowerCase().includes(search);
+  // API state
+  const [registrations, setRegistrations] = useState<Registration[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 10,
+    totalCount: 0,
+    totalPages: 0,
+  });
 
-      const matchesStatus =
-        statusFilter === "alle" ||
-        registration.status === statusFilter;
+  // Fetch registrations from API
+  const fetchRegistrations = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await getRegistrations({
+        page: pagination.page,
+        page_size: pagination.pageSize,
+        search: searchQuery || undefined,
+        status: statusFilter === "alle" ? undefined : statusFilter,
+      });
+      setRegistrations(response.data || []);
+      setPagination(prev => ({
+        ...prev,
+        totalCount: response.totalCount,
+        totalPages: response.totalPages,
+      }));
+    } catch (err) {
+      console.error("Failed to fetch registrations:", err);
+      setError("Er is een fout opgetreden bij het ophalen van aanmeldingen.");
+      setRegistrations([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [pagination.page, pagination.pageSize, searchQuery, statusFilter]);
 
-      const matchesTab =
-        activeTab === "alle" ||
-        registration.status === activeTab;
+  // Fetch on mount and when filters change
+  useEffect(() => {
+    const debounceTimer = setTimeout(() => {
+      fetchRegistrations();
+    }, 300);
+    return () => clearTimeout(debounceTimer);
+  }, [fetchRegistrations]);
 
-      return matchesSearch && matchesStatus && matchesTab;
-    });
-  }, [dummyData, searchQuery, statusFilter, activeTab]);
+  // Reset page when filters change
+  useEffect(() => {
+    setPagination(prev => ({ ...prev, page: 1 }));
+  }, [searchQuery, statusFilter]);
 
   // Calculate stats
   const stats = useMemo(() => {
     return Object.keys(statusConfig).reduce((acc, key) => {
       const statusKey = key as keyof typeof statusConfig;
-      acc[statusKey] = dummyData.filter(item => item.status === statusKey).length;
+      acc[statusKey] = registrations.filter(item => item.status === statusKey).length;
       return acc;
     }, {} as Record<keyof typeof statusConfig, number>);
-  }, [dummyData]);
+  }, [registrations]);
 
-  const totalAanmeldingen = dummyData.length;
+  const totalAanmeldingen = pagination.totalCount;
   const completionRate = totalAanmeldingen > 0
-    ? Math.round((stats.approved / totalAanmeldingen) * 100)
+    ? Math.round((stats.completed / totalAanmeldingen) * 100)
     : 0;
 
-  // Calculate attachment stats (replacing document stats)
+  // Calculate attachment stats
   const attachmentStats = useMemo(() => {
-    const totalAttachments = dummyData.reduce((total, registration) => {
+    const totalAttachments = registrations.reduce((total, registration) => {
       return total + registration.numberOfAttachments;
     }, 0);
 
     return {
       total: totalAttachments,
-      average: dummyData.length > 0 ? Math.round(totalAttachments / dummyData.length) : 0
+      average: registrations.length > 0 ? Math.round(totalAttachments / registrations.length) : 0
     };
-  }, [dummyData]);
+  }, [registrations]);
 
   const handleAdd = () => {
     setSelectedAanmelding(undefined);
@@ -247,8 +189,12 @@ export default function AanmeldingenPage() {
     setDialogOpen(true);
   };
 
+  const handlePageChange = (newPage: number) => {
+    setPagination(prev => ({ ...prev, page: newPage }));
+  };
+
   const handleExport = (type: "excel" | "pdf") => {
-    const dataToExport = filteredAanmeldingen.map((aanmelding) => {
+    const dataToExport = registrations.map((aanmelding) => {
       const statusKey = aanmelding.status as keyof typeof statusConfig;
       const config = statusConfig[statusKey];
       return {
@@ -339,8 +285,8 @@ export default function AanmeldingenPage() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-400">Goedgekeurd</p>
-                  <p className="text-3xl font-bold text-white mt-2">{stats.approved}</p>
+                  <p className="text-sm text-slate-400">Voltooid</p>
+                  <p className="text-3xl font-bold text-white mt-2">{stats.completed}</p>
                   <div className="flex items-center gap-2 mt-1">
                     <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
                       <motion.div
@@ -423,11 +369,8 @@ export default function AanmeldingenPage() {
                   <SelectItem value="pending" className="text-white hover:bg-slate-800">
                     In behandeling
                   </SelectItem>
-                  <SelectItem value="approved" className="text-white hover:bg-slate-800">
-                    Goedgekeurd
-                  </SelectItem>
-                  <SelectItem value="rejected" className="text-white hover:bg-slate-800">
-                    Afgewezen
+                  <SelectItem value="completed" className="text-white hover:bg-slate-800">
+                    Voltooid
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -439,24 +382,26 @@ export default function AanmeldingenPage() {
         {/* Aanmeldingen Grid */}
         <AnimatePresence>
           <div className="grid grid-cols-1 gap-4">
-            {filteredAanmeldingen.length === 0 ? (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="text-center py-20"
-              >
-                <div className="mx-auto w-24 h-24 bg-slate-800/50 rounded-full flex items-center justify-center mb-4">
-                  <FileText className="h-12 w-12 text-slate-600" />
-                </div>
-                <h3 className="text-xl font-semibold text-white mb-2">Geen aanmeldingen gevonden</h3>
-                <p className="text-slate-400 mb-6">Probeer andere zoektermen of filters</p>
-                <Button onClick={handleAdd} className="bg-gradient-to-r from-purple-600 to-pink-600">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Nieuwe aanmelding toevoegen
-                </Button>
-              </motion.div>
+            {/* Loading State */}
+            {isLoading ? (
+              <LoadingState
+                title="Laden..."
+                description="Aanmeldingen worden opgehaald"
+              />
+            ) : error ? (
+              <ErrorState
+                message={error}
+                onRetry={fetchRegistrations}
+              />
+            ) : registrations.length === 0 ? (
+              <EmptyState
+                title="Geen aanmeldingen gevonden"
+                description="Probeer andere zoektermen of filters"
+                actionLabel="Nieuwe aanmelding toevoegen"
+                onAction={handleAdd}
+              />
             ) : (
-              filteredAanmeldingen.map((aanmelding, index) => {
+              registrations.map((aanmelding, index) => {
                 const statusKey = aanmelding.status as keyof typeof statusConfig;
                 const config = statusConfig[statusKey] || statusConfig.pending;
                 const Icon = config.icon;
@@ -643,28 +588,25 @@ export default function AanmeldingenPage() {
           </div>
         </AnimatePresence>
 
-        {/* Summary Footer */}
-        {
-          filteredAanmeldingen.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
-              className="flex items-center justify-between pt-4 border-t border-slate-800"
-            >
-              <div className="text-sm text-slate-400">
-                Toon {filteredAanmeldingen.length} van {totalAanmeldingen} aanmeldingen
-              </div>
-            </motion.div>
-          )
-        }
+        {/* Pagination Footer */}
+        {!isLoading && !error && (
+          <PaginationFooter
+            currentPage={pagination.page}
+            totalPages={pagination.totalPages}
+            totalItems={totalAanmeldingen}
+            itemsOnPage={registrations.length}
+            onPageChange={handlePageChange}
+            itemLabel="aanmeldingen"
+          />
+        )}
       </div >
 
       {/* Dialog Component */}
-      < AanmeldingDialog
+      <AanmeldingDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         aanmelding={selectedAanmelding}
+        onSuccess={fetchRegistrations}
       />
     </>
   );

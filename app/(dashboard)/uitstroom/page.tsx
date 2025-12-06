@@ -1,18 +1,20 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Search, Download, LogOut, CheckCircle, FileText, FileSpreadsheet, 
-  Users, AlertTriangle, Calendar, User, ExternalLink, ChevronDown, 
-  Sparkles, Zap, Eye, Edit, ChartBar } from "lucide-react";
+import {
+  Plus, Search, Download, LogOut, CheckCircle, FileText, FileSpreadsheet,
+  Users, AlertTriangle, Calendar, User, ChevronDown,
+  Sparkles, Eye, Edit, ChartBar, MapPin, Phone, Building2
+} from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import {
   Select,
@@ -22,95 +24,69 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { UitstroomDialog } from "./_components/UitstroomDialog";
+import { StartDischargeDialog } from "./_components/StartDischargeDialog";
+import { CompleteDischargeDialog } from "./_components/CompleteDischargeDialog";
 import { exportToExcel, exportToPDF, exportAfsluitrapportToPDF } from "@/utils/pdfExportUtils";
 import { useSnackbar } from "notistack";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Progress } from "@/components/ui/progress";
 
-interface ClientData {
-  contract_end_date: string;
-  contract_status: string;
-  current_status: string;
-  departure_reason: string;
-  discharge_type: string;
-  first_name: string;
-  follow_up_plan: string;
-  id: string;
-  last_name: string;
-  scheduled_status: string;
-  status_change_date: string;
-  status_change_reason: string;
-}
+import { getDischargedClients, DischargedClientsParams } from "@/lib/services/discharged";
+import {
+  DischargedClient,
+  DischargeReason,
+  DischargeStatus,
+  DischargeReasonLabels,
+  DischargeStatusLabels,
+  CareTypeLabels
+} from "@/lib/types/discharged";
+import { PaginatedResponse } from "@/lib/types/api";
 
-interface Uitstroom {
-  id: string;
-  clientNaam: string;
-  uitstroomDatum: string;
-  reden: "volgens_plan" | "overeenstemming" | "eenzijdig_client" | "eenzijdig_aanbieder" | "externe_omstandigheden" | "anders";
-  naarOrganisatie?: string;
-  status: "in_behandeling" | "afgerond" | "bevestigd";
-  coordinator: string;
-  rapportStatus: "compleet" | "ontbreekt";
-  opmerkingen?: string;
-}
-
-// Helper function to map departure_reason to reden type
-const mapReden = (departureReason?: string): "volgens_plan" | "overeenstemming" | "eenzijdig_client" | "eenzijdig_aanbieder" | "externe_omstandigheden" | "anders" => {
-  if (!departureReason) return "anders";
-  const reason = departureReason.toLowerCase();
-  if (reason.includes("plan") || reason.includes("volgens")) return "volgens_plan";
-  if (reason.includes("overeenstemming") || reason.includes("overeen")) return "overeenstemming";
-  if (reason.includes("client") || reason.includes("cliënt")) return "eenzijdig_client";
-  if (reason.includes("aanbieder") || reason.includes("organisatie")) return "eenzijdig_aanbieder";
-  if (reason.includes("externe") || reason.includes("omstandigheden")) return "externe_omstandigheden";
-  return "anders";
-};
-
-// Helper function to format date
-const formatDate = (dateString?: string): string => {
-  if (!dateString) return new Date().toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  return new Date(dateString).toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' });
-};
-
-const redenConfig = {
-  volgens_plan: { 
-    label: "Volgens Plan", 
+// Config for discharge reasons
+const redenConfig: Record<DischargeReason, {
+  label: string;
+  color: string;
+  bgColor: string;
+  borderColor: string;
+  icon: typeof CheckCircle;
+}> = {
+  treatment_completed: {
+    label: DischargeReasonLabels.treatment_completed,
     color: "text-green-400",
     bgColor: "bg-green-500/10",
     borderColor: "border-green-500/30",
     icon: CheckCircle
   },
-  overeenstemming: { 
-    label: "In Overeenstemming", 
+  terminated_by_mutual_agreement: {
+    label: DischargeReasonLabels.terminated_by_mutual_agreement,
     color: "text-blue-400",
     bgColor: "bg-blue-500/10",
     borderColor: "border-blue-500/30",
     icon: CheckCircle
   },
-  eenzijdig_client: { 
-    label: "Eenzijdig Cliënt", 
+  terminated_by_client: {
+    label: DischargeReasonLabels.terminated_by_client,
     color: "text-amber-400",
     bgColor: "bg-amber-500/10",
     borderColor: "border-amber-500/30",
     icon: AlertTriangle
   },
-  eenzijdig_aanbieder: { 
-    label: "Eenzijdig Aanbieder", 
+  terminated_by_provider: {
+    label: DischargeReasonLabels.terminated_by_provider,
     color: "text-orange-400",
     bgColor: "bg-orange-500/10",
     borderColor: "border-orange-500/30",
     icon: AlertTriangle
   },
-  externe_omstandigheden: { 
-    label: "Externe Omstandigheden", 
+  terminated_due_to_external_factors: {
+    label: DischargeReasonLabels.terminated_due_to_external_factors,
     color: "text-purple-400",
     bgColor: "bg-purple-500/10",
     borderColor: "border-purple-500/30",
     icon: AlertTriangle
   },
-  anders: { 
-    label: "Anders", 
+  other: {
+    label: DischargeReasonLabels.other,
     color: "text-slate-400",
     bgColor: "bg-slate-500/10",
     borderColor: "border-slate-500/30",
@@ -118,273 +94,184 @@ const redenConfig = {
   },
 };
 
-const statusConfig = {
-  in_behandeling: { 
-    label: "In Behandeling", 
-    variant: "secondary" as const, 
+// Config for discharge status
+const statusConfig: Record<DischargeStatus, {
+  label: string;
+  variant: "secondary" | "default";
+  icon: typeof CheckCircle;
+  color: string;
+  bgColor: string;
+}> = {
+  in_progress: {
+    label: DischargeStatusLabels.in_progress,
+    variant: "secondary",
     icon: FileText,
     color: "text-amber-400",
     bgColor: "bg-amber-500/10"
   },
-  afgerond: { 
-    label: "Afgerond", 
-    variant: "default" as const, 
+  completed: {
+    label: DischargeStatusLabels.completed,
+    variant: "default",
     icon: CheckCircle,
     color: "text-green-400",
     bgColor: "bg-green-500/10"
   },
-  bevestigd: { 
-    label: "Bevestigd", 
-    variant: "default" as const, 
-    icon: CheckCircle,
-    color: "text-purple-400",
-    bgColor: "bg-purple-500/10"
-  },
 };
-// Dummy data for ClientData interface
-const dummyClientData = [
-  {
-    id: "1",
-    first_name: "Jan",
-    last_name: "Jansen",
-    contract_end_date: "2024-12-31",
-    contract_status: "completed",
-    current_status: "Out Of Care",
-    departure_reason: "volgens_plan",
-    discharge_type: "regular",
-    follow_up_plan: "Maandelijks contact met mentor, doorverwijzing naar sociale werkplaats",
-    scheduled_status: "completed",
-    status_change_date: "2024-01-15",
-    status_change_reason: "Treatment completed successfully"
-  },
-  {
-    id: "2",
-    first_name: "Maria",
-    last_name: "de Vries",
-    contract_end_date: "2024-11-30",
-    contract_status: "terminated",
-    current_status: "Out Of Care",
-    departure_reason: "eenzijdig_client",
-    discharge_type: "early",
-    follow_up_plan: "Crisisplan beschikbaar, wekelijkse check-ins eerste maand",
-    scheduled_status: "terminated",
-    status_change_date: "2024-01-10",
-    status_change_reason: "Client requested early termination"
-  },
-  {
-    id: "3",
-    first_name: "Peter",
-    last_name: "Bakker",
-    contract_end_date: "2024-10-31",
-    contract_status: "completed",
-    current_status: "Out Of Care",
-    departure_reason: "overeenstemming",
-    discharge_type: "mutual",
-    follow_up_plan: "Verwijzing naar psycholoog voor nazorg, medicatie monitoring",
-    scheduled_status: "completed",
-    status_change_date: "2024-01-05",
-    status_change_reason: "Mutual agreement on treatment completion"
-  },
-  {
-    id: "4",
-    first_name: "Sarah",
-    last_name: "van Dijk",
-    contract_end_date: "2024-09-30",
-    contract_status: "terminated",
-    current_status: "Out Of Care",
-    departure_reason: "eenzijdig_aanbieder",
-    discharge_type: "provider_decision",
-    follow_up_plan: "Crisisinterventie team ingeschakeld, veiligheidsplan geactiveerd",
-    scheduled_status: "terminated",
-    status_change_date: "2024-01-01",
-    status_change_reason: "Safety concerns requiring different care setting"
-  },
-  {
-    id: "5",
-    first_name: "Thomas",
-    last_name: "Visser",
-    contract_end_date: "2024-08-31",
-    contract_status: "completed",
-    current_status: "Out Of Care",
-    departure_reason: "externe_omstandigheden",
-    discharge_type: "external",
-    follow_up_plan: "Herplaatsing in ander zorgsysteem, gegevensoverdracht compleet",
-    scheduled_status: "completed",
-    status_change_date: "2023-12-28",
-    status_change_reason: "Client relocated to different region"
-  },
-  {
-    id: "6",
-    first_name: "Lisa",
-    last_name: "Mulder",
-    contract_end_date: "2024-07-31",
-    contract_status: "completed",
-    current_status: "Out Of Care",
-    departure_reason: "volgens_plan",
-    discharge_type: "regular",
-    follow_up_plan: "Zelfhulpgroep participatie, wekelijkse coaching sessies",
-    scheduled_status: "completed",
-    status_change_date: "2023-12-15",
-    status_change_reason: "Treatment goals achieved"
-  },
-  {
-    id: "7",
-    first_name: "David",
-    last_name: "Smit",
-    contract_end_date: "2024-06-30",
-    contract_status: "terminated",
-    current_status: "Out Of Care",
-    departure_reason: "eenzijdig_client",
-    discharge_type: "early",
-    follow_up_plan: "Contact informatie crisisdienst, follow-up na 2 weken",
-    scheduled_status: "terminated",
-    status_change_date: "2023-11-30",
-    status_change_reason: "Client decided to pursue alternative treatment"
-  }
-];
+
+// Helper function to format date
+const formatDate = (dateString?: string): string => {
+  if (!dateString) return "-";
+  return new Date(dateString).toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+};
+
 export default function UitstroomTab() {
   const [searchQuery, setSearchQuery] = useState("");
   const [redenFilter, setRedenFilter] = useState<string>("alle");
   const [statusFilter, setStatusFilter] = useState<string>("alle");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [startDischargeDialogOpen, setStartDischargeDialogOpen] = useState(false);
+  const [completeDischargeDialogOpen, setCompleteDischargeDialogOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [dischargeOverview, setDischargeOverview] = useState<ClientData[]>([]);
-  const [selectedUitstroom, setSelectedUitstroom] = useState<Uitstroom | undefined>();
+  const [dischargedClients, setDischargedClients] = useState<DischargedClient[]>([]);
+  const [selectedClient, setSelectedClient] = useState<DischargedClient | undefined>();
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 10,
+    totalCount: 0,
+    totalPages: 0,
+  });
   const { enqueueSnackbar } = useSnackbar();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        // const dischargeData = await readDischargeOverview();
-        setDischargeOverview(dummyClientData || []);
-      } catch (error) {
-        console.error("Kon uitstroom data niet ophalen:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Map ClientData to Uitstroom interface
-  const mappedUitstromen = useMemo<Uitstroom[]>(() => {
-    return (dischargeOverview || []).map((client: ClientData) => {
-      const reden = mapReden(client.departure_reason);
-      
-      const uitstroomDatum = formatDate(client.status_change_date);
-      
-      // Determine status based on contract_status
-      let status: "in_behandeling" | "afgerond" | "bevestigd" = "in_behandeling";
-      if (client.contract_status === "completed") {
-        status = "afgerond";
-      }
-
-      // Coordinator names for demo
-      const coordinators = ["Anna de Wit", "Mark Smit", "Lisa Jansen", "David Bakker", "Sarah van den Berg", "Thomas de Vries"];
-      const randomCoordinator = coordinators[Math.floor(Math.random() * coordinators.length)];
-
-      return {
-        id: client.id,
-        clientNaam: `${client.first_name} ${client.last_name}`.trim(),
-        uitstroomDatum,
-        reden,
-        naarOrganisatie: Math.random() > 0.5 ? `Organisatie ${client.last_name}` : undefined,
-        status,
-        coordinator: randomCoordinator,
-        rapportStatus: Math.random() > 0.3 ? "compleet" as const : "ontbreekt" as const,
-        opmerkingen: client.follow_up_plan || undefined,
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const params: DischargedClientsParams = {
+        page: pagination.page,
+        page_size: pagination.pageSize,
+        search: searchQuery || undefined,
+        dischargeStatus: statusFilter !== "alle" ? statusFilter as DischargeStatus : undefined,
       };
+
+      const response: PaginatedResponse<DischargedClient> = await getDischargedClients(params);
+      setDischargedClients(response.data || []);
+      setPagination(prev => ({
+        ...prev,
+        totalCount: response.totalCount,
+        totalPages: response.totalPages,
+      }));
+    } catch (error) {
+      console.error("Kon uitstroom data niet ophalen:", error);
+      enqueueSnackbar("Fout bij ophalen van uitstroom data", { variant: "error" });
+    } finally {
+      setLoading(false);
+    }
+  }, [pagination.page, pagination.pageSize, searchQuery, statusFilter, enqueueSnackbar]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  // Filter clients by reason (client-side since API doesn't support reason filter)
+  const filteredClients = useMemo(() => {
+    return dischargedClients.filter((client) => {
+      const matchesReden = redenFilter === "alle" || client.reasonForDischarge === redenFilter;
+      return matchesReden;
     });
-  }, [dischargeOverview]);
-
-  const filteredUitstromen = useMemo(() => {
-    return mappedUitstromen.filter((uitstroom) => {
-      const matchesSearch = uitstroom.clientNaam.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (uitstroom.naarOrganisatie && uitstroom.naarOrganisatie.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        uitstroom.coordinator.toLowerCase().includes(searchQuery.toLowerCase());
-
-      const matchesReden = redenFilter === "alle" || uitstroom.reden === redenFilter;
-      const matchesStatus = statusFilter === "alle" || uitstroom.status === statusFilter;
-
-      return matchesSearch && matchesReden && matchesStatus;
-    });
-  }, [mappedUitstromen, searchQuery, redenFilter, statusFilter]);
+  }, [dischargedClients, redenFilter]);
 
   const stats = useMemo(() => {
-    const totaal = mappedUitstromen.length;
-    const volgensPlan = mappedUitstromen.filter(u => u.reden === "volgens_plan").length;
-    const voortijdig = mappedUitstromen.filter(u =>
-      ["overeenstemming", "eenzijdig_client", "eenzijdig_aanbieder", "externe_omstandigheden"].includes(u.reden)
+    const totaal = filteredClients.length;
+    const volgensPlan = filteredClients.filter(c => c.reasonForDischarge === "treatment_completed").length;
+    const voortijdig = filteredClients.filter(c =>
+      ["terminated_by_mutual_agreement", "terminated_by_client", "terminated_by_provider", "terminated_due_to_external_factors"].includes(c.reasonForDischarge)
     ).length;
-    const afgerond = mappedUitstromen.filter(u => u.status === "afgerond").length;
-    const rapportCompleet = mappedUitstromen.filter(u => u.rapportStatus === "compleet").length;
-    
+    const afgerond = filteredClients.filter(c => c.dischargeStatus === "completed").length;
+    const hasEvaluationReport = filteredClients.filter(c => c.evaluationReport).length;
+    const hasClosingReport = filteredClients.filter(c => c.closingReport).length;
+
     return {
       totaal,
       volgensPlan,
       voortijdig,
       afgerond,
-      rapportCompleet,
+      hasEvaluationReport,
+      hasClosingReport,
       volgensPlanPercentage: totaal > 0 ? Math.round((volgensPlan / totaal) * 100) : 0,
       voortijdigPercentage: totaal > 0 ? Math.round((voortijdig / totaal) * 100) : 0,
-      rapportPercentage: totaal > 0 ? Math.round((rapportCompleet / totaal) * 100) : 0,
+      evaluationPercentage: totaal > 0 ? Math.round((hasEvaluationReport / totaal) * 100) : 0,
     };
-  }, [mappedUitstromen]);
+  }, [filteredClients]);
 
   const handleExport = (type: "excel" | "pdf") => {
-    const dataToExport = filteredUitstromen.map((uitstroom) => ({
-      "Cliënt": uitstroom.clientNaam,
-      "Uitstroomdatum": uitstroom.uitstroomDatum,
-      "Reden": redenConfig[uitstroom.reden].label,
-      "Status": statusConfig[uitstroom.status].label,
-      "Coördinator": uitstroom.coordinator,
-      "Rapport": uitstroom.rapportStatus === "compleet" ? "Compleet" : "Ontbreekt",
-      "Opmerkingen": uitstroom.opmerkingen || "",
+    const dataToExport = filteredClients.map((client) => ({
+      "Cliënt": `${client.firstName} ${client.lastName}`,
+      "BSN": client.bsn,
+      "Uitstroomdatum": formatDate(client.dischargeDate),
+      "Reden": redenConfig[client.reasonForDischarge]?.label || client.reasonForDischarge,
+      "Status": statusConfig[client.dischargeStatus]?.label || client.dischargeStatus,
+      "Coördinator": `${client.coordinatorFirstName} ${client.coordinatorLastName}`,
+      "Locatie": client.locationName,
+      "Zorgtype": CareTypeLabels[client.careType] || client.careType,
+      "Evaluatierapport": client.evaluationReport ? "Aanwezig" : "Ontbreekt",
+      "Afsluitrapport": client.closingReport ? "Aanwezig" : "Ontbreekt",
     }));
 
     const filename = `uitstroom-export-${new Date().toISOString().split('T')[0]}`;
-    
+
     if (type === "excel") {
       exportToExcel(dataToExport, filename);
     } else {
       exportToPDF(dataToExport, filename, "Uitstroom Rapport");
     }
-    
+
     enqueueSnackbar(
       `${type === "excel" ? "Excel" : "PDF"} export gestart voor ${dataToExport.length} uitstroom registraties`,
       { variant: "success" }
     );
   };
 
-  const handleDownloadAfsluitrapport = async (uitstroom: Uitstroom) => {
+  const handleDownloadAfsluitrapport = async (client: DischargedClient) => {
     try {
-      // Find the client from the data
-      const client = dischargeOverview.find(c => c.id === uitstroom.id);
-
-      if (!client) {
-        enqueueSnackbar("Cliëntgegevens niet gevonden", { variant: "error" });
+      if (!client.closingReport && !client.evaluationReport) {
+        enqueueSnackbar("Geen rapporten beschikbaar voor deze cliënt", { variant: "warning" });
         return;
       }
 
       // Prepare data for PDF export
       const uitstroomData = {
-        ...uitstroom,
-        redenLabel: redenConfig[uitstroom.reden].label,
-        statusLabel: statusConfig[uitstroom.status].label,
-        evaluatie: "Het traject is succesvol afgerond. De cliënt heeft goede vooruitgang geboekt.",
+        id: client.id,
+        clientNaam: `${client.firstName} ${client.lastName}`,
+        uitstroomDatum: formatDate(client.dischargeDate),
+        reden: client.reasonForDischarge,
+        redenLabel: redenConfig[client.reasonForDischarge]?.label || client.reasonForDischarge,
+        status: client.dischargeStatus,
+        statusLabel: statusConfig[client.dischargeStatus]?.label || client.dischargeStatus,
+        coordinator: `${client.coordinatorFirstName} ${client.coordinatorLastName}`,
+        evaluatie: client.evaluationReport || "Geen evaluatie beschikbaar",
       };
 
-      exportAfsluitrapportToPDF(uitstroomData, client as any);
+      const clientData = {
+        first_name: client.firstName,
+        last_name: client.lastName,
+        follow_up_plan: client.closingReport || "",
+      };
 
-      enqueueSnackbar(`Afsluitrapport voor ${uitstroom.clientNaam} gedownload`, { variant: "success" });
+      exportAfsluitrapportToPDF(uitstroomData, clientData as any);
+
+      enqueueSnackbar(`Afsluitrapport voor ${client.firstName} ${client.lastName} gedownload`, { variant: "success" });
     } catch (error) {
       console.error('Error downloading afsluitrapport:', error);
       enqueueSnackbar("Fout bij downloaden van afsluitrapport", { variant: "error" });
     }
   };
+
+  // Debounce search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setPagination(prev => ({ ...prev, page: 1 }));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   return (
     <div className="space-y-6">
@@ -412,14 +299,14 @@ export default function UitstroomTab() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="bg-slate-900 border-slate-700">
-              <DropdownMenuItem 
+              <DropdownMenuItem
                 onClick={() => handleExport("excel")}
                 className="text-slate-300 hover:text-white hover:bg-slate-800"
               >
                 <FileSpreadsheet className="h-4 w-4 mr-2" />
                 Export naar Excel
               </DropdownMenuItem>
-              <DropdownMenuItem 
+              <DropdownMenuItem
                 onClick={() => handleExport("pdf")}
                 className="text-slate-300 hover:text-white hover:bg-slate-800"
               >
@@ -430,8 +317,7 @@ export default function UitstroomTab() {
           </DropdownMenu>
           <Button
             onClick={() => {
-              setSelectedUitstroom(undefined);
-              setDialogOpen(true);
+              setStartDischargeDialogOpen(true);
             }}
             className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white"
           >
@@ -453,7 +339,7 @@ export default function UitstroomTab() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-400">Totaal Uitstroom</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.totaal}</p>
+                <p className="text-3xl font-bold text-white mt-2">{pagination.totalCount || stats.totaal}</p>
                 <p className="text-xs text-slate-500 mt-1">Afgesloten trajecten</p>
               </div>
               <div className="p-3 rounded-xl bg-gradient-to-r from-slate-500/20 to-slate-600/20">
@@ -517,114 +403,24 @@ export default function UitstroomTab() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Rapporten Compleet</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.rapportCompleet}</p>
+                <p className="text-sm text-slate-400">Evaluatie Rapporten</p>
+                <p className="text-3xl font-bold text-white mt-2">{stats.hasEvaluationReport}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
-                      animate={{ width: `${stats.rapportPercentage}%` }}
+                      animate={{ width: `${stats.evaluationPercentage}%` }}
                       transition={{ duration: 1, delay: 0.5 }}
                       className="h-full bg-gradient-to-r from-blue-500 to-cyan-500"
                     />
                   </div>
-                  <span className="text-xs text-blue-400">{stats.rapportPercentage}%</span>
+                  <span className="text-xs text-blue-400">{stats.evaluationPercentage}%</span>
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
                 <FileText className="h-6 w-6 text-blue-400" />
               </div>
             </div>
-          </CardContent>
-        </Card>
-      </motion.div>
-
-      {/* Distribution Cards */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.15 }}
-        className="grid grid-cols-1 lg:grid-cols-3 gap-6"
-      >
-        <Card className="lg:col-span-2 bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardHeader>
-            <CardTitle className="text-white">Uitstroom Redenen</CardTitle>
-            <CardDescription className="text-slate-400">Verdeling van uitstroom redenen</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {Object.entries(redenConfig).map(([reden, config], index) => {
-                const count = mappedUitstromen.filter(u => u.reden === reden).length;
-                const percentage = stats.totaal > 0 ? Math.round((count / stats.totaal) * 100) : 0;
-                const Icon = config.icon;
-                
-                return (
-                  <motion.div
-                    key={reden}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.2 + index * 0.1 }}
-                    className="text-center p-4 rounded-xl bg-slate-800/30 border border-slate-700"
-                  >
-                    <div className={`p-3 rounded-full ${config.bgColor} w-12 h-12 mx-auto mb-3`}>
-                      <Icon className={`h-6 w-6 ${config.color} mx-auto`} />
-                    </div>
-                    <h4 className="font-semibold text-white mb-1 text-sm">{config.label}</h4>
-                    <p className="text-2xl font-bold text-white mb-2">{count}</p>
-                    <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${percentage}%` }}
-                        transition={{ duration: 1, delay: 0.5 + index * 0.1 }}
-                        className={`h-full ${config.bgColor.replace('bg-', 'bg-').replace('/10', '')}`}
-                      />
-                    </div>
-                    <p className="text-xs text-slate-400 mt-1">{percentage}% van totaal</p>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardHeader>
-            <CardTitle className="text-white">Status Verdeling</CardTitle>
-            <CardDescription className="text-slate-400">Overzicht van uitstroom statussen</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {Object.entries(statusConfig).map(([status, config], index) => {
-              const count = mappedUitstromen.filter(u => u.status === status).length;
-              const percentage = stats.totaal > 0 ? Math.round((count / stats.totaal) * 100) : 0;
-              const Icon = config.icon;
-              
-              return (
-                <motion.div
-                  key={status}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.2 + index * 0.1 }}
-                  className="space-y-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className={`p-1.5 rounded-lg ${config.bgColor}`}>
-                        <Icon className={`h-4 w-4 ${config.color}`} />
-                      </div>
-                      <span className="text-sm font-medium text-slate-300">{config.label}</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm font-bold text-white">{count}</span>
-                      <span className="text-xs text-slate-500">{percentage}%</span>
-                    </div>
-                  </div>
-                  <Progress 
-                    value={percentage} 
-                    className="h-1.5 bg-slate-800"
-                  />
-                </motion.div>
-              );
-            })}
           </CardContent>
         </Card>
       </motion.div>
@@ -640,13 +436,13 @@ export default function UitstroomTab() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
             <Input
-              placeholder="Zoek op cliënt, organisatie of coördinator..."
+              placeholder="Zoek op cliënt naam..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
             />
           </div>
-          
+
           <div className="flex gap-3">
             <Select value={redenFilter} onValueChange={setRedenFilter}>
               <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
@@ -668,7 +464,10 @@ export default function UitstroomTab() {
               </SelectContent>
             </Select>
 
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <Select value={statusFilter} onValueChange={(value) => {
+              setStatusFilter(value);
+              setPagination(prev => ({ ...prev, page: 1 }));
+            }}>
               <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
                 <ChartBar className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Status" />
@@ -706,7 +505,7 @@ export default function UitstroomTab() {
               <h3 className="text-xl font-semibold text-white mb-2">Laden uitstroom data...</h3>
               <p className="text-slate-400">Even geduld alstublieft</p>
             </motion.div>
-          ) : filteredUitstromen.length === 0 ? (
+          ) : filteredClients.length === 0 ? (
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -719,15 +518,17 @@ export default function UitstroomTab() {
               <p className="text-slate-400 mb-6">Probeer andere zoektermen of filters</p>
             </motion.div>
           ) : (
-            filteredUitstromen.map((uitstroom, index) => {
-              const redenConf = redenConfig[uitstroom.reden];
-              const statusConf = statusConfig[uitstroom.status];
+            filteredClients.map((client, index) => {
+              const redenConf = redenConfig[client.reasonForDischarge] || redenConfig.other;
+              const statusConf = statusConfig[client.dischargeStatus] || statusConfig.in_progress;
               const RedenIcon = redenConf.icon;
               const StatusIcon = statusConf.icon;
-              
+              const hasEvaluationReport = !!client.evaluationReport;
+              const hasClosingReport = !!client.closingReport;
+
               return (
                 <motion.div
-                  key={uitstroom.id}
+                  key={client.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.05 }}
@@ -739,7 +540,7 @@ export default function UitstroomTab() {
                       <div className="flex">
                         {/* Status Sidebar */}
                         <div className={`w-1.5 ${redenConf.bgColor}`} />
-                        
+
                         {/* Main Content */}
                         <div className="flex-1 p-6">
                           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
@@ -751,75 +552,96 @@ export default function UitstroomTab() {
                                   <div className="space-y-1">
                                     <div className="flex items-center gap-3 flex-wrap">
                                       <h3 className="text-xl font-semibold text-white group-hover:text-red-300 transition-colors">
-                                        {uitstroom.clientNaam}
+                                        {client.firstName} {client.lastName}
                                       </h3>
-                                      <Badge 
-                                        variant="outline" 
+                                      <Badge
+                                        variant="outline"
                                         className={`border ${redenConf.borderColor} ${redenConf.color} gap-1.5 px-3 py-1`}
                                       >
                                         <RedenIcon className="h-3.5 w-3.5" />
                                         {redenConf.label}
                                       </Badge>
-                                      <Badge 
-                                        variant="outline" 
+                                      <Badge
+                                        variant="outline"
                                         className={`border ${statusConf.bgColor.replace('bg-', 'border-')} ${statusConf.color} gap-1.5`}
                                       >
                                         <StatusIcon className="h-3.5 w-3.5" />
                                         {statusConf.label}
                                       </Badge>
                                     </div>
-                                    <div className="flex items-center gap-4 text-sm text-slate-400">
+                                    <div className="flex items-center gap-4 text-sm text-slate-400 flex-wrap">
                                       <div className="flex items-center gap-1">
                                         <Calendar className="h-3.5 w-3.5" />
-                                        Uitstroom: {uitstroom.uitstroomDatum}
+                                        Uitstroom: {formatDate(client.dischargeDate)}
                                       </div>
                                       <Separator orientation="vertical" className="h-4 bg-slate-700" />
                                       <div className="flex items-center gap-1">
                                         <User className="h-3.5 w-3.5" />
-                                        {uitstroom.coordinator}
+                                        {client.coordinatorFirstName} {client.coordinatorLastName}
+                                      </div>
+                                      <Separator orientation="vertical" className="h-4 bg-slate-700" />
+                                      <div className="flex items-center gap-1">
+                                        <MapPin className="h-3.5 w-3.5" />
+                                        {client.locationName}
                                       </div>
                                     </div>
                                   </div>
                                 </div>
                               </div>
-                              
+
                               {/* Details Grid */}
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                 <div className="space-y-2">
-                                  <p className="text-sm font-medium text-slate-400">Rapport Status</p>
-                                  <Badge 
-                                    variant={uitstroom.rapportStatus === "compleet" ? "default" : "destructive"}
-                                    className={`gap-1.5 ${uitstroom.rapportStatus === "compleet" ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'bg-red-500/20 text-red-400 border-red-500/30'}`}
-                                  >
-                                    {uitstroom.rapportStatus === "compleet" ? (
-                                      <>
-                                        <CheckCircle className="h-3.5 w-3.5" />
-                                        Compleet
-                                      </>
-                                    ) : (
-                                      <>
-                                        <AlertTriangle className="h-3.5 w-3.5" />
-                                        Ontbreekt
-                                      </>
-                                    )}
-                                  </Badge>
+                                  <p className="text-sm font-medium text-slate-400">Rapporten</p>
+                                  <div className="flex gap-2">
+                                    <Badge
+                                      variant={hasEvaluationReport ? "default" : "destructive"}
+                                      className={`gap-1.5 text-xs ${hasEvaluationReport ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'bg-red-500/20 text-red-400 border-red-500/30'}`}
+                                    >
+                                      {hasEvaluationReport ? (
+                                        <CheckCircle className="h-3 w-3" />
+                                      ) : (
+                                        <AlertTriangle className="h-3 w-3" />
+                                      )}
+                                      Evaluatie
+                                    </Badge>
+                                    <Badge
+                                      variant={hasClosingReport ? "default" : "destructive"}
+                                      className={`gap-1.5 text-xs ${hasClosingReport ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'bg-red-500/20 text-red-400 border-red-500/30'}`}
+                                    >
+                                      {hasClosingReport ? (
+                                        <CheckCircle className="h-3 w-3" />
+                                      ) : (
+                                        <AlertTriangle className="h-3 w-3" />
+                                      )}
+                                      Afsluiting
+                                    </Badge>
+                                  </div>
                                 </div>
-                                
-                                {uitstroom.naarOrganisatie && (
+
+                                <div className="space-y-2">
+                                  <p className="text-sm font-medium text-slate-400">Zorgtype</p>
+                                  <p className="font-semibold text-white text-sm">
+                                    {CareTypeLabels[client.careType] || client.careType}
+                                  </p>
+                                </div>
+
+                                {client.referringOrgName && (
                                   <div className="space-y-2">
-                                    <p className="text-sm font-medium text-slate-400">Naar Organisatie</p>
+                                    <p className="text-sm font-medium text-slate-400">Verwijzende Organisatie</p>
                                     <div className="flex items-center gap-2">
-                                      <ExternalLink className="h-4 w-4 text-blue-400" />
-                                      <p className="font-semibold text-white">{uitstroom.naarOrganisatie}</p>
+                                      <Building2 className="h-4 w-4 text-blue-400" />
+                                      <p className="font-semibold text-white text-sm">{client.referringOrgName}</p>
                                     </div>
                                   </div>
                                 )}
-                                
+
                                 <div className="space-y-2">
-                                  <p className="text-sm font-medium text-slate-400">Opmerkingen</p>
-                                  <p className="text-slate-300 text-sm line-clamp-2">
-                                    {uitstroom.opmerkingen || "Geen opmerkingen"}
-                                  </p>
+                                  <p className="text-sm font-medium text-slate-400">Contact</p>
+                                  <div className="flex items-center gap-2">
+                                    <Phone className="h-4 w-4 text-slate-400" />
+                                    <p className="text-slate-300 text-sm">{client.phoneNumber || "-"}</p>
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -827,28 +649,36 @@ export default function UitstroomTab() {
                             {/* Action Buttons */}
                             <div className="flex lg:flex-col gap-2 lg:min-w-[140px]">
                               <Button
-                                onClick={() => handleDownloadAfsluitrapport(uitstroom)}
+                                onClick={() => handleDownloadAfsluitrapport(client)}
                                 variant="outline"
                                 size="sm"
-                                className="flex-1 lg:flex-none bg-slate-800/50 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-300"
+                                disabled={!hasEvaluationReport && !hasClosingReport}
+                                className="flex-1 lg:flex-none bg-slate-800/50 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-300 disabled:opacity-50"
                               >
                                 <Download className="h-3.5 w-3.5 mr-2" />
                                 Rapport
                               </Button>
                               <Button
                                 onClick={() => {
-                                  setSelectedUitstroom(uitstroom);
-                                  setDialogOpen(true);
+                                  setSelectedClient(client);
+                                  if (client.dischargeStatus === "in_progress") {
+                                    setCompleteDischargeDialogOpen(true);
+                                  } else {
+                                    setDialogOpen(true);
+                                  }
                                 }}
                                 variant="outline"
                                 size="sm"
-                                className="flex-1 lg:flex-none bg-slate-800/50 text-slate-300 border-slate-700 hover:bg-slate-700 hover:text-white"
+                                className={`flex-1 lg:flex-none bg-slate-800/50 border-slate-700 hover:bg-slate-700 hover:text-white ${client.dischargeStatus === "in_progress"
+                                  ? "text-green-400 border-green-500/30 hover:bg-green-500/10"
+                                  : "text-slate-300"
+                                  }`}
                               >
                                 <Edit className="h-3.5 w-3.5 mr-2" />
-                                Bewerken
+                                {client.dischargeStatus === "in_progress" ? "Afronden" : "Bewerken"}
                               </Button>
                               <Button
-                                onClick={() => alert(`Details voor ${uitstroom.clientNaam}`)}
+                                onClick={() => alert(`Details voor ${client.firstName} ${client.lastName}`)}
                                 variant="outline"
                                 size="sm"
                                 className="flex-1 lg:flex-none bg-slate-800/50 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10 hover:text-emerald-300"
@@ -869,8 +699,39 @@ export default function UitstroomTab() {
         </div>
       </AnimatePresence>
 
+      {/* Pagination */}
+      {pagination.totalPages > 1 && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="flex items-center justify-center gap-2"
+        >
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
+            disabled={pagination.page <= 1}
+            className="border-slate-700 text-slate-300 hover:text-white"
+          >
+            Vorige
+          </Button>
+          <span className="text-sm text-slate-400 px-4">
+            Pagina {pagination.page} van {pagination.totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
+            disabled={pagination.page >= pagination.totalPages}
+            className="border-slate-700 text-slate-300 hover:text-white"
+          >
+            Volgende
+          </Button>
+        </motion.div>
+      )}
+
       {/* Summary Footer */}
-      {filteredUitstromen.length > 0 && (
+      {filteredClients.length > 0 && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -878,11 +739,11 @@ export default function UitstroomTab() {
           className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-slate-800 gap-4"
         >
           <div className="text-sm text-slate-400">
-            Toon {filteredUitstromen.length} van {mappedUitstromen.length} uitstromen
+            Toon {filteredClients.length} van {pagination.totalCount} uitstromen
           </div>
           <div className="flex items-center gap-4">
             <div className="text-sm text-slate-400">
-              {stats.rapportCompleet} complete rapporten
+              {stats.hasEvaluationReport} evaluatie rapporten
             </div>
             <Separator orientation="vertical" className="h-4 bg-slate-700" />
             <div className="text-sm text-slate-400">
@@ -904,7 +765,7 @@ export default function UitstroomTab() {
           <div className="space-y-1">
             <p className="font-medium text-white">Uitstroom Best Practices</p>
             <p className="text-sm text-slate-400">
-              Zorg voor een volledig afsluitrapport binnen 30 dagen na uitstroom. 
+              Zorg voor een volledig afsluitrapport binnen 30 dagen na uitstroom.
               Voeg altijd een evaluatie van het zorgtraject en aanbevelingen voor nazorg toe.
               Complete rapportage verbetert de zorgkwaliteit voor toekomstige cliënten.
             </p>
@@ -915,9 +776,34 @@ export default function UitstroomTab() {
       <UitstroomDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        uitstroom={selectedUitstroom}
+        uitstroom={selectedClient ? {
+          id: selectedClient.id,
+          clientNaam: `${selectedClient.firstName} ${selectedClient.lastName}`,
+          uitstroomDatum: formatDate(selectedClient.dischargeDate),
+          reden: selectedClient.reasonForDischarge as any,
+          status: selectedClient.dischargeStatus === "completed" ? "afgerond" : "in_behandeling",
+          coordinator: `${selectedClient.coordinatorFirstName} ${selectedClient.coordinatorLastName}`,
+          rapportStatus: selectedClient.evaluationReport ? "compleet" : "ontbreekt",
+        } : undefined}
         onSuccess={() => {
-          // Refresh would happen here in real implementation
+          fetchData();
+        }}
+      />
+
+      <StartDischargeDialog
+        open={startDischargeDialogOpen}
+        onOpenChange={setStartDischargeDialogOpen}
+        onSuccess={() => {
+          fetchData();
+        }}
+      />
+
+      <CompleteDischargeDialog
+        open={completeDischargeDialogOpen}
+        onOpenChange={setCompleteDischargeDialogOpen}
+        client={selectedClient || null}
+        onSuccess={() => {
+          fetchData();
         }}
       />
     </div>

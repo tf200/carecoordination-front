@@ -15,13 +15,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Card } from "@/components/ui/card";
-import { 
-  Upload, FileText, Download, Trash2, XCircle, CheckCircle, 
-  Building2, User, Phone, Mail, MapPin, Calendar, Shield, 
+import {
+  Upload, FileText, Download, Trash2, XCircle, CheckCircle,
+  Building2, User, Phone, Mail, MapPin, Calendar, Shield,
   Sparkles, Zap, Plus, X, ExternalLink, FileCheck
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useSnackbar } from "notistack";
 import {
   Select,
   SelectContent,
@@ -29,20 +30,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { createReferringOrganization } from "@/lib/services/registrations";
+import { ReferringOrganization } from "@/lib/types/registrations";
 
 interface HoofdaanbiederDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  hoofdaanbieder?: {
-    id: string;
-    hoofdaanbieder: string;
-    contactpersoon?: string | null;
-    telefoon?: string | null;
-    email?: string | null;
-    adres?: string | null;
-    notities?: string | null;
-    raamovereenkomst_url?: string | null;
-  };
+  hoofdaanbieder?: ReferringOrganization;
+  onSuccess?: () => void;
 }
 
 // Dummy data for contact persons
@@ -88,7 +83,9 @@ export function HoofdaanbiederDialog({
   open,
   onOpenChange,
   hoofdaanbieder,
+  onSuccess,
 }: HoofdaanbiederDialogProps) {
+  const { enqueueSnackbar } = useSnackbar();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [selectedSpecialisms, setSelectedSpecialisms] = useState<string[]>([]);
@@ -111,23 +108,17 @@ export function HoofdaanbiederDialog({
 
   useEffect(() => {
     if (hoofdaanbieder) {
-      // Parse address to extract city and postal code if possible
-      const addressParts = hoofdaanbieder.adres?.split(',') || [];
-      const mainAddress = addressParts[0]?.trim() || "";
-      const cityPostal = addressParts[1]?.trim() || "";
-      const cityPostalMatch = cityPostal.match(/^(\d{4}\s?[A-Z]{2})\s+(.+)$/);
-      
       setFormData({
-        hoofdaanbieder: hoofdaanbieder.hoofdaanbieder || "",
-        contactpersoon: hoofdaanbieder.contactpersoon || "",
-        telefoon: hoofdaanbieder.telefoon || "",
+        hoofdaanbieder: hoofdaanbieder.name || "",
+        contactpersoon: hoofdaanbieder.contactPerson || "",
+        telefoon: hoofdaanbieder.phoneNumber || "",
         email: hoofdaanbieder.email || "",
-        adres: mainAddress,
-        city: cityPostalMatch ? cityPostalMatch[2] : cityPostal,
-        postal_code: cityPostalMatch ? cityPostalMatch[1] : "",
-        btw_number: "NL123456789B01",
-        kvk_number: "12345678",
-        notities: hoofdaanbieder.notities || "",
+        adres: "",
+        city: "",
+        postal_code: "",
+        btw_number: "",
+        kvk_number: "",
+        notities: "",
         status: "actief",
         contract_start: new Date().toISOString().split('T')[0],
         contract_end: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
@@ -135,7 +126,7 @@ export function HoofdaanbiederDialog({
     } else {
       const today = new Date().toISOString().split('T')[0];
       const nextYear = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-      
+
       setFormData({
         hoofdaanbieder: "",
         contactpersoon: "",
@@ -158,30 +149,49 @@ export function HoofdaanbiederDialog({
 
   const handleSave = async () => {
     if (!formData.hoofdaanbieder.trim()) {
-      alert("Hoofdaanbieder naam is verplicht");
+      enqueueSnackbar("Naam organisatie is verplicht", { variant: "error" });
       return;
     }
 
     if (!formData.email.trim()) {
-      alert("E-mailadres is verplicht");
+      enqueueSnackbar("E-mailadres is verplicht", { variant: "error" });
       return;
     }
 
-    setIsSubmitting(true);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 800));
-    
-    console.log("Hoofdaanbieder data:", formData);
-    console.log("Specialisms:", selectedSpecialisms);
-    console.log("Uploaded files:", uploadedFiles);
-    
-    setSuccess(true);
-    setTimeout(() => {
-      setSuccess(false);
-      onOpenChange(false);
+    try {
+      setIsSubmitting(true);
+
+      // Only create for new organizations (no edit API yet)
+      if (!hoofdaanbieder) {
+        await createReferringOrganization({
+          name: formData.hoofdaanbieder,
+          contactPerson: formData.contactpersoon,
+          phoneNumber: formData.telefoon,
+          email: formData.email,
+        });
+      }
+
+      setSuccess(true);
+      setTimeout(() => {
+        setSuccess(false);
+        enqueueSnackbar(
+          hoofdaanbieder
+            ? `${formData.hoofdaanbieder} is bijgewerkt.`
+            : `${formData.hoofdaanbieder} is toegevoegd.`,
+          { variant: "success" }
+        );
+        onOpenChange(false);
+        onSuccess?.();
+        setIsSubmitting(false);
+      }, 1500);
+    } catch (error: any) {
+      console.error("Error saving organization:", error);
+      enqueueSnackbar(
+        error?.response?.data?.message || error?.message || "Kon organisatie niet opslaan",
+        { variant: "error" }
+      );
       setIsSubmitting(false);
-    }, 1500);
+    }
   };
 
   const toggleSpecialism = (specialism: string) => {
@@ -214,7 +224,7 @@ export function HoofdaanbiederDialog({
     }
   };
 
-  const hasContract = hoofdaanbieder?.raamovereenkomst_url || uploadedFiles.length > 0;
+  const hasContract = uploadedFiles.length > 0;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -241,7 +251,7 @@ export function HoofdaanbiederDialog({
                   {hoofdaanbieder ? "Hoofdaanbieder bijgewerkt!" : "Hoofdaanbieder toegevoegd!"}
                 </h3>
                 <p className="text-slate-400">
-                  {hoofdaanbieder 
+                  {hoofdaanbieder
                     ? `${formData.hoofdaanbieder} is bijgewerkt.`
                     : `${formData.hoofdaanbieder} is toegevoegd aan het systeem.`
                   }
@@ -314,8 +324,8 @@ export function HoofdaanbiederDialog({
                           Contactpersoon
                         </div>
                       </Label>
-                      <Select 
-                        value={formData.contactpersoon} 
+                      <Select
+                        value={formData.contactpersoon}
                         onValueChange={(value) => setFormData({ ...formData, contactpersoon: value })}
                         disabled={isSubmitting}
                       >
@@ -324,8 +334,8 @@ export function HoofdaanbiederDialog({
                         </SelectTrigger>
                         <SelectContent className="bg-slate-900 border-slate-800">
                           {dummyContactPersons.map((person) => (
-                            <SelectItem 
-                              key={person} 
+                            <SelectItem
+                              key={person}
                               value={person}
                               className="text-white hover:bg-slate-800"
                             >
@@ -490,8 +500,8 @@ export function HoofdaanbiederDialog({
                           variant={isSelected ? "default" : "outline"}
                           className={cn(
                             "cursor-pointer transition-all hover:scale-105",
-                            isSelected 
-                              ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white border-0" 
+                            isSelected
+                              ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white border-0"
                               : "bg-slate-800/50 text-slate-300 border-slate-700 hover:bg-slate-700/50"
                           )}
                           onClick={() => toggleSpecialism(specialism)}
@@ -556,8 +566,8 @@ export function HoofdaanbiederDialog({
                     <Label className="text-sm font-medium text-slate-300">
                       Status
                     </Label>
-                    <Select 
-                      value={formData.status} 
+                    <Select
+                      value={formData.status}
                       onValueChange={(value) => setFormData({ ...formData, status: value })}
                       disabled={isSubmitting}
                     >
@@ -620,7 +630,7 @@ export function HoofdaanbiederDialog({
                             </p>
                           </div>
                         </div>
-                        
+
                         {hasContract ? (
                           <div className="flex gap-2">
                             <Button

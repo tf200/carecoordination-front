@@ -62,7 +62,7 @@ export default function Topbar() {
         </motion.div>
 
         {/* Quick Stats */}
-        <div className="hidden md:flex items-center gap-4">
+        {/* <div className="hidden md:flex items-center gap-4">
           <motion.div
             whileHover={{ scale: 1.05 }}
             className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-purple-900/30 to-pink-900/30 rounded-lg border border-purple-500/20"
@@ -77,7 +77,7 @@ export default function Topbar() {
             <Sparkles className="h-3 w-3 text-blue-400" />
             <span className="text-sm text-white">AI Ready</span>
           </motion.div>
-        </div>
+        </div> */}
       </div>
 
       {/* Right Section */}
@@ -122,8 +122,8 @@ export default function Topbar() {
             <DropdownMenuLabel className="text-white">
               <div className="flex items-center justify-between">
                 <span>Notifications</span>
-                <Badge 
-                  variant="secondary" 
+                <Badge
+                  variant="secondary"
                   className="cursor-pointer text-xs hover:bg-slate-800"
                   onClick={() => setNotifications(0)}
                 >
@@ -142,9 +142,8 @@ export default function Topbar() {
                   transition={{ delay: index * 0.1 }}
                 >
                   <DropdownMenuItem
-                    className={`flex flex-col items-start p-3 cursor-pointer hover:bg-slate-800/50 ${
-                      notification.unread ? "border-l-2 border-purple-500" : ""
-                    }`}
+                    className={`flex flex-col items-start p-3 cursor-pointer hover:bg-slate-800/50 ${notification.unread ? "border-l-2 border-purple-500" : ""
+                      }`}
                     onClick={() => {
                       if (notification.unread) {
                         setNotifications(prev => prev - 1);

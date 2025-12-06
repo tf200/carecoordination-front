@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -30,219 +30,290 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Card } from "@/components/ui/card";
-import { 
-  Plus, Calendar, Clock, User, MapPin, FileText, AlertTriangle, 
-  Shield, Pill, Activity, CheckCircle, XCircle, X, Sparkles, Zap,
-  BadgeCheck, ChevronDown, Upload, ExternalLink
+import {
+  Calendar, Clock, User, MapPin, FileText, AlertTriangle,
+  Shield, Pill, Activity, CheckCircle, Sparkles, Loader2, Search, HelpCircle
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { useSnackbar } from "notistack";
 
-const verbeteringSchema = z.object({
-  verbeterpunt: z.string().min(1, "Verbeterpunt is verplicht"),
-  verantwoordelijke: z.string().min(1, "Verantwoordelijke is verplicht"),
-  deadline: z.string().optional(),
-});
+// Import types
+import {
+  IncidentType,
+  IncidentSeverity,
+  IncidentStatus,
+  IncidentTypeLabels,
+  IncidentSeverityLabels,
+  IncidentStatusLabels,
+  Incident,
+} from "../types";
 
-const formSchema = z.object({
-  clientNaam: z.string().min(2, "Cliënt naam is verplicht"),
-  datum: z.string().min(1, "Datum is verplicht"),
-  tijd: z.string().min(1, "Tijd is verplicht"),
-  type: z.enum(["agressie", "medicatie", "veiligheid", "ongewenst_gedrag"]),
-  ernst: z.enum(["laag", "middel", "hoog"]),
-  locatie: z.string().min(1, "Locatie is verplicht"),
-  medewerker: z.string().min(1, "Medewerker is verplicht"),
-  beschrijving: z.string().min(20, "Beschrijving moet minimaal 20 karakters bevatten"),
-  genomenActie: z.string().min(10, "Beschrijf de genomen actie"),
-  betrokkenen: z.string().optional(),
-  status: z.enum(["nieuw", "in_onderzoek", "afgerond"]),
-  verbeteringen: z.array(verbeteringSchema).optional(),
-});
+// Import services
+import { createIncident } from "@/lib/services/incidents";
+import { getInCareClients } from "@/lib/services/in-care";
+import { getLocations } from "@/lib/services/locations";
+import { getEmployees } from "@/lib/services/employees";
+import { InCareClient, getFullName } from "@/app/(dashboard)/inzorg/types";
 
-// Dummy data for clients
-const dummyClients = [
-  "Jan Jansen",
-  "Maria de Vries",
-  "Peter Bakker",
-  "Sarah van Dijk",
-  "Thomas Visser",
-  "Lisa Mulder",
-  "David de Boer",
-  "Emma Schouten",
-  "Noah van den Berg",
-  "Sophie Koster"
-];
-
-// Dummy data for locations
-const dummyLocations = [
-  "Amsterdam Zuid",
-  "Amsterdam Noord",
-  "Rotterdam Centrum",
-  "Rotterdam West",
-  "Utrecht West",
-  "Utrecht Oost",
-  "Den Haag Zuid",
-  "Den Haag Centrum",
-  "Eindhoven Noord",
-  "Eindhoven Zuid"
-];
-
-// Dummy data for medewerkers
-const dummyMedewerkers = [
-  "Dr. Sarah van der Berg",
-  "Dr. Mohammed El-Amin",
-  "Drs. Linda Bakker",
-  "Dr. Thomas de Vries",
-  "Anna de Wit",
-  "Mark Smit",
-  "Lisa Jansen",
-  "David Bakker",
-  "Sarah van den Berg",
-  "Thomas de Vries"
-];
-
-const typeConfig = {
-  agressie: { 
-    label: "Agressie", 
-    icon: AlertTriangle, 
+// Type config for UI
+const typeConfig: Record<IncidentType, {
+  label: string;
+  icon: typeof AlertTriangle;
+  color: string;
+  bgColor: string;
+}> = {
+  aggression: {
+    label: IncidentTypeLabels.aggression,
+    icon: AlertTriangle,
     color: "text-red-400",
     bgColor: "bg-red-500/10"
   },
-  medicatie: { 
-    label: "Medicatie", 
-    icon: Pill, 
+  medical_emergency: {
+    label: IncidentTypeLabels.medical_emergency,
+    icon: Pill,
     color: "text-blue-400",
     bgColor: "bg-blue-500/10"
   },
-  veiligheid: { 
-    label: "Veiligheid", 
-    icon: Shield, 
+  safety_concern: {
+    label: IncidentTypeLabels.safety_concern,
+    icon: Shield,
     color: "text-orange-400",
     bgColor: "bg-orange-500/10"
   },
-  ongewenst_gedrag: { 
-    label: "Ongewenst Gedrag", 
-    icon: Activity, 
+  unwanted_behavior: {
+    label: IncidentTypeLabels.unwanted_behavior,
+    icon: Activity,
     color: "text-purple-400",
     bgColor: "bg-purple-500/10"
   },
+  other: {
+    label: IncidentTypeLabels.other,
+    icon: HelpCircle,
+    color: "text-slate-400",
+    bgColor: "bg-slate-500/10"
+  },
 };
 
-const ernstConfig = {
-  laag: { 
-    label: "Laag", 
+const severityConfig: Record<IncidentSeverity, {
+  label: string;
+  color: string;
+  bgColor: string;
+}> = {
+  minor: {
+    label: IncidentSeverityLabels.minor,
     color: "text-green-400",
     bgColor: "bg-green-500/10"
   },
-  middel: { 
-    label: "Middel", 
+  moderate: {
+    label: IncidentSeverityLabels.moderate,
     color: "text-amber-400",
     bgColor: "bg-amber-500/10"
   },
-  hoog: { 
-    label: "Hoog", 
+  severe: {
+    label: IncidentSeverityLabels.severe,
     color: "text-red-400",
     bgColor: "bg-red-500/10"
   },
 };
 
-const statusConfig = {
-  nieuw: { 
-    label: "Nieuw", 
+const statusConfig: Record<IncidentStatus, {
+  label: string;
+  color: string;
+  bgColor: string;
+}> = {
+  pending: {
+    label: IncidentStatusLabels.pending,
     color: "text-blue-400",
     bgColor: "bg-blue-500/10"
   },
-  in_onderzoek: { 
-    label: "In Onderzoek", 
+  under_investigation: {
+    label: IncidentStatusLabels.under_investigation,
     color: "text-amber-400",
     bgColor: "bg-amber-500/10"
   },
-  afgerond: { 
-    label: "Afgerond", 
+  completed: {
+    label: IncidentStatusLabels.completed,
     color: "text-green-400",
     bgColor: "bg-green-500/10"
   },
 };
+
+const formSchema = z.object({
+  clientId: z.string().min(1, "Selecteer een cliënt"),
+  coordinatorId: z.string().min(1, "Selecteer een coördinator"),
+  locationId: z.string().min(1, "Selecteer een locatie"),
+  incidentDate: z.string().min(1, "Datum is verplicht"),
+  incidentTime: z.string().min(1, "Tijd is verplicht"),
+  incidentType: z.enum(["aggression", "medical_emergency", "safety_concern", "unwanted_behavior", "other"] as const),
+  incidentSeverity: z.enum(["minor", "moderate", "severe"] as const),
+  incidentDescription: z.string().min(20, "Beschrijving moet minimaal 20 karakters bevatten"),
+  actionTaken: z.string().min(10, "Beschrijf de genomen actie"),
+  otherParties: z.string().optional(),
+  status: z.enum(["pending", "under_investigation", "completed"] as const),
+});
+
+interface Location {
+  id: string;
+  name: string;
+}
+
+interface Employee {
+  id: string;
+  firstName: string;
+  lastName: string;
+}
 
 interface IncidentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  incident?: any;
+  incident?: Incident;
+  onSuccess?: () => void;
 }
 
 export function IncidentDialog({
   open,
   onOpenChange,
   incident,
+  onSuccess,
 }: IncidentDialogProps) {
+  const { enqueueSnackbar } = useSnackbar();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [verbeteringen, setVerbeteringen] = useState<Array<{ 
-    verbeterpunt: string; 
-    verantwoordelijke: string; 
-    deadline: string 
-  }>>([]);
-  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+
+  // Data for dropdowns
+  const [clients, setClients] = useState<InCareClient[]>([]);
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [loadingData, setLoadingData] = useState(true);
+
+  // Search states
+  const [clientSearch, setClientSearch] = useState("");
+  const [showClientList, setShowClientList] = useState(false);
+  const [selectedClient, setSelectedClient] = useState<InCareClient | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: incident || {
-      clientNaam: "",
-      datum: new Date().toISOString().split('T')[0],
-      tijd: new Date().toTimeString().slice(0, 5),
-      type: "agressie",
-      ernst: "middel",
-      locatie: "",
-      medewerker: "",
-      beschrijving: "",
-      genomenActie: "",
-      betrokkenen: "",
-      status: "nieuw",
-      verbeteringen: [],
+    defaultValues: {
+      clientId: "",
+      coordinatorId: "",
+      locationId: "",
+      incidentDate: new Date().toISOString().split('T')[0],
+      incidentTime: new Date().toTimeString().slice(0, 5),
+      incidentType: "aggression",
+      incidentSeverity: "moderate",
+      incidentDescription: "",
+      actionTaken: "",
+      otherParties: "",
+      status: "pending",
     },
   });
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    setIsSubmitting(true);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 800));
-    
-    console.log("Incident data:", values);
-    console.log("Verbeteringen:", verbeteringen);
-    console.log("Uploaded files:", uploadedFiles);
-    
-    setSuccess(true);
-    setTimeout(() => {
+  // Load dropdown data
+  const loadData = useCallback(async () => {
+    try {
+      setLoadingData(true);
+      const [clientsRes, locationsRes, employeesRes] = await Promise.all([
+        getInCareClients({ page: 1, page_size: 100 }),
+        getLocations({ page: 1, page_size: 100 }),
+        getEmployees({ page: 1, page_size: 100 }),
+      ]);
+      setClients(clientsRes.data || []);
+      setLocations(locationsRes.data || []);
+      setEmployees(employeesRes.data || []);
+    } catch (error) {
+      console.error("Error loading data:", error);
+      enqueueSnackbar("Fout bij laden van gegevens", { variant: "error" });
+    } finally {
+      setLoadingData(false);
+    }
+  }, [enqueueSnackbar]);
+
+  useEffect(() => {
+    if (open) {
+      loadData();
+      // Reset form when dialog opens
+      if (!incident) {
+        form.reset({
+          clientId: "",
+          coordinatorId: "",
+          locationId: "",
+          incidentDate: new Date().toISOString().split('T')[0],
+          incidentTime: new Date().toTimeString().slice(0, 5),
+          incidentType: "aggression",
+          incidentSeverity: "moderate",
+          incidentDescription: "",
+          actionTaken: "",
+          otherParties: "",
+          status: "pending",
+        });
+        setSelectedClient(null);
+        setClientSearch("");
+      }
       setSuccess(false);
-      onOpenChange(false);
-      form.reset();
-      setVerbeteringen([]);
-      setUploadedFiles([]);
+    }
+  }, [open, incident, form, loadData]);
+
+  // Filter clients based on search
+  const filteredClients = clients.filter(client => {
+    const fullName = getFullName(client).toLowerCase();
+    return fullName.includes(clientSearch.toLowerCase());
+  });
+
+  const handleClientSelect = (client: InCareClient) => {
+    setSelectedClient(client);
+    form.setValue('clientId', client.id);
+    form.setValue('locationId', client.locationId);
+    form.setValue('coordinatorId', client.coordinatorId);
+    setShowClientList(false);
+    setClientSearch(getFullName(client));
+  };
+
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    try {
+      setIsSubmitting(true);
+
+      await createIncident({
+        clientId: values.clientId,
+        coordinatorId: values.coordinatorId,
+        locationId: values.locationId,
+        incidentDate: values.incidentDate,
+        incidentTime: values.incidentTime,
+        incidentType: values.incidentType,
+        incidentSeverity: values.incidentSeverity,
+        incidentDescription: values.incidentDescription,
+        actionTaken: values.actionTaken,
+        otherParties: values.otherParties || undefined,
+        status: values.status,
+      });
+
+      setSuccess(true);
+      setTimeout(() => {
+        setSuccess(false);
+        enqueueSnackbar(
+          `Incident voor ${selectedClient ? getFullName(selectedClient) : 'cliënt'} is succesvol geregistreerd.`,
+          { variant: "success" }
+        );
+        onOpenChange(false);
+        form.reset();
+        setSelectedClient(null);
+        setClientSearch("");
+        onSuccess?.();
+        setIsSubmitting(false);
+      }, 1500);
+    } catch (error: any) {
+      console.error('Error creating incident:', error);
+      enqueueSnackbar(
+        error?.response?.data?.message || error?.message || "Kon incident niet registreren",
+        { variant: "error" }
+      );
       setIsSubmitting(false);
-    }, 1500);
-  };
-
-  const addVerbetering = () => {
-    setVerbeteringen([...verbeteringen, { verbeterpunt: "", verantwoordelijke: "", deadline: "" }]);
-  };
-
-  const removeVerbetering = (index: number) => {
-    setVerbeteringen(verbeteringen.filter((_, i) => i !== index));
-  };
-
-  const updateVerbetering = (index: number, field: string, value: string) => {
-    const updated = [...verbeteringen];
-    updated[index] = { ...updated[index], [field]: value };
-    setVerbeteringen(updated);
+    }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
         <AnimatePresence mode="wait">
           {success ? (
             <motion.div
@@ -265,10 +336,7 @@ export function IncidentDialog({
                   {incident ? "Incident bijgewerkt!" : "Incident geregistreerd!"}
                 </h3>
                 <p className="text-slate-400">
-                  {incident 
-                    ? `Het incident voor ${form.getValues().clientNaam} is bijgewerkt.`
-                    : `Het incident voor ${form.getValues().clientNaam} is geregistreerd.`
-                  }
+                  Het incident is succesvol opgeslagen.
                 </p>
               </div>
               <div className="pt-4">
@@ -295,7 +363,7 @@ export function IncidentDialog({
                     <DialogDescription className="text-slate-400 mt-1">
                       {incident
                         ? "Bewerk de incidentgegevens"
-                        : "Registreer een nieuw incident"
+                        : "Registreer een nieuw incident voor een cliënt in zorg"
                       }
                     </DialogDescription>
                   </div>
@@ -304,176 +372,394 @@ export function IncidentDialog({
 
               <Separator className="bg-slate-800" />
 
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  {/* Basic Information */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="space-y-4"
-                  >
-                    <FormField
-                      control={form.control}
-                      name="clientNaam"
-                      render={({ field }) => (
-                        <FormItem>
+              {loadingData ? (
+                <div className="py-12 text-center">
+                  <Loader2 className="h-8 w-8 text-orange-400 animate-spin mx-auto mb-4" />
+                  <p className="text-slate-400">Gegevens laden...</p>
+                </div>
+              ) : (
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    {/* Client Selection */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.1 }}
+                      className="space-y-4"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2">
+                          <User className="h-4 w-4 text-blue-400" />
                           <FormLabel className="text-sm font-medium text-slate-300">
-                            <div className="flex items-center gap-2">
-                              <User className="h-4 w-4 text-blue-400" />
-                              Cliënt Naam *
-                            </div>
+                            Selecteer Cliënt *
                           </FormLabel>
-                          <Select 
-                            onValueChange={field.onChange} 
-                            defaultValue={field.value}
+                        </div>
+
+                        <div className="relative">
+                          <Input
+                            placeholder="Zoek cliënt op naam..."
+                            value={clientSearch}
+                            onChange={(e) => setClientSearch(e.target.value)}
+                            onFocus={() => setShowClientList(true)}
+                            className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11 pl-10"
                             disabled={isSubmitting}
-                          >
-                            <FormControl>
-                              <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
-                                <SelectValue placeholder="Selecteer cliënt" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent className="bg-slate-900 border-slate-800">
-                              {dummyClients.map((client) => (
-                                <SelectItem 
-                                  key={client} 
-                                  value={client}
-                                  className="text-white hover:bg-slate-800"
+                          />
+                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+
+                          {showClientList && filteredClients.length > 0 && (
+                            <div className="absolute z-10 w-full mt-1 bg-slate-900 border border-slate-800 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                              {filteredClients.slice(0, 10).map((client) => (
+                                <button
+                                  key={client.id}
+                                  type="button"
+                                  className="w-full text-left p-3 hover:bg-slate-800 border-b border-slate-800 last:border-b-0 transition-colors"
+                                  onClick={() => handleClientSelect(client)}
                                 >
-                                  {client}
-                                </SelectItem>
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-white font-medium">
+                                      {getFullName(client)}
+                                    </span>
+                                    <span className="text-xs text-slate-400">
+                                      {client.locationName}
+                                    </span>
+                                  </div>
+                                </button>
                               ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                            </div>
+                          )}
+                        </div>
 
-                    {/* Date and Time */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="datum"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
-                              <div className="flex items-center gap-2">
-                                <Calendar className="h-4 w-4 text-blue-400" />
-                                Datum *
-                              </div>
-                            </FormLabel>
-                            <FormControl>
-                              <Input 
-                                type="date" 
-                                {...field} 
-                                className="bg-slate-800/50 border-slate-700 text-white h-11 [color-scheme:dark]"
-                                disabled={isSubmitting}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
+                        {selectedClient && (
+                          <div className="p-3 bg-gradient-to-r from-green-500/10 to-emerald-500/10 rounded-lg border border-green-500/20">
+                            <p className="text-sm text-green-400 flex items-center gap-2">
+                              <CheckCircle className="h-4 w-4" />
+                              Cliënt: {getFullName(selectedClient)} - {selectedClient.locationName}
+                            </p>
+                          </div>
                         )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name="tijd"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
-                              <div className="flex items-center gap-2">
-                                <Clock className="h-4 w-4 text-blue-400" />
-                                Tijd *
-                              </div>
-                            </FormLabel>
-                            <FormControl>
-                              <Input 
-                                type="time" 
-                                {...field} 
-                                className="bg-slate-800/50 border-slate-700 text-white h-11 [color-scheme:dark]"
-                                disabled={isSubmitting}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
 
-                    {/* Type and Severity */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="type"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
-                              Type Incident *
-                            </FormLabel>
-                            <Select 
-                              onValueChange={field.onChange} 
-                              defaultValue={field.value}
-                              disabled={isSubmitting}
-                            >
+                        {form.formState.errors.clientId && (
+                          <p className="text-sm text-red-400">{form.formState.errors.clientId.message}</p>
+                        )}
+                      </div>
+
+                      {/* Date and Time */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="incidentDate"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-slate-300">
+                                <div className="flex items-center gap-2">
+                                  <Calendar className="h-4 w-4 text-blue-400" />
+                                  Datum *
+                                </div>
+                              </FormLabel>
                               <FormControl>
-                                <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
-                                  <SelectValue placeholder="Selecteer type" />
-                                </SelectTrigger>
+                                <Input
+                                  type="date"
+                                  {...field}
+                                  className="bg-slate-800/50 border-slate-700 text-white h-11 [color-scheme:dark]"
+                                  disabled={isSubmitting}
+                                />
                               </FormControl>
-                              <SelectContent className="bg-slate-900 border-slate-800">
-                                {Object.entries(typeConfig).map(([key, config]) => {
-                                  const Icon = config.icon;
-                                  return (
-                                    <SelectItem 
-                                      key={key} 
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="incidentTime"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-slate-300">
+                                <div className="flex items-center gap-2">
+                                  <Clock className="h-4 w-4 text-blue-400" />
+                                  Tijd *
+                                </div>
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="time"
+                                  {...field}
+                                  className="bg-slate-800/50 border-slate-700 text-white h-11 [color-scheme:dark]"
+                                  disabled={isSubmitting}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      {/* Type and Severity */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="incidentType"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-slate-300">
+                                Type Incident *
+                              </FormLabel>
+                              <Select
+                                onValueChange={field.onChange}
+                                defaultValue={field.value}
+                                disabled={isSubmitting}
+                              >
+                                <FormControl>
+                                  <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                    <SelectValue placeholder="Selecteer type" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent className="bg-slate-900 border-slate-800">
+                                  {Object.entries(typeConfig).map(([key, config]) => {
+                                    const Icon = config.icon;
+                                    return (
+                                      <SelectItem
+                                        key={key}
+                                        value={key}
+                                        className="text-white hover:bg-slate-800"
+                                      >
+                                        <div className="flex items-center gap-2">
+                                          <div className={`p-1.5 rounded-lg ${config.bgColor}`}>
+                                            <Icon className={`h-4 w-4 ${config.color}`} />
+                                          </div>
+                                          {config.label}
+                                        </div>
+                                      </SelectItem>
+                                    );
+                                  })}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="incidentSeverity"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-slate-300">
+                                Ernst *
+                              </FormLabel>
+                              <Select
+                                onValueChange={field.onChange}
+                                defaultValue={field.value}
+                                disabled={isSubmitting}
+                              >
+                                <FormControl>
+                                  <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                    <SelectValue placeholder="Selecteer ernst" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent className="bg-slate-900 border-slate-800">
+                                  {Object.entries(severityConfig).map(([key, config]) => (
+                                    <SelectItem
+                                      key={key}
                                       value={key}
                                       className="text-white hover:bg-slate-800"
                                     >
                                       <div className="flex items-center gap-2">
-                                        <div className={`p-1.5 rounded-lg ${config.bgColor}`}>
-                                          <Icon className={`h-4 w-4 ${config.color}`} />
-                                        </div>
+                                        <div className={`w-2 h-2 rounded-full ${config.bgColor.replace('/10', '')}`} />
                                         {config.label}
                                       </div>
                                     </SelectItem>
-                                  );
-                                })}
-                              </SelectContent>
-                            </Select>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      {/* Location and Coordinator */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="locationId"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-slate-300">
+                                <div className="flex items-center gap-2">
+                                  <MapPin className="h-4 w-4 text-blue-400" />
+                                  Locatie *
+                                </div>
+                              </FormLabel>
+                              <Select
+                                onValueChange={field.onChange}
+                                value={field.value}
+                                disabled={isSubmitting}
+                              >
+                                <FormControl>
+                                  <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                    <SelectValue placeholder="Selecteer locatie" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent className="bg-slate-900 border-slate-800">
+                                  {locations.map((location) => (
+                                    <SelectItem
+                                      key={location.id}
+                                      value={location.id}
+                                      className="text-white hover:bg-slate-800"
+                                    >
+                                      {location.name}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="coordinatorId"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-slate-300">
+                                <div className="flex items-center gap-2">
+                                  <User className="h-4 w-4 text-blue-400" />
+                                  Coördinator *
+                                </div>
+                              </FormLabel>
+                              <Select
+                                onValueChange={field.onChange}
+                                value={field.value}
+                                disabled={isSubmitting}
+                              >
+                                <FormControl>
+                                  <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                    <SelectValue placeholder="Selecteer coördinator" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent className="bg-slate-900 border-slate-800">
+                                  {employees.map((employee) => (
+                                    <SelectItem
+                                      key={employee.id}
+                                      value={employee.id}
+                                      className="text-white hover:bg-slate-800"
+                                    >
+                                      {employee.firstName} {employee.lastName}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      {/* Description */}
+                      <FormField
+                        control={form.control}
+                        name="incidentDescription"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-sm font-medium text-slate-300">
+                              <div className="flex items-center gap-2">
+                                <FileText className="h-4 w-4 text-blue-400" />
+                                Beschrijving Incident *
+                              </div>
+                            </FormLabel>
+                            <FormControl>
+                              <Textarea
+                                placeholder="Gedetailleerde beschrijving van het incident..."
+                                className="min-h-[100px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
+                                {...field}
+                                disabled={isSubmitting}
+                              />
+                            </FormControl>
+                            <FormDescription className="text-slate-500 text-xs">
+                              Minimaal 20 karakters
+                            </FormDescription>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
-                      
+
+                      {/* Action Taken */}
                       <FormField
                         control={form.control}
-                        name="ernst"
+                        name="actionTaken"
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel className="text-sm font-medium text-slate-300">
-                              Ernst *
+                              <div className="flex items-center gap-2">
+                                <Shield className="h-4 w-4 text-green-400" />
+                                Genomen Actie *
+                              </div>
                             </FormLabel>
-                            <Select 
-                              onValueChange={field.onChange} 
+                            <FormControl>
+                              <Textarea
+                                placeholder="Beschrijf de direct genomen actie..."
+                                className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
+                                {...field}
+                                disabled={isSubmitting}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      {/* Other Parties */}
+                      <FormField
+                        control={form.control}
+                        name="otherParties"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-sm font-medium text-slate-300">
+                              Andere Betrokkenen
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="Namen andere betrokkenen (optioneel)"
+                                {...field}
+                                className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11"
+                                disabled={isSubmitting}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      {/* Status */}
+                      <FormField
+                        control={form.control}
+                        name="status"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-sm font-medium text-slate-300">
+                              Status *
+                            </FormLabel>
+                            <Select
+                              onValueChange={field.onChange}
                               defaultValue={field.value}
                               disabled={isSubmitting}
                             >
                               <FormControl>
                                 <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
-                                  <SelectValue placeholder="Selecteer ernst" />
+                                  <SelectValue />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent className="bg-slate-900 border-slate-800">
-                                {Object.entries(ernstConfig).map(([key, config]) => (
-                                  <SelectItem 
-                                    key={key} 
+                                {Object.entries(statusConfig).map(([key, config]) => (
+                                  <SelectItem
+                                    key={key}
                                     value={key}
                                     className="text-white hover:bg-slate-800"
                                   >
                                     <div className="flex items-center gap-2">
-                                      <div className={`w-2 h-2 rounded-full ${config.bgColor.replace('bg-', 'bg-')}`} />
+                                      <div className={`w-2 h-2 rounded-full ${config.bgColor.replace('/10', '')}`} />
                                       {config.label}
                                     </div>
                                   </SelectItem>
@@ -484,483 +770,37 @@ export function IncidentDialog({
                           </FormItem>
                         )}
                       />
-                    </div>
-
-                    {/* Location and Employee */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="locatie"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
-                              <div className="flex items-center gap-2">
-                                <MapPin className="h-4 w-4 text-blue-400" />
-                                Locatie *
-                              </div>
-                            </FormLabel>
-                            <Select 
-                              onValueChange={field.onChange} 
-                              defaultValue={field.value}
-                              disabled={isSubmitting}
-                            >
-                              <FormControl>
-                                <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
-                                  <SelectValue placeholder="Selecteer locatie" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent className="bg-slate-900 border-slate-800">
-                                {dummyLocations.map((location) => (
-                                  <SelectItem 
-                                    key={location} 
-                                    value={location}
-                                    className="text-white hover:bg-slate-800"
-                                  >
-                                    {location}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name="medewerker"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
-                              <div className="flex items-center gap-2">
-                                <User className="h-4 w-4 text-blue-400" />
-                                Medewerker *
-                              </div>
-                            </FormLabel>
-                            <Select 
-                              onValueChange={field.onChange} 
-                              defaultValue={field.value}
-                              disabled={isSubmitting}
-                            >
-                              <FormControl>
-                                <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
-                                  <SelectValue placeholder="Selecteer medewerker" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent className="bg-slate-900 border-slate-800">
-                                {dummyMedewerkers.map((medewerker) => (
-                                  <SelectItem 
-                                    key={medewerker} 
-                                    value={medewerker}
-                                    className="text-white hover:bg-slate-800"
-                                  >
-                                    {medewerker}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    {/* Description */}
-                    <FormField
-                      control={form.control}
-                      name="beschrijving"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-sm font-medium text-slate-300">
-                            <div className="flex items-center gap-2">
-                              <FileText className="h-4 w-4 text-blue-400" />
-                              Beschrijving Incident *
-                            </div>
-                          </FormLabel>
-                          <FormControl>
-                            <Textarea 
-                              placeholder="Gedetailleerde beschrijving van het incident..."
-                              className="min-h-[120px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
-                              {...field} 
-                              disabled={isSubmitting}
-                            />
-                          </FormControl>
-                          <FormDescription className="text-slate-500 text-xs">
-                            Minimaal 20 karakters
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    {/* Action Taken */}
-                    <FormField
-                      control={form.control}
-                      name="genomenActie"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-sm font-medium text-slate-300">
-                            <div className="flex items-center gap-2">
-                              <Shield className="h-4 w-4 text-green-400" />
-                              Genomen Actie *
-                            </div>
-                          </FormLabel>
-                          <FormControl>
-                            <Textarea 
-                              placeholder="Beschrijf de direct genomen actie..."
-                              className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
-                              {...field} 
-                              disabled={isSubmitting}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    {/* Other Involved */}
-                    <FormField
-                      control={form.control}
-                      name="betrokkenen"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-sm font-medium text-slate-300">
-                            Andere Betrokkenen
-                          </FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="Namen andere betrokkenen" 
-                              {...field} 
-                              className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11"
-                              disabled={isSubmitting}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    {/* Status */}
-                    <FormField
-                      control={form.control}
-                      name="status"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-sm font-medium text-slate-300">
-                            Status *
-                          </FormLabel>
-                          <Select 
-                            onValueChange={field.onChange} 
-                            defaultValue={field.value}
-                            disabled={isSubmitting}
-                          >
-                            <FormControl>
-                              <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
-                                <SelectValue />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent className="bg-slate-900 border-slate-800">
-                              {Object.entries(statusConfig).map(([key, config]) => (
-                                <SelectItem 
-                                  key={key} 
-                                  value={key}
-                                  className="text-white hover:bg-slate-800"
-                                >
-                                  <div className="flex items-center gap-2">
-                                    <div className={`w-2 h-2 rounded-full ${config.bgColor.replace('bg-', 'bg-')}`} />
-                                    {config.label}
-                                  </div>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </motion.div>
-
-                  {/* Improvements Section (only for new incidents) */}
-                  {!incident && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.2 }}
-                      className="space-y-4"
-                    >
-                      <Separator className="bg-slate-800" />
-                      
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <h3 className="text-lg font-semibold text-white">Verbeterpunten</h3>
-                            <p className="text-sm text-slate-400">
-                              Voeg direct verbeterpunten toe die gekoppeld worden aan dit incident
-                            </p>
-                          </div>
-                          <Button
-                            type="button"
-                            onClick={addVerbetering}
-                            variant="outline"
-                            className="border-blue-500/30 text-blue-400 hover:text-white hover:bg-blue-500/10"
-                            disabled={isSubmitting}
-                          >
-                            <Plus className="h-4 w-4 mr-2" />
-                            Toevoegen
-                          </Button>
-                        </div>
-
-                        {verbeteringen.length === 0 ? (
-                          <div className="text-center py-6 border-2 border-dashed border-slate-700 rounded-lg">
-                            <FileText className="h-8 w-8 text-slate-600 mx-auto mb-2" />
-                            <p className="text-sm text-slate-400">
-                              Nog geen verbeterpunten toegevoegd
-                            </p>
-                          </div>
-                        ) : (
-                          <div className="space-y-4">
-                            {verbeteringen.map((verbetering, index) => (
-                              <Card key={index} className="bg-slate-800/30 border-slate-700 p-4">
-                                <div className="space-y-3">
-                                  <div className="flex items-start justify-between gap-2">
-                                    <h4 className="text-sm font-medium text-white">Verbeterpunt {index + 1}</h4>
-                                    <Button
-                                      type="button"
-                                      onClick={() => removeVerbetering(index)}
-                                      variant="ghost"
-                                      size="sm"
-                                      className="text-red-400 hover:text-red-300 hover:bg-red-500/10 h-8 w-8 p-0"
-                                      disabled={isSubmitting}
-                                    >
-                                      <X className="h-4 w-4" />
-                                    </Button>
-                                  </div>
-                                  
-                                  <div className="space-y-3">
-                                    <div>
-                                      <label className="text-sm font-medium text-slate-300">
-                                        Verbeterpunt *
-                                      </label>
-                                      <Textarea
-                                        placeholder="Beschrijf wat er verbeterd moet worden..."
-                                        value={verbetering.verbeterpunt}
-                                        onChange={(e) => updateVerbetering(index, "verbeterpunt", e.target.value)}
-                                        className="mt-1 bg-slate-800/50 border-slate-700 text-white resize-none"
-                                        disabled={isSubmitting}
-                                      />
-                                    </div>
-                                    
-                                    <div className="grid grid-cols-2 gap-3">
-                                      <div>
-                                        <label className="text-sm font-medium text-slate-300">
-                                          Verantwoordelijke *
-                                        </label>
-                                        <Input
-                                          placeholder="Naam verantwoordelijke"
-                                          value={verbetering.verantwoordelijke}
-                                          onChange={(e) => updateVerbetering(index, "verantwoordelijke", e.target.value)}
-                                          className="mt-1 bg-slate-800/50 border-slate-700 text-white"
-                                          disabled={isSubmitting}
-                                        />
-                                      </div>
-                                      <div>
-                                        <label className="text-sm font-medium text-slate-300">
-                                          Deadline
-                                        </label>
-                                        <Input
-                                          type="date"
-                                          value={verbetering.deadline}
-                                          onChange={(e) => updateVerbetering(index, "deadline", e.target.value)}
-                                          className="mt-1 bg-slate-800/50 border-slate-700 text-white [color-scheme:dark]"
-                                          disabled={isSubmitting}
-                                        />
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </Card>
-                            ))}
-                          </div>
-                        )}
-                      </div>
                     </motion.div>
-                  )}
 
-                  {/* Document Upload */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className="space-y-4"
-                  >
-                    <Separator className="bg-slate-800" />
-                    
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Upload className="h-4 w-4 text-blue-400" />
-                        <FormLabel className="text-sm font-medium text-slate-300">
-                          Document Upload
-                        </FormLabel>
-                      </div>
-                      
-                      <div className="border-2 border-dashed border-slate-700 rounded-xl p-6 text-center hover:border-blue-500/50 transition-colors group">
-                        <Upload className="w-8 h-8 mx-auto mb-3 text-slate-500 group-hover:text-blue-400 transition-colors" />
-                        <p className="text-sm text-slate-400 mb-4">
-                          Sleep hier bestanden of klik om te uploaden
-                        </p>
-                        <p className="text-xs text-slate-500 mb-4">
-                          Ondersteunde formaten: PDF, DOC, DOCX, JPG, PNG (max. 10MB per bestand)
-                        </p>
-                        
-                        <div className="flex justify-center gap-2">
-                          <Button
-                            type="button"
-                            onClick={() => document.getElementById('incident-documents-upload')?.click()}
-                            variant="outline"
-                            className="border-blue-500/30 text-blue-400 hover:text-white hover:bg-blue-500/10"
-                            disabled={isSubmitting}
-                          >
-                            <Upload className="h-4 w-4 mr-2" />
-                            Kies bestanden
-                          </Button>
-                          <input
-                            id="incident-documents-upload"
-                            type="file"
-                            className="hidden"
-                            multiple
-                            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                            onChange={(e) => {
-                              const files = Array.from(e.target.files || []);
-                              if (files.length > 0) {
-                                setUploadedFiles([...uploadedFiles, ...files]);
-                              }
-                            }}
-                            disabled={isSubmitting}
-                          />
-                          
-                          {uploadedFiles.length > 0 && (
-                            <Button
-                              type="button"
-                              onClick={() => setUploadedFiles([])}
-                              variant="outline"
-                              className="border-red-500/30 text-red-400 hover:text-white hover:bg-red-500/10"
-                              disabled={isSubmitting}
-                            >
-                              <X className="h-4 w-4 mr-2" />
-                              Wis alle
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                      
-                      {uploadedFiles.length > 0 && (
-                        <div className="space-y-2">
-                          <p className="text-sm font-medium text-slate-400">
-                            {uploadedFiles.length} bestand{uploadedFiles.length !== 1 ? 'en' : ''} geselecteerd:
-                          </p>
-                          <div className="space-y-2 max-h-40 overflow-y-auto">
-                            {uploadedFiles.map((file, index) => (
-                              <div key={index} className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg border border-slate-700">
-                                <div className="flex items-center gap-3">
-                                  <FileText className="h-4 w-4 text-blue-400" />
-                                  <div>
-                                    <p className="text-sm font-medium text-white">{file.name}</p>
-                                    <p className="text-xs text-slate-500">
-                                      {(file.size / 1024 / 1024).toFixed(2)} MB
-                                    </p>
-                                  </div>
-                                </div>
-                                <Button
-                                  type="button"
-                                  onClick={() => {
-                                    setUploadedFiles(uploadedFiles.filter((_, i) => i !== index));
-                                  }}
-                                  variant="ghost"
-                                  size="sm"
-                                  className="text-red-400 hover:text-red-300 hover:bg-red-500/10 h-8 w-8 p-0"
-                                  disabled={isSubmitting}
-                                >
-                                  <X className="h-4 w-4" />
-                                </Button>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                    {/* Submit Buttons */}
+                    <div className="flex justify-end gap-3 pt-4">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => onOpenChange(false)}
+                        className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800"
+                        disabled={isSubmitting}
+                      >
+                        Annuleren
+                      </Button>
+                      <Button
+                        type="submit"
+                        disabled={isSubmitting || !selectedClient}
+                        className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white min-w-[160px]"
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                            Bezig...
+                          </>
+                        ) : (
+                          incident ? "Opslaan" : "Incident Registreren"
+                        )}
+                      </Button>
                     </div>
-                  </motion.div>
-
-                  {/* Tip Box */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 }}
-                    className="bg-gradient-to-r from-orange-500/10 to-amber-500/10 border border-orange-500/20 rounded-xl p-4"
-                  >
-                    <div className="flex items-start gap-3">
-                      <Zap className="h-5 w-5 text-orange-400 flex-shrink-0 mt-0.5" />
-                      <div className="space-y-1">
-                        <p className="font-medium text-white">Documentatie Tips</p>
-                        <ul className="text-sm text-slate-400 space-y-1">
-                          <li className="flex items-center gap-2">
-                            <BadgeCheck className="h-3.5 w-3.5 text-green-400" />
-                            Zorg voor feitelijke en objectieve beschrijvingen
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <BadgeCheck className="h-3.5 w-3.5 text-green-400" />
-                            Voeg altijd getuigenverklaringen toe als bijlage
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <BadgeCheck className="h-3.5 w-3.5 text-green-400" />
-                            Registreer exacte tijden en betrokken personen
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <BadgeCheck className="h-3.5 w-3.5 text-green-400" />
-                            Beschrijf zowel de situatie als de gekozen interventies
-                          </li>
-                        </ul>
-                      </div>
-                    </div>
-                  </motion.div>
-
-                  {/* Action Buttons */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5 }}
-                    className="flex justify-end gap-3 pt-2"
-                  >
-                    <Button
-                      type="button"
-                      onClick={() => onOpenChange(false)}
-                      variant="outline"
-                      disabled={isSubmitting}
-                      className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 px-6 h-11"
-                    >
-                      <XCircle className="h-4 w-4 mr-2" />
-                      Annuleren
-                    </Button>
-                    <Button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white px-6 h-11 relative overflow-hidden group"
-                    >
-                      <span className="relative z-10 flex items-center">
-                        <CheckCircle className="h-4 w-4 mr-2" />
-                        {isSubmitting ? 'Bezig met opslaan...' : (incident ? 'Opslaan' : 'Registreren')}
-                      </span>
-                      {isSubmitting && (
-                        <motion.div
-                          className="absolute inset-0 bg-gradient-to-r from-orange-600 to-amber-600"
-                          initial={{ x: '-100%' }}
-                          animate={{ x: '100%' }}
-                          transition={{ duration: 0.8, repeat: Infinity }}
-                        />
-                      )}
-                    </Button>
-                  </motion.div>
-                </form>
-              </Form>
+                  </form>
+                </Form>
+              )}
             </motion.div>
           )}
         </AnimatePresence>

@@ -42,17 +42,17 @@ import {
 } from "@/components/ui/tooltip";
 
 const navItems = [
-  { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard", badge: null },
+  // { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard", badge: null },
   { icon: Home, label: "Aanmeldingen", href: "/aanmeldingen", badge: "3" },
   { icon: Users, label: "Capaciteit", href: "/capaciteit", badge: null },
-  { icon: FileText, label: "Intake", href: "/intakes", badge: "12" },
-  { icon: Calendar, label: "Wachtlijst", href: "/wachtlijst", badge: "5" },
-  { icon: Stethoscope, label: "In Zorg", href: "/inzorg", badge: "New" },
+  { icon: FileText, label: "Intake", href: "/intakes", badge: null },
+  { icon: Calendar, label: "Wachtlijst", href: "/wachtlijst", badge: null },
+  { icon: Stethoscope, label: "In Zorg", href: "/inzorg", badge: null },
   { icon: TrendingUp, label: "Doorstroom", href: "/doorstroom", badge: null },
   { icon: DoorOpen, label: "Uitstroom", href: "/uitstroom", badge: null },
   { icon: AlertTriangle, label: "Incidenten", href: "/incidenten", badge: null },
   { icon: Building, label: "Hoofdaanbieders", href: "/hoofdaanbieder", badge: null },
-  { icon: BarChart, label: "Rapportages", href: "/rapportages", badge: null },
+  // { icon: BarChart, label: "Rapportages", href: "/rapportages", badge: null },
 ];
 
 const quickActions = [
