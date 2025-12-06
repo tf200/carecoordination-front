@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, Lock, Mail, Sparkles, Fingerprint, Shield, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, Users, ClipboardList, HeartPulse, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -61,23 +61,23 @@ export default function LoginPage() {
             className="space-y-6"
           >
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl">
-                <Shield className="h-8 w-8 text-white" />
+              <div className="p-3 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl">
+                <HeartPulse className="h-8 w-8 text-white" />
               </div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
-                SecurePortal
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+                Zorgcoördinatie
               </h1>
             </div>
 
             <h2 className="text-2xl font-semibold text-white">
-              Enterprise-grade security meets <span className="text-purple-300">beautiful design</span>
+              Efficiënte zorg begint bij <span className="text-blue-300">goede coördinatie</span>
             </h2>
 
             <div className="space-y-4">
               {[
-                { icon: Sparkles, text: "Zero-knowledge encryption" },
-                { icon: Fingerprint, text: "Biometric authentication" },
-                { icon: Shield, text: "Military-grade security" },
+                { icon: Users, text: "Overzicht van alle cliënten" },
+                { icon: ClipboardList, text: "Eenvoudige registratie en intake" },
+                { icon: HeartPulse, text: "Volledige zorgtraject monitoring" },
               ].map((item, index) => (
                 <motion.div
                   key={index}
@@ -86,7 +86,7 @@ export default function LoginPage() {
                   transition={{ delay: 0.3 + index * 0.1 }}
                   className="flex items-center gap-3 text-slate-300"
                 >
-                  <item.icon className="h-5 w-5 text-purple-400" />
+                  <item.icon className="h-5 w-5 text-blue-400" />
                   <span>{item.text}</span>
                 </motion.div>
               ))}
@@ -104,7 +104,7 @@ export default function LoginPage() {
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
-              className="absolute top-0 left-1/4 w-32 h-32 bg-gradient-to-r from-purple-600/20 to-pink-600/20 rounded-full blur-2xl"
+              className="absolute top-0 left-1/4 w-32 h-32 bg-gradient-to-r from-blue-600/20 to-cyan-600/20 rounded-full blur-2xl"
             />
             <motion.div
               animate={{
@@ -116,7 +116,7 @@ export default function LoginPage() {
                 ease: "easeInOut",
                 delay: 0.5,
               }}
-              className="absolute bottom-0 right-1/4 w-40 h-40 bg-gradient-to-r from-blue-600/20 to-purple-600/20 rounded-full blur-2xl"
+              className="absolute bottom-0 right-1/4 w-40 h-40 bg-gradient-to-r from-teal-600/20 to-blue-600/20 rounded-full blur-2xl"
             />
           </div>
         </div>
@@ -131,10 +131,10 @@ export default function LoginPage() {
           <Card className="w-full max-w-md bg-slate-900/50 backdrop-blur-sm border-slate-700 shadow-2xl">
             <CardHeader className="space-y-2">
               <CardTitle className="text-2xl font-bold text-white">
-                Welcome Back
+                Welkom Terug
               </CardTitle>
               <CardDescription className="text-slate-400">
-                Sign in to access your secure workspace
+                Log in om toegang te krijgen tot uw zorgomgeving
               </CardDescription>
             </CardHeader>
 
@@ -159,14 +159,14 @@ export default function LoginPage() {
                     className="space-y-2"
                   >
                     <Label htmlFor="email" className="text-slate-300">
-                      Email Address
+                      E-mailadres
                     </Label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
                       <Input
                         id="email"
                         type="email"
-                        placeholder="you@example.com"
+                        placeholder="uw@email.nl"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         className="pl-10 bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
@@ -182,7 +182,7 @@ export default function LoginPage() {
                     className="space-y-2"
                   >
                     <Label htmlFor="password" className="text-slate-300">
-                      Password
+                      Wachtwoord
                     </Label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
@@ -214,20 +214,20 @@ export default function LoginPage() {
 
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
-                    <Checkbox id="remember" className="border-slate-700 data-[state=checked]:bg-purple-600" />
+                    <Checkbox id="remember" className="border-slate-700 data-[state=checked]:bg-blue-600" />
                     <Label
                       htmlFor="remember"
                       className="text-sm text-slate-400 cursor-pointer"
                     >
-                      Remember me
+                      Onthoud mij
                     </Label>
                   </div>
                   <Button
                     type="button"
                     variant="link"
-                    className="text-purple-400 hover:text-purple-300 p-0"
+                    className="text-blue-400 hover:text-blue-300 p-0"
                   >
-                    Forgot password?
+                    Wachtwoord vergeten?
                   </Button>
                 </div>
 
@@ -237,7 +237,7 @@ export default function LoginPage() {
                 >
                   <Button
                     type="submit"
-                    className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold h-12"
+                    className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold h-12"
                     disabled={isLoading}
                   >
                     {isLoading ? (
@@ -247,7 +247,7 @@ export default function LoginPage() {
                         className="h-5 w-5 border-2 border-white border-t-transparent rounded-full"
                       />
                     ) : (
-                      "Sign In"
+                      "Inloggen"
                     )}
                   </Button>
                 </motion.div>
@@ -256,23 +256,23 @@ export default function LoginPage() {
 
             <CardFooter className="flex flex-col space-y-4">
               <p className="text-center text-sm text-slate-500">
-                Don&apos;t have an account?{" "}
+                Nog geen account?{" "}
                 <Button
                   type="button"
                   variant="link"
-                  className="text-purple-400 hover:text-purple-300 p-0"
+                  className="text-blue-400 hover:text-blue-300 p-0"
                 >
-                  Sign up
+                  Registreren
                 </Button>
               </p>
               <p className="text-xs text-center text-slate-600">
-                By signing in, you agree to our{" "}
+                Door in te loggen, gaat u akkoord met onze{" "}
                 <Button type="button" variant="link" className="text-slate-500 p-0 h-auto">
-                  Terms of Service
+                  Algemene Voorwaarden
                 </Button>{" "}
-                and{" "}
+                en{" "}
                 <Button type="button" variant="link" className="text-slate-500 p-0 h-auto">
-                  Privacy Policy
+                  Privacybeleid
                 </Button>
               </p>
             </CardFooter>
