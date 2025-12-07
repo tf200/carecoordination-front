@@ -24,6 +24,7 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
+    
 
     try {
       await login(email, password);
