@@ -8,6 +8,9 @@ import {
   CreateReferringOrgRequest,
   CreateRegistrationRequest,
   AttachmentResponse,
+  GetRegistrationFormResponse,
+  UpdateRegistrationFormRequest,
+  UpdateRegistrationFormResponse,
 } from '@/lib/types/registrations';
 
 /**
@@ -78,3 +81,28 @@ export async function createRegistration(
   const response = await api.post<Registration>('/registrations', data);
   return response.data;
 }
+
+/**
+ * Get a single registration by ID
+ * @param id - Registration ID
+ * @returns The registration form details
+ */
+export async function getRegistration(id: string): Promise<GetRegistrationFormResponse> {
+  const response = await api.get<GetRegistrationFormResponse>(`/registrations/${id}`);
+  return response.data;
+}
+
+/**
+ * Update an existing registration
+ * @param id - Registration ID
+ * @param data - Updated registration data
+ * @returns The update response with ID
+ */
+export async function updateRegistration(
+  id: string,
+  data: UpdateRegistrationFormRequest
+): Promise<UpdateRegistrationFormResponse> {
+  const response = await api.put<UpdateRegistrationFormResponse>(`/registrations/${id}`, data);
+  return response.data;
+}
+

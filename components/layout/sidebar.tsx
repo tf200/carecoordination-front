@@ -19,11 +19,11 @@ import {
   Home,
   BarChart3,
   CreditCard,
-  Shield,
   Cloud,
   Zap,
   Sparkles,
   Stethoscope,
+  HeartPulse,
   TrendingUp,
   DoorOpen,
   AlertTriangle,
@@ -83,8 +83,8 @@ export default function Sidebar() {
               animate={{ opacity: 1 }}
               className="flex items-center gap-3"
             >
-              <div className="p-2 bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl">
-                <Shield className="h-6 w-6 text-white" />
+              <div className="p-3 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl">
+                <HeartPulse className="h-6 w-6 text-white" />
               </div>
               <div>
                 <h1 className="text-xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
@@ -95,8 +95,8 @@ export default function Sidebar() {
             </motion.div>
           ) : (
             <div className="flex justify-center w-full">
-              <div className="p-2 bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl">
-                <Shield className="h-6 w-6 text-white" />
+              <div className="p-3 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl">
+                <HeartPulse className="h-6 w-6 text-white" />
               </div>
             </div>
           )}

@@ -61,16 +61,16 @@ export default function LoginPage() {
             className="space-y-6"
           >
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl">
+              <div className="p-3 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl">
                 <HeartPulse className="h-8 w-8 text-white" />
               </div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
                 Zorgcoördinatie
               </h1>
             </div>
 
             <h2 className="text-2xl font-semibold text-white">
-              Efficiënte zorg begint bij <span className="text-blue-300">goede coördinatie</span>
+              Efficiënte zorg begint bij <span className="text-purple-300">goede coördinatie</span>
             </h2>
 
             <div className="space-y-4">
@@ -86,7 +86,7 @@ export default function LoginPage() {
                   transition={{ delay: 0.3 + index * 0.1 }}
                   className="flex items-center gap-3 text-slate-300"
                 >
-                  <item.icon className="h-5 w-5 text-blue-400" />
+                  <item.icon className="h-5 w-5 text-purple-400" />
                   <span>{item.text}</span>
                 </motion.div>
               ))}
@@ -104,7 +104,7 @@ export default function LoginPage() {
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
-              className="absolute top-0 left-1/4 w-32 h-32 bg-gradient-to-r from-blue-600/20 to-cyan-600/20 rounded-full blur-2xl"
+              className="absolute top-0 left-1/4 w-32 h-32 bg-gradient-to-r from-purple-600/20 to-pink-600/20 rounded-full blur-2xl"
             />
             <motion.div
               animate={{
@@ -116,7 +116,7 @@ export default function LoginPage() {
                 ease: "easeInOut",
                 delay: 0.5,
               }}
-              className="absolute bottom-0 right-1/4 w-40 h-40 bg-gradient-to-r from-teal-600/20 to-blue-600/20 rounded-full blur-2xl"
+              className="absolute bottom-0 right-1/4 w-40 h-40 bg-gradient-to-r from-pink-600/20 to-purple-600/20 rounded-full blur-2xl"
             />
           </div>
         </div>
@@ -214,7 +214,7 @@ export default function LoginPage() {
 
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
-                    <Checkbox id="remember" className="border-slate-700 data-[state=checked]:bg-blue-600" />
+                    <Checkbox id="remember" className="border-slate-700 data-[state=checked]:bg-purple-600" />
                     <Label
                       htmlFor="remember"
                       className="text-sm text-slate-400 cursor-pointer"
@@ -225,7 +225,7 @@ export default function LoginPage() {
                   <Button
                     type="button"
                     variant="link"
-                    className="text-blue-400 hover:text-blue-300 p-0"
+                    className="text-purple-400 hover:text-purple-300 p-0"
                   >
                     Wachtwoord vergeten?
                   </Button>
@@ -237,7 +237,7 @@ export default function LoginPage() {
                 >
                   <Button
                     type="submit"
-                    className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold h-12"
+                    className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold h-12"
                     disabled={isLoading}
                   >
                     {isLoading ? (
@@ -260,7 +260,7 @@ export default function LoginPage() {
                 <Button
                   type="button"
                   variant="link"
-                  className="text-blue-400 hover:text-blue-300 p-0"
+                  className="text-purple-400 hover:text-purple-300 p-0"
                 >
                   Registreren
                 </Button>

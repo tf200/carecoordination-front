@@ -29,6 +29,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useState, useEffect, useCallback } from "react";
@@ -47,11 +61,13 @@ import {
   Home,
   Heart,
   AlertCircle,
+  AlertTriangle,
   Plus,
   FileCheck,
   Trash2,
-  Search,
   Loader2,
+  ChevronsUpDown,
+  Check,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -60,8 +76,16 @@ import {
   createReferringOrganization,
   uploadAttachment,
   createRegistration,
+  getRegistration,
+  updateRegistration,
 } from "@/lib/services/registrations";
-import { ReferringOrganization, CreateRegistrationRequest } from "@/lib/types/registrations";
+import {
+  ReferringOrganization,
+  CreateRegistrationRequest,
+  GetRegistrationFormResponse,
+  UpdateRegistrationFormRequest,
+} from "@/lib/types/registrations";
+import { Registration } from "@/lib/types/registrations";
 
 const createReferringOrgSchema = z.object({
   name: z.string().optional(),
@@ -124,7 +148,7 @@ const formSchema = z.object({
 interface AanmeldingDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  aanmelding?: any;
+  aanmelding?: Registration;
   onSuccess?: () => void;
 }
 
@@ -150,22 +174,29 @@ export function AanmeldingDialog({
   onSuccess,
 }: AanmeldingDialogProps) {
   // Organization search state
+  const [orgOpen, setOrgOpen] = useState(false);
   const [orgSearch, setOrgSearch] = useState("");
   const [organizations, setOrganizations] = useState<ReferringOrganization[]>([]);
   const [orgsLoading, setOrgsLoading] = useState(false);
-  const [showOrgDropdown, setShowOrgDropdown] = useState(false);
   const [selectedOrg, setSelectedOrg] = useState<ReferringOrganization | null>(null);
 
   // File upload state
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
+  // Existing attachment IDs (for edit mode)
+  const [existingAttachmentIds, setExistingAttachmentIds] = useState<string[]>([]);
 
   // Form state
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  // Edit mode state
+  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
+  const [hasClient, setHasClient] = useState(false);
+  const [registrationDetails, setRegistrationDetails] = useState<GetRegistrationFormResponse | null>(null);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: aanmelding || {
+    defaultValues: {
       firstName: "",
       lastName: "",
       bsn: "",
@@ -188,23 +219,18 @@ export function AanmeldingDialog({
   const selectedOrgId = form.watch("refferingOrgId");
   const showNewOrgFields = selectedOrgId === "custom";
 
-  // Search organizations from API
-  const searchOrganizations = useCallback(async (search: string) => {
-    if (search.length < 2) {
-      setOrganizations([]);
-      return;
-    }
-
+  // Fetch organizations from API
+  const fetchOrganizations = useCallback(async (search: string) => {
     setOrgsLoading(true);
     try {
       const response = await getReferringOrganizations({
-        search,
+        search: search || undefined,
         page: 1,
-        page_size: 10,
+        page_size: 20,
       });
       setOrganizations(response.data || []);
     } catch (error) {
-      console.error("Failed to search organizations:", error);
+      console.error("Failed to fetch organizations:", error);
       setOrganizations([]);
     } finally {
       setOrgsLoading(false);
@@ -214,21 +240,86 @@ export function AanmeldingDialog({
   // Debounced search
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (orgSearch) {
-        searchOrganizations(orgSearch);
-      }
+      if (orgOpen) fetchOrganizations(orgSearch);
     }, 300);
     return () => clearTimeout(timer);
-  }, [orgSearch, searchOrganizations]);
+  }, [orgSearch, orgOpen, fetchOrganizations]);
 
-  // Reset form when dialog opens/closes
+  // Fetch registration details when editing
+  useEffect(() => {
+    const fetchRegistrationDetails = async () => {
+      if (!open || !aanmelding?.id) return;
+
+      setIsLoadingDetails(true);
+      try {
+        const details = await getRegistration(aanmelding.id);
+        setRegistrationDetails(details);
+        setHasClient(details.hasClient);
+        setExistingAttachmentIds(details.attachmentIds || []);
+
+        // Format dateOfBirth
+        const dobDate = new Date(details.dateOfBirth);
+        const dobFormatted = `${dobDate.getFullYear()}-${String(dobDate.getMonth() + 1).padStart(2, '0')}-${String(dobDate.getDate()).padStart(2, '0')}`;
+
+        // Format registrationDate
+        const regDate = new Date(details.registrationDate);
+        const regFormatted = `${regDate.getFullYear()}-${String(regDate.getMonth() + 1).padStart(2, '0')}-${String(regDate.getDate()).padStart(2, '0')}`;
+
+        // Set form values
+        form.reset({
+          firstName: details.firstName,
+          lastName: details.lastName,
+          bsn: details.bsn,
+          dateOfBirth: dobFormatted,
+          gender: details.gender as "male" | "female" | "other",
+          refferingOrgId: details.refferingOrgId || "",
+          careType: details.careType as "protected_living" | "semi_independent_living" | "independent_assisted_living" | "ambulatory_care",
+          registrationDate: regFormatted,
+          registrationReason: details.registrationReason,
+          additionalNotes: details.additionalNotes || "",
+          newOrganization: {
+            name: "",
+            contactPerson: "",
+            phoneNumber: "",
+            email: "",
+          }
+        });
+
+        // Set selected organization if it exists
+        if (details.refferingOrgId && details.orgName) {
+          setSelectedOrg({
+            id: details.refferingOrgId,
+            name: details.orgName,
+            contactPerson: details.orgContactPerson || "",
+            phoneNumber: details.orgPhoneNumber || "",
+            email: details.orgEmail || "",
+            createdAt: "",
+            updatedAt: "",
+          });
+        }
+      } catch (error) {
+        console.error("Failed to fetch registration details:", error);
+        setSubmitError("Kon aanmeldingsgegevens niet ophalen");
+      } finally {
+        setIsLoadingDetails(false);
+      }
+    };
+
+    fetchRegistrationDetails();
+  }, [open, aanmelding?.id, form]);
+
+  // Reset form when dialog opens for new registration
   useEffect(() => {
     if (open && !aanmelding) {
       form.reset();
       setUploadedFiles([]);
+      setExistingAttachmentIds([]);
       setSelectedOrg(null);
       setOrgSearch("");
       setSubmitError(null);
+      setOrgOpen(false);
+      setHasClient(false);
+      setRegistrationDetails(null);
     }
   }, [open, aanmelding, form]);
 
@@ -267,7 +358,7 @@ export function AanmeldingDialog({
   const selectOrganization = (org: ReferringOrganization) => {
     setSelectedOrg(org);
     form.setValue("refferingOrgId", org.id);
-    setShowOrgDropdown(false);
+    setOrgOpen(false);
     setOrgSearch("");
   };
 
@@ -289,27 +380,47 @@ export function AanmeldingDialog({
         orgId = newOrg.id;
       }
 
-      // Get uploaded file IDs
-      const attachmentIds = uploadedFiles
+      // Get uploaded file IDs (new uploads + existing)
+      const newAttachmentIds = uploadedFiles
         .filter(f => f.id && !f.error)
         .map(f => f.id!);
+      const allAttachmentIds = [...existingAttachmentIds, ...newAttachmentIds];
 
-      // Create registration
-      const registrationData: CreateRegistrationRequest = {
-        firstName: values.firstName,
-        lastName: values.lastName,
-        bsn: values.bsn,
-        dateOfBirth: values.dateOfBirth,
-        gender: values.gender,
-        refferingOrgId: orgId,
-        careType: values.careType,
-        registrationDate: values.registrationDate,
-        registrationReason: values.registrationReason,
-        additionalNotes: values.additionalNotes,
-        attachmentIds: attachmentIds.length > 0 ? attachmentIds : undefined,
-      };
+      if (aanmelding?.id) {
+        // Update existing registration
+        const updateData: UpdateRegistrationFormRequest = {
+          firstName: values.firstName,
+          lastName: values.lastName,
+          bsn: values.bsn,
+          dateOfBirth: values.dateOfBirth,
+          gender: values.gender,
+          refferingOrgId: orgId,
+          careType: values.careType,
+          registrationDate: values.registrationDate,
+          registrationReason: values.registrationReason,
+          additionalNotes: values.additionalNotes,
+          attachmentIds: allAttachmentIds,
+        };
 
-      await createRegistration(registrationData);
+        await updateRegistration(aanmelding.id, updateData);
+      } else {
+        // Create new registration
+        const registrationData: CreateRegistrationRequest = {
+          firstName: values.firstName,
+          lastName: values.lastName,
+          bsn: values.bsn,
+          dateOfBirth: values.dateOfBirth,
+          gender: values.gender,
+          refferingOrgId: orgId,
+          careType: values.careType,
+          registrationDate: values.registrationDate,
+          registrationReason: values.registrationReason,
+          additionalNotes: values.additionalNotes,
+          attachmentIds: allAttachmentIds.length > 0 ? allAttachmentIds : undefined,
+        };
+
+        await createRegistration(registrationData);
+      }
 
       // Success
       onOpenChange(false);
@@ -354,6 +465,32 @@ export function AanmeldingDialog({
                     <AlertCircle className="h-5 w-5" />
                     <span>{submitError}</span>
                   </div>
+                </motion.div>
+              )}
+
+              {/* HasClient Warning */}
+              {hasClient && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg"
+                >
+                  <div className="flex items-center gap-2 text-amber-400">
+                    <AlertTriangle className="h-5 w-5" />
+                    <span>Let op: Wijzigingen worden ook doorgevoerd in het cliëntdossier.</span>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* Loading State for Edit Mode */}
+              {isLoadingDetails && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="flex items-center justify-center py-8"
+                >
+                  <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
+                  <span className="ml-2 text-slate-400">Gegevens laden...</span>
                 </motion.div>
               )}
 
@@ -492,70 +629,79 @@ export function AanmeldingDialog({
                     <h3 className="text-lg font-semibold text-white">Verwijzende Instantie</h3>
                   </div>
 
-                  {/* Organization Search */}
-                  <div className="space-y-3 relative">
-                    <Label className="text-slate-300">Zoek Organisatie *</Label>
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
-                      <Input
-                        placeholder="Zoek op naam, contactpersoon of e-mail..."
-                        value={selectedOrg ? selectedOrg.name : orgSearch}
-                        onChange={(e) => {
-                          setOrgSearch(e.target.value);
-                          setSelectedOrg(null);
-                          form.setValue("refferingOrgId", "");
-                          setShowOrgDropdown(true);
-                        }}
-                        onFocus={() => setShowOrgDropdown(true)}
-                        onBlur={() => setTimeout(() => setShowOrgDropdown(false), 200)}
-                        className="bg-slate-800/50 border-slate-700 text-white pl-10"
-                      />
-                      {orgsLoading && (
-                        <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400 animate-spin" />
-                      )}
-
-                      {/* Search Results Dropdown */}
-                      <AnimatePresence>
-                        {showOrgDropdown && (orgSearch.length >= 2 || organizations.length > 0) && (
-                          <motion.div
-                            initial={{ opacity: 0, y: -10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            className="absolute left-0 right-0 top-full mt-1 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl max-h-60 overflow-y-auto"
-                            style={{ zIndex: 9999 }}
-                          >
-                            {organizations.length > 0 ? (
-                              organizations.map((org) => (
-                                <button
-                                  key={org.id}
-                                  type="button"
-                                  onMouseDown={() => selectOrganization(org)}
-                                  className="w-full px-4 py-3 text-left hover:bg-slate-800 transition-colors border-b border-slate-800 last:border-0"
-                                >
-                                  <p className="text-white font-medium">{org.name}</p>
-                                  <p className="text-sm text-slate-400">
-                                    {org.contactPerson} • {org.email}
-                                  </p>
-                                </button>
-                              ))
-                            ) : !orgsLoading && orgSearch.length >= 2 ? (
-                              <div className="px-4 py-3 text-slate-400 text-sm">
-                                Geen organisaties gevonden
+                  {/* Organization Selection */}
+                  <div className="space-y-3">
+                    <Label className="text-slate-300">Verwijzende Organisatie *</Label>
+                    <Popover open={orgOpen} onOpenChange={setOrgOpen}>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          aria-expanded={orgOpen}
+                          className="w-full justify-between bg-slate-800/50 border-slate-700 text-white hover:bg-slate-700"
+                        >
+                          {selectedOrg
+                            ? selectedOrg.name
+                            : "Zoek en selecteer organisatie..."}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[400px] p-0 bg-slate-900 border-slate-700">
+                        <Command className="bg-transparent">
+                          <CommandInput
+                            placeholder="Zoek organisatie..."
+                            value={orgSearch}
+                            onValueChange={setOrgSearch}
+                            className="text-white"
+                          />
+                          <CommandList>
+                            {orgsLoading && organizations.length === 0 ? (
+                              <div className="flex items-center justify-center py-6">
+                                <Loader2 className="h-6 w-6 animate-spin text-purple-400" />
                               </div>
-                            ) : null}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
+                            ) : (
+                              <>
+                                <CommandEmpty className="text-slate-400 py-6 text-center">
+                                  Geen organisaties gevonden
+                                </CommandEmpty>
+                                <CommandGroup>
+                                  {organizations.map((org) => (
+                                    <CommandItem
+                                      key={org.id}
+                                      value={org.name}
+                                      onSelect={() => selectOrganization(org)}
+                                      className="text-white hover:bg-slate-800"
+                                    >
+                                      <Check
+                                        className={cn(
+                                          "mr-2 h-4 w-4",
+                                          selectedOrg?.id === org.id ? "opacity-100" : "opacity-0"
+                                        )}
+                                      />
+                                      <div className="flex flex-col">
+                                        <span className="font-medium">{org.name}</span>
+                                        <span className="text-xs text-slate-400">
+                                          {org.contactPerson} • {org.email}
+                                        </span>
+                                      </div>
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              </>
+                            )}
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
 
-                    {/* Create New Organization Button - Always visible */}
+                    {/* Create New Organization Button */}
                     {!selectedOrg && !showNewOrgFields && (
                       <Button
                         type="button"
                         variant="outline"
                         onClick={() => {
                           form.setValue("refferingOrgId", "custom");
-                          setShowOrgDropdown(false);
+                          setOrgOpen(false);
                           setSelectedOrg(null);
                         }}
                         className="w-full border-purple-500/50 text-purple-400 hover:bg-purple-500/10 hover:text-purple-300 hover:border-purple-500"

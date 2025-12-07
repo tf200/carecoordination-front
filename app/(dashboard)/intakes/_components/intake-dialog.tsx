@@ -112,11 +112,15 @@ export function IntakeDialog({
     }
   }, []);
 
-  // Fetch registrations
+  // Fetch registrations (only those without an intake)
   const fetchRegistrations = useCallback(async (search: string) => {
     setRegistrationsLoading(true);
     try {
-      const response = await getRegistrations({ search: search || undefined, page_size: 20 });
+      const response = await getRegistrations({
+        search: search || undefined,
+        page_size: 20,
+        intakeCompleted: false,
+      });
       setRegistrations(response.data || []);
     } catch (err) {
       console.error("Failed to fetch registrations:", err);
@@ -161,19 +165,6 @@ export function IntakeDialog({
     }, 300);
     return () => clearTimeout(timer);
   }, [coordinatorSearch, coordinatorOpen, fetchCoordinators]);
-
-  // Initial load when popovers open
-  useEffect(() => {
-    if (locationOpen && locations.length === 0) fetchLocations("");
-  }, [locationOpen, locations.length, fetchLocations]);
-
-  useEffect(() => {
-    if (registrationOpen && registrations.length === 0) fetchRegistrations("");
-  }, [registrationOpen, registrations.length, fetchRegistrations]);
-
-  useEffect(() => {
-    if (coordinatorOpen && coordinators.length === 0) fetchCoordinators("");
-  }, [coordinatorOpen, coordinators.length, fetchCoordinators]);
 
   // Reset form when dialog opens/closes
   useEffect(() => {
@@ -286,7 +277,7 @@ export function IntakeDialog({
                         className="text-white"
                       />
                       <CommandList>
-                        {registrationsLoading ? (
+                        {registrationsLoading && registrations.length === 0 ? (
                           <div className="flex items-center justify-center py-6">
                             <Loader2 className="h-6 w-6 animate-spin text-purple-400" />
                           </div>
@@ -393,7 +384,7 @@ export function IntakeDialog({
                           className="text-white"
                         />
                         <CommandList>
-                          {locationsLoading ? (
+                          {locationsLoading && locations.length === 0 ? (
                             <div className="flex items-center justify-center py-6">
                               <Loader2 className="h-6 w-6 animate-spin text-purple-400" />
                             </div>
@@ -460,7 +451,7 @@ export function IntakeDialog({
                           className="text-white"
                         />
                         <CommandList>
-                          {coordinatorsLoading ? (
+                          {coordinatorsLoading && coordinators.length === 0 ? (
                             <div className="flex items-center justify-center py-6">
                               <Loader2 className="h-6 w-6 animate-spin text-purple-400" />
                             </div>

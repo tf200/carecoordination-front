@@ -22,6 +22,8 @@ import {
   Home,
   Heart,
   Shield,
+  ClipboardCheck,
+  ClipboardX,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +44,7 @@ import { EmptyState, LoadingState, ErrorState } from "@/components/ui/list-state
 import { PaginationFooter } from "@/components/ui/pagination-footer";
 
 type StatusFilter = "alle" | RegistrationStatus;
+type IntakeFilter = "alle" | "completed" | "pending";
 
 // Status Configuration - only completed and pending
 const statusConfig = {
@@ -100,6 +103,7 @@ const exportToPDF = (data: any[], filename: string, title: string) => {
 export default function AanmeldingenPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("alle");
+  const [intakeFilter, setIntakeFilter] = useState<IntakeFilter>("alle");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedAanmelding, setSelectedAanmelding] = useState<Registration | undefined>();
 
@@ -124,6 +128,7 @@ export default function AanmeldingenPage() {
         page_size: pagination.pageSize,
         search: searchQuery || undefined,
         status: statusFilter === "alle" ? undefined : statusFilter,
+        intakeCompleted: intakeFilter === "alle" ? undefined : intakeFilter === "completed",
       });
       setRegistrations(response.data || []);
       setPagination(prev => ({
@@ -138,7 +143,7 @@ export default function AanmeldingenPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [pagination.page, pagination.pageSize, searchQuery, statusFilter]);
+  }, [pagination.page, pagination.pageSize, searchQuery, statusFilter, intakeFilter]);
 
   // Fetch on mount and when filters change
   useEffect(() => {
@@ -151,7 +156,16 @@ export default function AanmeldingenPage() {
   // Reset page when filters change
   useEffect(() => {
     setPagination(prev => ({ ...prev, page: 1 }));
-  }, [searchQuery, statusFilter]);
+  }, [searchQuery, statusFilter, intakeFilter]);
+
+  // Calculate intake stats
+  const intakeStats = useMemo(() => {
+    const completed = registrations.filter(r => r.intakeCompleted).length;
+    return {
+      completed,
+      pending: registrations.length - completed,
+    };
+  }, [registrations]);
 
   // Calculate stats
   const stats = useMemo(() => {
@@ -374,6 +388,24 @@ export default function AanmeldingenPage() {
                   </SelectItem>
                 </SelectContent>
               </Select>
+
+              <Select value={intakeFilter} onValueChange={(value: string) => setIntakeFilter(value as IntakeFilter)}>
+                <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
+                  <ClipboardCheck className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Intake filter" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-900 border-slate-700">
+                  <SelectItem value="alle" className="text-white hover:bg-slate-800">
+                    Alle intakes
+                  </SelectItem>
+                  <SelectItem value="completed" className="text-white hover:bg-slate-800">
+                    Intake voltooid
+                  </SelectItem>
+                  <SelectItem value="pending" className="text-white hover:bg-slate-800">
+                    Intake ontbreekt
+                  </SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </motion.div>
@@ -454,6 +486,19 @@ export default function AanmeldingenPage() {
                                           >
                                             <Icon className="h-3.5 w-3.5" />
                                             {config.label}
+                                          </Badge>
+                                          <Badge
+                                            variant="outline"
+                                            className={`border-2 gap-1.5 px-3 py-1 ${aanmelding.intakeCompleted
+                                                ? "border-emerald-500/70 text-emerald-500"
+                                                : "border-orange-500/70 text-orange-500"
+                                              }`}
+                                          >
+                                            {aanmelding.intakeCompleted ? (
+                                              <><ClipboardCheck className="h-3.5 w-3.5" /> Intake voltooid</>
+                                            ) : (
+                                              <><ClipboardX className="h-3.5 w-3.5" /> Intake ontbreekt</>
+                                            )}
                                           </Badge>
                                         </div>
                                         <p className="text-sm text-slate-400 flex items-center gap-2 mt-1">
