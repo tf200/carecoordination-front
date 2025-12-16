@@ -29,6 +29,7 @@ import {
   AlertTriangle,
   Building,
   BarChart,
+  ClipboardCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -48,6 +49,7 @@ const navItems = [
   { icon: FileText, label: "Intake", href: "/intakes", badge: null },
   { icon: Calendar, label: "Wachtlijst", href: "/wachtlijst", badge: null },
   { icon: Stethoscope, label: "In Zorg", href: "/inzorg", badge: null },
+  { icon: ClipboardCheck, label: "Evaluaties", href: "/evaluaties", badge: null },
   { icon: TrendingUp, label: "Doorstroom", href: "/doorstroom", badge: null },
   { icon: DoorOpen, label: "Uitstroom", href: "/uitstroom", badge: null },
   { icon: AlertTriangle, label: "Incidenten", href: "/incidenten", badge: null },
