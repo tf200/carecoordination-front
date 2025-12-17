@@ -266,14 +266,18 @@ export default function Sidebar() {
         <Separator className="bg-slate-800" />
 
         <div className="space-y-1">
-          <Button
-            variant="ghost"
-            className={`w-full justify-start text-slate-400 hover:text-white hover:bg-slate-800/50 ${isCollapsed ? "px-2" : "px-3"
-              }`}
-          >
-            <Settings className="h-4 w-4" />
-            {!isCollapsed && <span className="ml-3 text-sm">Settings</span>}
-          </Button>
+          <Link href="/settings/roles">
+            <Button
+              variant={pathname.startsWith("/settings") ? "secondary" : "ghost"}
+              className={`w-full justify-start ${pathname.startsWith("/settings")
+                ? "bg-gradient-to-r from-purple-600/20 to-pink-600/20 border border-purple-500/30 text-white"
+                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+                } ${isCollapsed ? "px-2" : "px-3"}`}
+            >
+              <Settings className="h-4 w-4" />
+              {!isCollapsed && <span className="ml-3 text-sm">Instellingen</span>}
+            </Button>
+          </Link>
           <Button
             variant="ghost"
             className={`w-full justify-start text-slate-400 hover:text-white hover:bg-slate-800/50 ${isCollapsed ? "px-2" : "px-3"
