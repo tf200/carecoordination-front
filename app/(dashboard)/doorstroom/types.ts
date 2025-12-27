@@ -16,7 +16,20 @@ export interface LocationTransfer {
   newCoordinatorFirstName: string;
   newCoordinatorLastName: string;
   reason: string;
+  rejectionReason?: string;
+  status: string;
   transferDate: string;
+}
+
+export interface LocationTransferStats {
+  approvalRate: number;
+  countsByStatus: {
+    approved: number;
+    pending: number;
+    rejected: number;
+  };
+  pendingCount: number;
+  totalCount: number;
 }
 
 // Helper functions

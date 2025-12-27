@@ -18,6 +18,7 @@ interface RoleFormDrawerProps {
     isOpen: boolean;
     onClose: () => void;
     role?: Role | null;
+    initialPermissions?: string[]; // Add this
     permissionCategories: PermissionCategory[];
     onSave: (data: { name: string; description: string; permissions: string[] }) => void;
 }
@@ -26,6 +27,7 @@ export function RoleFormDrawer({
     isOpen,
     onClose,
     role,
+    initialPermissions = [], // Default to empty
     permissionCategories,
     onSave,
 }: RoleFormDrawerProps) {
@@ -40,14 +42,13 @@ export function RoleFormDrawer({
         if (role) {
             setName(role.name);
             setDescription(role.description);
-            // In a real app, you'd load the role's permissions here
-            setSelectedPermissions([]);
+            setSelectedPermissions(initialPermissions);
         } else {
             setName("");
             setDescription("");
             setSelectedPermissions([]);
         }
-    }, [role, isOpen]);
+    }, [role, isOpen, initialPermissions]);
 
     const handleTogglePermission = (permissionId: string) => {
         setSelectedPermissions((prev) =>

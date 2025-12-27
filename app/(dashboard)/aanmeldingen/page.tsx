@@ -1,5 +1,6 @@
 "use client";
 
+import withAuth from "@/common/hocs/with-auth";
 import { useMemo, useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -18,7 +19,7 @@ import {
   Users,
   FileCheck,
   BookOpen,
-  Briefcase,
+  Trash2,
   Home,
   Heart,
   Shield,
@@ -37,9 +38,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { AanmeldingDialog } from "./_components/aanmelding-dialog";
-import { getRegistrations } from "@/lib/services/registrations";
-import { Registration, RegistrationStatus } from "@/lib/types/registrations";
+import { getRegistrations, deleteRegistration, getRegistrationStats } from "@/lib/services/registrations";
+import { Registration, RegistrationStatus, RegistrationStats } from "@/lib/types/registrations";
 import { EmptyState, LoadingState, ErrorState } from "@/components/ui/list-states";
 import { PaginationFooter } from "@/components/ui/pagination-footer";
 
@@ -65,6 +74,15 @@ const statusConfig = {
     bgColor: "bg-green-500/10",
     borderColor: "border-green-500/70",
     gradient: "from-green-500/20 to-emerald-500/20"
+  },
+  approved: {
+    label: "Goedgekeurd",
+    variant: "default" as const, // or secondary, check desired look
+    icon: CheckCircle,
+    color: "text-blue-500",
+    bgColor: "bg-blue-500/10",
+    borderColor: "border-blue-500/70",
+    gradient: "from-blue-500/20 to-cyan-500/20"
   },
 };
 
@@ -100,12 +118,14 @@ const exportToPDF = (data: any[], filename: string, title: string) => {
   alert(`PDF export gestart: ${filename}.pdf`);
 };
 
-export default function AanmeldingenPage() {
+function AanmeldingenPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("alle");
   const [intakeFilter, setIntakeFilter] = useState<IntakeFilter>("alle");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedAanmelding, setSelectedAanmelding] = useState<Registration | undefined>();
+  const [deleteConfirmRegistration, setDeleteConfirmRegistration] = useState<Registration | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // API state
   const [registrations, setRegistrations] = useState<Registration[]>([]);
@@ -117,6 +137,7 @@ export default function AanmeldingenPage() {
     totalCount: 0,
     totalPages: 0,
   });
+  const [statsData, setStatsData] = useState<RegistrationStats | null>(null);
 
   // Fetch registrations from API
   const fetchRegistrations = useCallback(async () => {
@@ -130,7 +151,7 @@ export default function AanmeldingenPage() {
         status: statusFilter === "alle" ? undefined : statusFilter,
         intakeCompleted: intakeFilter === "alle" ? undefined : intakeFilter === "completed",
       });
-      setRegistrations(response.data || []);
+      setRegistrations(Array.isArray(response.data) ? response.data : []);
       setPagination(prev => ({
         ...prev,
         totalCount: response.totalCount,
@@ -158,6 +179,19 @@ export default function AanmeldingenPage() {
     setPagination(prev => ({ ...prev, page: 1 }));
   }, [searchQuery, statusFilter, intakeFilter]);
 
+  const fetchStats = useCallback(async () => {
+    try {
+      const stats = await getRegistrationStats();
+      setStatsData(stats);
+    } catch (err) {
+      console.error("Error fetching registration stats:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
+
   // Calculate intake stats
   const intakeStats = useMemo(() => {
     const completed = registrations.filter(r => r.intakeCompleted).length;
@@ -169,14 +203,27 @@ export default function AanmeldingenPage() {
 
   // Calculate stats
   const stats = useMemo(() => {
+    if (statsData) {
+      return {
+        completed: statsData.approvedCount, // Mapping approvedCount to completed in UI context if they mean the same, or specific field
+        // Adjusting mapping based on request:
+        // User asked for: approvedCount, inReviewCount, totalCount
+        // UI currently uses: completed, pending (from statusConfig keys)
+        // Let's map server stats to UI needs:
+        pending: statsData.inReviewCount,
+        approved: statsData.approvedCount,
+
+      };
+    }
+
     return Object.keys(statusConfig).reduce((acc, key) => {
       const statusKey = key as keyof typeof statusConfig;
       acc[statusKey] = registrations.filter(item => item.status === statusKey).length;
       return acc;
     }, {} as Record<keyof typeof statusConfig, number>);
-  }, [registrations]);
+  }, [registrations, statsData]);
 
-  const totalAanmeldingen = pagination.totalCount;
+  const totalAanmeldingen = statsData ? statsData.totalCount : pagination.totalCount;
   const completionRate = totalAanmeldingen > 0
     ? Math.round((stats.completed / totalAanmeldingen) * 100)
     : 0;
@@ -205,6 +252,24 @@ export default function AanmeldingenPage() {
 
   const handlePageChange = (newPage: number) => {
     setPagination(prev => ({ ...prev, page: newPage }));
+  };
+
+  const handleDelete = (aanmelding: Registration) => {
+    setDeleteConfirmRegistration(aanmelding);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteConfirmRegistration) return;
+    setIsDeleting(true);
+    try {
+      await deleteRegistration(deleteConfirmRegistration.id);
+      fetchRegistrations();
+      setDeleteConfirmRegistration(null);
+    } catch (error) {
+      console.error("Failed to delete registration:", error);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const handleExport = (type: "excel" | "pdf") => {
@@ -490,8 +555,8 @@ export default function AanmeldingenPage() {
                                           <Badge
                                             variant="outline"
                                             className={`border-2 gap-1.5 px-3 py-1 ${aanmelding.intakeCompleted
-                                                ? "border-emerald-500/70 text-emerald-500"
-                                                : "border-orange-500/70 text-orange-500"
+                                              ? "border-emerald-500/70 text-emerald-500"
+                                              : "border-orange-500/70 text-orange-500"
                                               }`}
                                           >
                                             {aanmelding.intakeCompleted ? (
@@ -615,10 +680,11 @@ export default function AanmeldingenPage() {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className="flex-1 lg:flex-none bg-slate-800/50 text-purple-400 border-purple-500/30 hover:bg-purple-500/10 hover:text-purple-300"
+                                  onClick={() => handleDelete(aanmelding)}
+                                  className="flex-1 lg:flex-none bg-slate-800/50 text-red-400 border-red-500/30 hover:bg-red-500/10 hover:text-red-300"
                                 >
-                                  <Briefcase className="h-3.5 w-3.5 mr-2" />
-                                  Dossier
+                                  <Trash2 className="h-3.5 w-3.5 mr-2" />
+                                  Verwijderen
                                 </Button>
                               </div>
                             </div>
@@ -653,6 +719,43 @@ export default function AanmeldingenPage() {
         aanmelding={selectedAanmelding}
         onSuccess={fetchRegistrations}
       />
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={!!deleteConfirmRegistration}
+        onOpenChange={() => setDeleteConfirmRegistration(null)}
+      >
+        <DialogContent className="bg-slate-900 border-slate-800">
+          <DialogHeader>
+            <DialogTitle className="text-white">Aanmelding Verwijderen</DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Weet je zeker dat je de aanmelding van &quot;{deleteConfirmRegistration?.firstName} {deleteConfirmRegistration?.lastName}&quot;
+              wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setDeleteConfirmRegistration(null)}
+              disabled={isDeleting}
+              className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800"
+            >
+              Annuleren
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDelete}
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-500"
+            >
+              {isDeleting ? "Bezig..." : "Verwijderen"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
+
 }
+
+export default withAuth(AanmeldingenPage);

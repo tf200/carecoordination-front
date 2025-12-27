@@ -31,6 +31,17 @@ export interface WaitingListClient {
   referringOrgName: string | null;
 }
 
+export interface WaitlistStats {
+  averageDaysWaiting: number;
+  countsByPriority: {
+    high: number;
+    low: number;
+    normal: number;
+  };
+  highPriorityCount: number;
+  totalCount: number;
+}
+
 // Configuration objects for UI display
 export const careTypeConfig: Record<CareType, { label: string; color: string; bgColor: string }> = {
   protected_living: {
@@ -111,3 +122,9 @@ export const getDaysSinceCreated = (createdAt: string): number => {
   const now = new Date();
   return Math.floor((now.getTime() - created.getTime()) / (1000 * 60 * 60 * 24));
 };
+
+export interface MoveClientInCareRequest {
+  careStartDate: string;
+  ambulatoryHoursPerWeek?: number;
+}
+

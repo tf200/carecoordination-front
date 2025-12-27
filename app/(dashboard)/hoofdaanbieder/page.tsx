@@ -1,5 +1,6 @@
 "use client";
 
+import withAuth from "@/common/hocs/with-auth";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -7,7 +8,7 @@ import {
   Building2, Search, Sparkles, ChevronDown, Eye, Users, Clock
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { HoofdaanbiederDialog } from "./_components/HoofdaanbiederDialog";
+import { ReferringOrgDialog } from "./_components/ReferringOrgDialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -28,8 +29,8 @@ import {
 } from "@/components/ui/table";
 import { useSnackbar } from "notistack";
 import { LoadingState, EmptyState, ErrorState } from "@/components/ui/list-states";
-import { getReferringOrganizations } from "@/lib/services/registrations";
-import { ReferringOrganization, ReferringOrgListParams } from "@/lib/types/registrations";
+import { getReferringOrganizations, getReferringOrgStats } from "@/lib/services/registrations";
+import { ReferringOrganization, ReferringOrgListParams, ReferringOrgStats } from "@/lib/types/registrations";
 
 // Helper function to format date
 const formatDate = (dateString: string): string => {
@@ -40,7 +41,7 @@ const formatDate = (dateString: string): string => {
   });
 };
 
-export default function HoofdaanbiedersTab() {
+function HoofdaanbiedersTab() {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -56,6 +57,7 @@ export default function HoofdaanbiedersTab() {
     totalCount: 0,
     totalPages: 0,
   });
+  const [statsData, setStatsData] = useState<ReferringOrgStats | null>(null);
 
   const { enqueueSnackbar } = useSnackbar();
 
@@ -88,9 +90,22 @@ export default function HoofdaanbiedersTab() {
     }
   }, [pagination.page, pagination.pageSize, debouncedSearch, enqueueSnackbar]);
 
+  const fetchStats = useCallback(async () => {
+    try {
+      const stats = await getReferringOrgStats();
+      setStatsData(stats);
+    } catch (err) {
+      console.error("Error fetching referring org stats:", err);
+    }
+  }, []);
+
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
 
   // Debounce search query
   useEffect(() => {
@@ -103,6 +118,17 @@ export default function HoofdaanbiedersTab() {
 
   // Calculate stats from data
   const stats = useMemo(() => {
+    if (statsData) {
+      return {
+        totaal: statsData.totalOrgs,
+        activeOrgs: statsData.orgsWithInCareClients,
+        waitlistOrgs: statsData.orgsWithWaitlistClients,
+        totaalReferred: statsData.totalClientsReferred,
+        gemiddeldClienten: statsData.totalOrgs > 0 ? Math.round(statsData.totalClientsReferred / statsData.totalOrgs) : 0,
+      };
+    }
+
+    // Fallback to client-side calculation if statsData is not available
     const totaal = pagination.totalCount || referringOrgs.length;
     const totaalInCare = referringOrgs.reduce((sum, org) => sum + (org.inCareCount || 0), 0);
     const totaalWachting = referringOrgs.reduce((sum, org) => sum + (org.waitingListCount || 0), 0);
@@ -111,13 +137,12 @@ export default function HoofdaanbiedersTab() {
 
     return {
       totaal,
-      totaalInCare,
-      totaalWachting,
-      totaalDischarged,
-      totaalClienten,
+      activeOrgs: 0, // Not available in fallback
+      waitlistOrgs: 0, // Not available in fallback
+      totaalReferred: totaalClienten,
       gemiddeldClienten: referringOrgs.length > 0 ? Math.round(totaalClienten / referringOrgs.length) : 0,
     };
-  }, [referringOrgs, pagination.totalCount]);
+  }, [referringOrgs, pagination.totalCount, statsData]);
 
   const handleExport = (type: "excel" | "pdf") => {
     const dataToExport = referringOrgs.map((org) => ({
@@ -203,7 +228,7 @@ export default function HoofdaanbiedersTab() {
               <div>
                 <p className="text-sm text-slate-400">Totaal Organisaties</p>
                 <p className="text-3xl font-bold text-white mt-2">{stats.totaal}</p>
-                <p className="text-xs text-slate-500 mt-1">Verwijzende partijen</p>
+                <p className="text-xs text-slate-500 mt-1">Geregistreerde partners</p>
               </div>
               <div className="p-3 rounded-xl bg-gradient-to-r from-indigo-500/20 to-purple-500/20">
                 <Building2 className="h-6 w-6 text-indigo-400" />
@@ -216,9 +241,9 @@ export default function HoofdaanbiedersTab() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">In Zorg</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.totaalInCare}</p>
-                <p className="text-xs text-green-400 mt-1">Actieve cliënten</p>
+                <p className="text-sm text-slate-400">Actieve Organisaties</p>
+                <p className="text-3xl font-bold text-white mt-2">{stats.activeOrgs}</p>
+                <p className="text-xs text-green-400 mt-1">Met klanten in zorg</p>
               </div>
               <div className="p-3 rounded-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20">
                 <Users className="h-6 w-6 text-green-400" />
@@ -231,9 +256,9 @@ export default function HoofdaanbiedersTab() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Wachtlijst</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.totaalWachting}</p>
-                <p className="text-xs text-amber-400 mt-1">Wachtende cliënten</p>
+                <p className="text-sm text-slate-400">Wachtlijst Organisaties</p>
+                <p className="text-3xl font-bold text-white mt-2">{stats.waitlistOrgs}</p>
+                <p className="text-xs text-amber-400 mt-1">Met wachtende klanten</p>
               </div>
               <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20">
                 <Clock className="h-6 w-6 text-amber-400" />
@@ -246,9 +271,9 @@ export default function HoofdaanbiedersTab() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Uitgestroomd</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.totaalDischarged}</p>
-                <p className="text-xs text-slate-500 mt-1">Afgeronde trajecten</p>
+                <p className="text-sm text-slate-400">Totaal Verwezen</p>
+                <p className="text-3xl font-bold text-white mt-2">{stats.totaalReferred}</p>
+                <p className="text-xs text-slate-500 mt-1">Totaal aantal cliënten</p>
               </div>
               <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
                 <CheckCircle className="h-6 w-6 text-blue-400" />
@@ -487,7 +512,7 @@ export default function HoofdaanbiedersTab() {
           </div>
           <div className="flex items-center gap-4">
             <div className="text-sm text-slate-400">
-              Totaal {stats.totaalClienten} cliënten
+              Totaal {stats.totaalReferred} cliënten
             </div>
             <Separator orientation="vertical" className="h-4 bg-slate-700" />
             <div className="text-sm text-slate-400">
@@ -517,14 +542,18 @@ export default function HoofdaanbiedersTab() {
         </div>
       </motion.div>
 
-      <HoofdaanbiederDialog
+      <ReferringOrgDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        hoofdaanbieder={selectedHoofdaanbieder as any}
+        organization={selectedHoofdaanbieder}
         onSuccess={() => {
           fetchData();
+          fetchStats();
         }}
       />
     </div>
   );
+
 }
+
+export default withAuth(HoofdaanbiedersTab);

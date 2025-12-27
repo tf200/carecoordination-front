@@ -1,7 +1,7 @@
 import { PaginationParams } from './api';
 
 // Status enum matching backend IntakeStatusEnum
-export type RegistrationStatus = 'completed' | 'pending';
+export type RegistrationStatus = 'completed' | 'pending' | 'approved';
 
 // Registration entity matching backend ListRegistrationFormsResponse
 export interface Registration {
@@ -53,6 +53,14 @@ export interface CreateReferringOrgRequest {
 
 export interface ReferringOrgListParams extends PaginationParams {
   includeCounts?: boolean;
+}
+
+// Update referring organization request
+export interface UpdateReferringOrgRequest {
+  name?: string;
+  contactPerson?: string;
+  phoneNumber?: string;
+  email?: string;
 }
 
 // Create registration request
@@ -117,4 +125,17 @@ export interface UpdateRegistrationFormRequest {
 // Update registration form response
 export interface UpdateRegistrationFormResponse {
   id: string;
+}
+
+export interface RegistrationStats {
+  approvedCount: number;
+  inReviewCount: number;
+  totalCount: number;
+}
+
+export interface ReferringOrgStats {
+  orgsWithInCareClients: number;
+  orgsWithWaitlistClients: number;
+  totalClientsReferred: number;
+  totalOrgs: number;
 }

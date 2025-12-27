@@ -20,6 +20,160 @@ export interface Evaluation {
   notes: string | null;
 }
 
+export interface UpcomingEvaluationDTO {
+  id: string; // Client ID
+  firstName: string;
+  lastName: string;
+  locationName: string;
+  coordinatorFirstName: string;
+  coordinatorLastName: string;
+  nextEvaluationDate: string;
+  evaluationIntervalWeeks: number;
+  waitingListPriority?: "low" | "normal" | "high";
+}
+
+export interface GlobalRecentEvaluationDTO {
+  evaluationId: string;
+  clientId: string;
+  clientFirstName: string;
+  clientLastName: string;
+  evaluationDate: string;
+  coordinatorFirstName: string;
+  coordinatorLastName: string;
+  goalsAchieved: number;
+  totalGoals: number;
+}
+
+// ===========================================
+// API Request/Response Types
+// ===========================================
+
+// Goal Progress Status
+export type GoalProgressStatus = 'starting' | 'on_track' | 'delayed' | 'achieved';
+
+export const GoalProgressStatusLabels: Record<GoalProgressStatus, string> = {
+  starting: 'Beginnend',
+  on_track: 'Op Schema',
+  delayed: 'Vertraagd',
+  achieved: 'Behaald',
+};
+
+export const GoalProgressStatusColors: Record<GoalProgressStatus, { color: string; bgColor: string; borderColor: string }> = {
+  starting: { color: 'text-blue-400', bgColor: 'bg-blue-500/10', borderColor: 'border-blue-500/30' },
+  on_track: { color: 'text-green-400', bgColor: 'bg-green-500/10', borderColor: 'border-green-500/30' },
+  delayed: { color: 'text-amber-400', bgColor: 'bg-amber-500/10', borderColor: 'border-amber-500/30' },
+  achieved: { color: 'text-emerald-400', bgColor: 'bg-emerald-500/10', borderColor: 'border-emerald-500/30' },
+};
+
+// GoalProgressDTO for create/update requests
+export interface GoalProgressDTO {
+  goalId: string;
+  status: GoalProgressStatus;
+  progressNotes?: string;
+}
+
+// GoalProgressItemDTO for responses (includes goal title)
+export interface GoalProgressItemDTO {
+  goalId: string;
+  goalTitle: string;
+  status: string;
+  progressNotes?: string;
+}
+
+// Create Evaluation Request
+export interface CreateEvaluationRequest {
+  clientId: string;
+  coordinatorId: string;
+  evaluationDate: string;
+  isDraft?: boolean;
+  overallNotes?: string;
+  progressLogs: GoalProgressDTO[];
+}
+
+// Create Evaluation Response
+export interface CreateEvaluationResponse {
+  id: string;
+  isDraft?: boolean;
+  nextEvaluationDate?: string; // Only set when not draft
+}
+
+// Update Evaluation Request
+export interface UpdateEvaluationRequest {
+  evaluationDate: string;
+  overallNotes?: string;
+  progressLogs: GoalProgressDTO[];
+}
+
+// Save Draft Request
+export interface SaveDraftRequest {
+  clientId: string;
+  coordinatorId: string;
+  evaluationDate: string;
+  overallNotes?: string;
+  progressLogs?: GoalProgressDTO[];
+}
+
+// Save Draft Response
+export interface SaveDraftResponse {
+  id: string;
+  updatedAt: string;
+}
+
+// Draft Evaluation List Item (for list view)
+export interface DraftEvaluationListItemDTO {
+  evaluationId: string;
+  clientId: string;
+  clientFirstName: string;
+  clientLastName: string;
+  evaluationDate: string;
+  goalsCount: number;
+  updatedAt: string;
+}
+
+// Draft Evaluation Details (for edit view)
+export interface DraftEvaluationDTO {
+  evaluationId: string;
+  clientId: string;
+  clientFirstName: string;
+  clientLastName: string;
+  coordinatorFirstName: string;
+  coordinatorLastName: string;
+  evaluationDate: string;
+  overallNotes?: string;
+  goalProgress: GoalProgressItemDTO[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Evaluation History Item
+export interface EvaluationHistoryItem {
+  evaluationId: string;
+  evaluationDate: string;
+  goalId: string;
+  goalTitle: string;
+  status: string;
+  progressNotes?: string;
+  coordinatorFirstName: string;
+  coordinatorLastName: string;
+  overallNotes?: string;
+}
+
+// Coordinator Info DTO
+export interface CoordinatorInfoDTO {
+  firstName: string;
+  lastName: string;
+}
+
+// Last Evaluation DTO (detailed view for a client)
+export interface LastEvaluationDTO {
+  evaluationId: string;
+  evaluationDate: string;
+  coordinator: CoordinatorInfoDTO;
+  goalProgress: GoalProgressItemDTO[];
+  overallNotes?: string;
+}
+
+
 // Status configuration for UI display
 export const statusConfig: Record<
   EvaluationStatus,
@@ -104,6 +258,13 @@ export const getStatusFromDueDate = (
   if (daysUntil <= 7) return "due_soon";
   return "up_to_date";
 };
+
+export const getAchievementPercentage = (achieved: number, total: number): number => {
+  if (total === 0) return 0;
+  return Math.round((achieved / total) * 100);
+};
+
+export type CompletedEvaluationDTO = GlobalRecentEvaluationDTO;
 
 // Generate mock data
 const generateMockEvaluations = (): Evaluation[] => {

@@ -26,6 +26,13 @@ export interface IntakeListParams extends PaginationParams {
   // search is inherited from PaginationParams
 }
 
+// Goal DTO for intake forms
+export interface GoalDTO {
+  id?: string;
+  title: string;
+  description?: string;
+}
+
 // Create intake request matching backend CreateIntakeFormRequest
 export interface CreateIntakeRequest {
   registrationFormId: string;
@@ -33,12 +40,13 @@ export interface CreateIntakeRequest {
   intakeTime: string;
   locationId: string;
   coordinatorId: string;
-  mainProvider: string;
-  familySituation: string;
-  focusAreas: string;
-  goals: string;
-  limitations: string;
-  notes: string;
+  mainProvider?: string;
+  familySituation?: string;
+  focusAreas?: string;
+  goals?: GoalDTO[];
+  limitations?: string;
+  notes?: string;
+  evaluationIntervalWeeks?: number;
 }
 
 // Waiting list priority enum
@@ -50,3 +58,40 @@ export interface MoveToWaitingListRequest {
   waitingListPriority: WaitingListPriority;
 }
 
+// Update intake request matching backend UpdateIntakeFormRequest
+export interface UpdateIntakeRequest {
+  intakeDate?: string;
+  intakeTime?: string;
+  locationId?: string;
+  coordinatorId?: string;
+  mainProvider?: string;
+  familySituation?: string;
+  focusAreas?: string;
+  goals?: GoalDTO[];
+  limitations?: string;
+  notes?: string;
+  evaluationIntervalWeeks?: number;
+  status?: IntakeStatus;
+}
+
+// Full intake form response (GET /intakes/{id})
+export interface GetIntakeFormResponse extends Intake {
+  familySituation: string;
+  focusAreas: string;
+  goals: GoalDTO[];
+  limitations: string;
+  notes: string;
+  evaluationIntervalWeeks?: number;
+  hasClient?: boolean;
+  careType?: string;
+  clientEmail?: string;
+  clientPhone?: string;
+  clientDateOfBirth?: string;
+  clientGender?: string;
+}
+
+export interface IntakeStats {
+  conversionPercentage: number;
+  pendingCount: number;
+  totalCount: number;
+}

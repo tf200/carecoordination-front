@@ -1,16 +1,20 @@
-import api from '@/lib/api';
+import api from '@/common/api/axios';
 import { PaginatedResponse } from '@/lib/types/api';
+import { ApiResponse } from '@/common/types/api';
 import {
   Registration,
   RegistrationListParams,
   ReferringOrganization,
   ReferringOrgListParams,
   CreateReferringOrgRequest,
+  UpdateReferringOrgRequest,
   CreateRegistrationRequest,
   AttachmentResponse,
   GetRegistrationFormResponse,
   UpdateRegistrationFormRequest,
   UpdateRegistrationFormResponse,
+  RegistrationStats,
+  ReferringOrgStats,
 } from '@/lib/types/registrations';
 
 /**
@@ -21,10 +25,15 @@ import {
 export async function getRegistrations(
   params?: RegistrationListParams
 ): Promise<PaginatedResponse<Registration>> {
-  const response = await api.get<PaginatedResponse<Registration>>('/registrations', {
+  const response = await api.get<ApiResponse<PaginatedResponse<Registration>>>('/registrations', {
     params,
   });
-  return response.data;
+
+  if (response.data.data) {
+    return response.data.data;
+  }
+
+  return response.data as unknown as PaginatedResponse<Registration>;
 }
 
 /**
@@ -35,10 +44,15 @@ export async function getRegistrations(
 export async function getReferringOrganizations(
   params?: ReferringOrgListParams
 ): Promise<PaginatedResponse<ReferringOrganization>> {
-  const response = await api.get<PaginatedResponse<ReferringOrganization>>('/referring-orgs', {
+  const response = await api.get<ApiResponse<PaginatedResponse<ReferringOrganization>>>('/referring-orgs', {
     params,
   });
-  return response.data;
+
+  if (response.data.data) {
+    return response.data.data;
+  }
+
+  return response.data as unknown as PaginatedResponse<ReferringOrganization>;
 }
 
 /**
@@ -49,8 +63,11 @@ export async function getReferringOrganizations(
 export async function createReferringOrganization(
   data: CreateReferringOrgRequest
 ): Promise<ReferringOrganization> {
-  const response = await api.post<ReferringOrganization>('/referring-orgs', data);
-  return response.data;
+  const response = await api.post<ApiResponse<ReferringOrganization>>('/referring-orgs', data);
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.message || "Failed to create referring organization");
+  }
+  return response.data.data;
 }
 
 /**
@@ -62,12 +79,22 @@ export async function uploadAttachment(file: File): Promise<AttachmentResponse> 
   const formData = new FormData();
   formData.append('file', file);
 
-  const response = await api.post<AttachmentResponse>('/attachments', formData, {
+  const response = await api.post<ApiResponse<AttachmentResponse | string>>('/attachments', formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
     },
   });
-  return response.data;
+  if (!response.data) {
+    throw new Error("Failed to upload attachment");
+  }
+
+  const data = response.data;
+  // Handle case where API returns just the ID string
+  if (typeof data === 'string') {
+    return { id: data };
+  }
+  // Handle case where API returns object { id: "..." }
+  return data as unknown as AttachmentResponse;
 }
 
 /**
@@ -78,8 +105,17 @@ export async function uploadAttachment(file: File): Promise<AttachmentResponse> 
 export async function createRegistration(
   data: CreateRegistrationRequest
 ): Promise<Registration> {
-  const response = await api.post<Registration>('/registrations', data);
-  return response.data;
+  const { attachmentIds, ...rest } = data;
+  const payload = {
+    ...rest,
+    attachment_ids: attachmentIds
+  };
+
+  const response = await api.post<ApiResponse<Registration>>('/registrations', payload);
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.message || "Failed to create registration");
+  }
+  return response.data.data;
 }
 
 /**
@@ -88,8 +124,18 @@ export async function createRegistration(
  * @returns The registration form details
  */
 export async function getRegistration(id: string): Promise<GetRegistrationFormResponse> {
-  const response = await api.get<GetRegistrationFormResponse>(`/registrations/${id}`);
-  return response.data;
+  const response = await api.get<ApiResponse<GetRegistrationFormResponse & { attachment_ids?: string[] }>>(`/registrations/${id}`);
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.message || "Failed to fetch registration");
+  }
+
+  // Map snake_case attachment_ids to camelCase attachmentIds if present
+  const data = response.data.data;
+  if (data.attachment_ids && !data.attachmentIds) {
+    data.attachmentIds = data.attachment_ids;
+  }
+
+  return data;
 }
 
 /**
@@ -102,7 +148,67 @@ export async function updateRegistration(
   id: string,
   data: UpdateRegistrationFormRequest
 ): Promise<UpdateRegistrationFormResponse> {
-  const response = await api.put<UpdateRegistrationFormResponse>(`/registrations/${id}`, data);
-  return response.data;
+  const { attachmentIds, ...rest } = data;
+  const payload = {
+    ...rest,
+    attachment_ids: attachmentIds
+  };
+
+  const response = await api.put<ApiResponse<UpdateRegistrationFormResponse>>(`/registrations/${id}`, payload);
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.message || "Failed to update registration");
+  }
+  return response.data.data;
 }
 
+/**
+ * Delete a registration (soft delete)
+ * @param id - Registration ID
+ */
+export async function deleteRegistration(id: string): Promise<void> {
+  const response = await api.delete<ApiResponse<void>>(`/registrations/${id}`);
+  if (!response.data.success) {
+    throw new Error(response.data.message || "Failed to delete registration");
+  }
+}
+
+/**
+ * Update an existing referring organization
+ * @param id - Referring organization ID
+ * @param data - Updated data
+ * @returns The updated referring organization
+ */
+export async function updateReferringOrganization(
+  id: string,
+  data: UpdateReferringOrgRequest
+): Promise<ReferringOrganization> {
+  const response = await api.put<ApiResponse<ReferringOrganization>>(`/referring-orgs/${id}`, data);
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.message || "Failed to update referring organization");
+  }
+  return response.data.data;
+}
+
+/**
+ * Get registration statistics
+ * @returns Statistics about registrations
+ */
+export async function getRegistrationStats(): Promise<RegistrationStats> {
+  const response = await api.get<ApiResponse<RegistrationStats>>('/registrations/stats');
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.message || "Failed to fetch registration stats");
+  }
+  return response.data.data;
+}
+
+/**
+ * Get referring organization statistics
+ * @returns Statistics about referring organizations
+ */
+export async function getReferringOrgStats(): Promise<ReferringOrgStats> {
+  const response = await api.get<ApiResponse<ReferringOrgStats>>('/referring-orgs/stats');
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.message || "Failed to fetch referring organization stats");
+  }
+  return response.data.data;
+}

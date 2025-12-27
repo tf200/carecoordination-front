@@ -1,11 +1,12 @@
 "use client";
 
+import withAuth from "@/common/hocs/with-auth";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus, Search, Download, LogOut, CheckCircle, FileText, FileSpreadsheet,
   Users, AlertTriangle, Calendar, User, ChevronDown,
-  Sparkles, Eye, Edit, ChartBar, MapPin, Phone, Building2
+  Sparkles, Eye, Edit, ChartBar, MapPin, Phone, Building2, Activity
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -31,14 +32,15 @@ import { useSnackbar } from "notistack";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
-import { getDischargedClients, DischargedClientsParams } from "@/lib/services/discharged";
+import { getDischargedClients, getDischargeStats, DischargedClientsParams } from "@/lib/services/discharged";
 import {
   DischargedClient,
   DischargeReason,
   DischargeStatus,
   DischargeReasonLabels,
   DischargeStatusLabels,
-  CareTypeLabels
+  CareTypeLabels,
+  DischargeStats,
 } from "@/lib/types/discharged";
 import { PaginatedResponse } from "@/lib/types/api";
 
@@ -124,7 +126,7 @@ const formatDate = (dateString?: string): string => {
   return new Date(dateString).toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' });
 };
 
-export default function UitstroomTab() {
+function UitstroomTab() {
   const [searchQuery, setSearchQuery] = useState("");
   const [redenFilter, setRedenFilter] = useState<string>("alle");
   const [statusFilter, setStatusFilter] = useState<string>("alle");
@@ -134,6 +136,7 @@ export default function UitstroomTab() {
   const [loading, setLoading] = useState(false);
   const [dischargedClients, setDischargedClients] = useState<DischargedClient[]>([]);
   const [selectedClient, setSelectedClient] = useState<DischargedClient | undefined>();
+  const [statsData, setStatsData] = useState<DischargeStats | null>(null);
   const [pagination, setPagination] = useState({
     page: 1,
     pageSize: 10,
@@ -171,6 +174,26 @@ export default function UitstroomTab() {
     fetchData();
   }, [fetchData]);
 
+  // Fetch stats separately
+  const fetchStats = useCallback(async () => {
+    try {
+      const stats = await getDischargeStats();
+      setStatsData(stats);
+    } catch (err) {
+      console.error("Failed to fetch discharge stats:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
+
+  // Handle refresh
+  const handleRefresh = () => {
+    fetchData();
+    fetchStats();
+  };
+
   // Filter clients by reason (client-side since API doesn't support reason filter)
   const filteredClients = useMemo(() => {
     return dischargedClients.filter((client) => {
@@ -179,28 +202,56 @@ export default function UitstroomTab() {
     });
   }, [dischargedClients, redenFilter]);
 
+
+
   const stats = useMemo(() => {
+    if (statsData) {
+      return {
+        totaal: statsData.totalCount,
+        volgensPlan: statsData.completedDischarges,
+        voortijdig: statsData.prematureDischarges,
+        averageDays: Math.round(statsData.averageDaysInCare),
+        volgensPlanPercentage: Math.round(statsData.dischargeCompletionRate * 100),
+        voortijdigPercentage: statsData.totalCount > 0
+          ? Math.round((statsData.prematureDischarges / statsData.totalCount) * 100)
+          : 0,
+        // Fallback/Legacy properties if needed or use new cards
+        evaluationPercentage: 0,
+        hasEvaluationReport: 0,
+        hasClosingReport: 0,
+        countsByStatus: statsData.countsByStatus || {
+          in_progress: 0,
+          completed: 0
+        },
+      };
+    }
+
+    // Client-side fallback (based on current page/filter)
     const totaal = filteredClients.length;
     const volgensPlan = filteredClients.filter(c => c.reasonForDischarge === "treatment_completed").length;
     const voortijdig = filteredClients.filter(c =>
       ["terminated_by_mutual_agreement", "terminated_by_client", "terminated_by_provider", "terminated_due_to_external_factors"].includes(c.reasonForDischarge)
     ).length;
     const afgerond = filteredClients.filter(c => c.dischargeStatus === "completed").length;
-    const hasEvaluationReport = filteredClients.filter(c => c.evaluationReport).length;
-    const hasClosingReport = filteredClients.filter(c => c.closingReport).length;
+    const in_progress = filteredClients.filter(c => c.dischargeStatus === "in_progress").length;
 
     return {
       totaal,
       volgensPlan,
       voortijdig,
+      averageDays: 0,
       afgerond,
-      hasEvaluationReport,
-      hasClosingReport,
+      hasEvaluationReport: 0,
+      hasClosingReport: 0,
       volgensPlanPercentage: totaal > 0 ? Math.round((volgensPlan / totaal) * 100) : 0,
       voortijdigPercentage: totaal > 0 ? Math.round((voortijdig / totaal) * 100) : 0,
-      evaluationPercentage: totaal > 0 ? Math.round((hasEvaluationReport / totaal) * 100) : 0,
+      evaluationPercentage: 0,
+      countsByStatus: {
+        in_progress,
+        completed: afgerond
+      }
     };
-  }, [filteredClients]);
+  }, [filteredClients, statsData]);
 
   const handleExport = (type: "excel" | "pdf") => {
     const dataToExport = filteredClients.map((client) => ({
@@ -332,93 +383,96 @@ export default function UitstroomTab() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
       >
         <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">Totaal Uitstroom</p>
-                <p className="text-3xl font-bold text-white mt-2">{pagination.totalCount || stats.totaal}</p>
-                <p className="text-xs text-slate-500 mt-1">Afgesloten trajecten</p>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs text-slate-400 truncate">Totaal Uitstroom</p>
+                <p className="text-2xl font-bold text-white mt-1">
+                  {pagination.totalCount || stats.totaal}
+                </p>
+                <p className="text-[10px] text-slate-500 truncate">
+                  Afgesloten trajecten
+                </p>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-slate-500/20 to-slate-600/20">
-                <Users className="h-6 w-6 text-slate-400" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">Volgens Plan</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.volgensPlan}</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${stats.volgensPlanPercentage}%` }}
-                      transition={{ duration: 1, delay: 0.3 }}
-                      className="h-full bg-gradient-to-r from-green-500 to-emerald-500"
-                    />
-                  </div>
-                  <span className="text-xs text-green-400">{stats.volgensPlanPercentage}%</span>
-                </div>
-              </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20">
-                <CheckCircle className="h-6 w-6 text-green-400" />
+              <div className="p-2 rounded-lg bg-gradient-to-r from-slate-500/20 to-slate-600/20 flex-shrink-0">
+                <Users className="h-4 w-4 text-slate-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">Voortijdig</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.voortijdig}</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${stats.voortijdigPercentage}%` }}
-                      transition={{ duration: 1, delay: 0.4 }}
-                      className="h-full bg-gradient-to-r from-amber-500 to-orange-500"
-                    />
-                  </div>
-                  <span className="text-xs text-amber-400">{stats.voortijdigPercentage}%</span>
-                </div>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs text-slate-400 truncate">Gemiddelde Zorgduur</p>
+                <p className="text-2xl font-bold text-white mt-1">
+                  {stats.averageDays}
+                </p>
+                <p className="text-[10px] text-slate-500 truncate">
+                  Dagen in zorg
+                </p>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20">
-                <AlertTriangle className="h-6 w-6 text-amber-400" />
+              <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20 flex-shrink-0">
+                <Calendar className="h-4 w-4 text-blue-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">Evaluatie Rapporten</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.hasEvaluationReport}</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${stats.evaluationPercentage}%` }}
-                      transition={{ duration: 1, delay: 0.5 }}
-                      className="h-full bg-gradient-to-r from-blue-500 to-cyan-500"
-                    />
+          <CardContent className="p-4">
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-slate-400 font-medium">Verdeling Reden</p>
+                <Badge variant="outline" className="text-[10px] h-5 border-slate-700 text-slate-400">
+                  {stats.totaal} totaal
+                </Badge>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-3 w-3 text-green-400" />
+                    <span className="text-[10px] text-slate-300">Volgens Plan</span>
                   </div>
-                  <span className="text-xs text-blue-400">{stats.evaluationPercentage}%</span>
+                  <span className="text-xs font-bold text-white">{stats.volgensPlan}</span>
+                </div>
+                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="h-3 w-3 text-amber-400" />
+                    <span className="text-[10px] text-slate-300">Voortijdig</span>
+                  </div>
+                  <span className="text-xs font-bold text-white">{stats.voortijdig}</span>
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
-                <FileText className="h-6 w-6 text-blue-400" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+          <CardContent className="p-4">
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-slate-400 font-medium">Status Verdeling</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                  <div className="flex items-center gap-2">
+                    <Activity className="h-3 w-3 text-blue-400" />
+                    <span className="text-[10px] text-slate-300">Lopend</span>
+                  </div>
+                  <span className="text-xs font-bold text-white">{stats.countsByStatus?.in_progress || 0}</span>
+                </div>
+                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-3 w-3 text-emerald-400" />
+                    <span className="text-[10px] text-slate-300">Afgerond</span>
+                  </div>
+                  <span className="text-xs font-bold text-white">{stats.countsByStatus?.completed || 0}</span>
+                </div>
               </div>
             </div>
           </CardContent>
@@ -786,7 +840,7 @@ export default function UitstroomTab() {
           rapportStatus: selectedClient.evaluationReport ? "compleet" : "ontbreekt",
         } : undefined}
         onSuccess={() => {
-          fetchData();
+          handleRefresh();
         }}
       />
 
@@ -794,7 +848,7 @@ export default function UitstroomTab() {
         open={startDischargeDialogOpen}
         onOpenChange={setStartDischargeDialogOpen}
         onSuccess={() => {
-          fetchData();
+          handleRefresh();
         }}
       />
 
@@ -803,9 +857,11 @@ export default function UitstroomTab() {
         onOpenChange={setCompleteDischargeDialogOpen}
         client={selectedClient || null}
         onSuccess={() => {
-          fetchData();
+          handleRefresh();
         }}
       />
     </div>
   );
 }
+
+export default withAuth(UitstroomTab);

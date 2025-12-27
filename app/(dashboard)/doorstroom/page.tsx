@@ -1,5 +1,6 @@
 "use client";
 
+import withAuth from "@/common/hocs/with-auth";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -18,6 +19,9 @@ import {
   Clock,
   CheckCircle,
   Plus,
+  Edit2,
+  XCircle,
+  Loader2,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +36,21 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { EmptyState, LoadingState, ErrorState } from "@/components/ui/list-states";
 import { PaginationFooter } from "@/components/ui/pagination-footer";
-import { getLocationTransfers } from "@/lib/services/location-transfers";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  getLocationTransfers,
+  getLocationTransferStats,
+  confirmLocationTransfer,
+  refuseLocationTransfer,
+} from "@/lib/services/location-transfers";
 import {
   LocationTransfer,
   getClientFullName,
@@ -42,10 +60,13 @@ import {
   formatDate,
   getDaysUntilTransfer,
   getTransferStatus,
+  LocationTransferStats,
 } from "./types";
 import { CreateTransferDialog } from "./_components/CreateTransferDialog";
+import { TransferDetailsDialog } from "./_components/TransferDetailsDialog";
+import { EditTransferDialog } from "./_components/EditTransferDialog";
 
-export default function DoorstroomPage() {
+function DoorstroomPage() {
   // API state
   const [transfers, setTransfers] = useState<LocationTransfer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -56,12 +77,22 @@ export default function DoorstroomPage() {
     totalCount: 0,
     totalPages: 0,
   });
+  const [statsData, setStatsData] = useState<LocationTransferStats | null>(null);
 
   // Filter state
   const [searchQuery, setSearchQuery] = useState("");
 
   // Dialog state
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+  const [refuseDialogOpen, setRefuseDialogOpen] = useState(false);
+  const [selectedTransferId, setSelectedTransferId] = useState<string | null>(null);
+  const [selectedTransfer, setSelectedTransfer] = useState<LocationTransfer | null>(null);
+  const [refuseReason, setRefuseReason] = useState("");
+  const [isConfirming, setIsConfirming] = useState(false);
+  const [isRefusing, setIsRefusing] = useState(false);
 
   // Fetch transfers from API
   const fetchTransfers = useCallback(async () => {
@@ -88,13 +119,34 @@ export default function DoorstroomPage() {
     }
   }, [pagination.page, pagination.pageSize, searchQuery]);
 
+  // Fetch stats separately
+  const fetchStats = useCallback(async () => {
+    try {
+      const stats = await getLocationTransferStats();
+      setStatsData(stats);
+    } catch (err) {
+      console.error("Failed to fetch location transfer stats:", err);
+    }
+  }, []);
+
   // Fetch on mount and when filters change
   useEffect(() => {
-    const debounceTimer = setTimeout(() => {
-      fetchTransfers();
-    }, 300);
-    return () => clearTimeout(debounceTimer);
+    fetchTransfers();
+    // Stats don't necessarily depend on filters unless we want filtered stats. 
+    // Usually dashboard stats are global or follow filters. 
+    // Given the requirement is just "integrate stats api", we'll fetch on mount 
+    // and maybe refresh when transfers change (create/update/delete).
   }, [fetchTransfers]);
+
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
+
+  // Refresh stats when transfers are modified
+  const handleTransferChange = () => {
+    fetchTransfers();
+    fetchStats();
+  };
 
   // Reset page when filters change
   useEffect(() => {
@@ -102,29 +154,27 @@ export default function DoorstroomPage() {
   }, [searchQuery]);
 
   // Calculate statistics from current page data
+  // Calculate statistics
   const stats = useMemo(() => {
-    const completed = transfers.filter((t) => getDaysUntilTransfer(t.transferDate) < 0).length;
-    const upcoming = transfers.filter((t) => {
-      const days = getDaysUntilTransfer(t.transferDate);
-      return days >= 0 && days <= 7;
-    }).length;
-    const planned = transfers.filter((t) => getDaysUntilTransfer(t.transferDate) > 7).length;
+    if (statsData) {
+      return {
+        total: statsData.totalCount,
+        completed: statsData.countsByStatus.approved,
+        pending: statsData.pendingCount,
+        rejected: statsData.countsByStatus.rejected,
+        approvalRate: Math.round(statsData.approvalRate * 100),
+      };
+    }
 
-    // Count unique locations
-    const uniqueFromLocations = new Set(transfers.map((t) => t.fromLocationId));
-    const uniqueToLocations = new Set(transfers.map((t) => t.toLocationId));
-    const allLocations = new Set([...uniqueFromLocations, ...uniqueToLocations]);
-
+    // Fallback
     return {
       total: pagination.totalCount,
-      completed,
-      upcoming,
-      planned,
-      uniqueLocations: allLocations.size,
-      completedPercentage:
-        transfers.length > 0 ? Math.round((completed / transfers.length) * 100) : 0,
+      completed: 0,
+      pending: 0,
+      rejected: 0,
+      approvalRate: 0,
     };
-  }, [transfers, pagination.totalCount]);
+  }, [statsData, pagination.totalCount]);
 
   const handlePageChange = (newPage: number) => {
     setPagination((prev) => ({ ...prev, page: newPage }));
@@ -148,7 +198,60 @@ export default function DoorstroomPage() {
   };
 
   const handleViewDetails = (transfer: LocationTransfer) => {
-    alert(`Details voor ${getClientFullName(transfer)}`);
+    setSelectedTransferId(transfer.id);
+    setDetailsDialogOpen(true);
+  };
+
+  const handleEdit = (transfer: LocationTransfer) => {
+    setSelectedTransferId(transfer.id);
+    setEditDialogOpen(true);
+  };
+
+  const handleConfirmClick = (transfer: LocationTransfer) => {
+    setSelectedTransfer(transfer);
+    setConfirmDialogOpen(true);
+  };
+
+  const handleRefuseClick = (transfer: LocationTransfer) => {
+    setSelectedTransfer(transfer);
+    setRefuseReason("");
+    setRefuseDialogOpen(true);
+  };
+
+  const handleConfirm = async () => {
+    if (!selectedTransfer) return;
+    setIsConfirming(true);
+    try {
+      await confirmLocationTransfer(selectedTransfer.id);
+      setConfirmDialogOpen(false);
+      setSelectedTransfer(null);
+      handleTransferChange();
+    } catch (err: any) {
+      console.error("Failed to confirm transfer:", err);
+      alert(err.message || "Kon overdracht niet bevestigen");
+    } finally {
+      setIsConfirming(false);
+    }
+  };
+
+  const handleRefuse = async () => {
+    if (!selectedTransfer || !refuseReason.trim()) {
+      alert("Voer een reden in voor weigering");
+      return;
+    }
+    setIsRefusing(true);
+    try {
+      await refuseLocationTransfer(selectedTransfer.id, { reason: refuseReason });
+      setRefuseDialogOpen(false);
+      setSelectedTransfer(null);
+      setRefuseReason("");
+      handleTransferChange();
+    } catch (err: any) {
+      console.error("Failed to refuse transfer:", err);
+      alert(err.message || "Kon overdracht niet weigeren");
+    } finally {
+      setIsRefusing(false);
+    }
   };
 
   return (
@@ -209,93 +312,89 @@ export default function DoorstroomPage() {
       </motion.div>
 
       {/* Stats Overview */}
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+        className="grid grid-cols-1 md:grid-cols-3 gap-4"
       >
         <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">Totaal Doorstromen</p>
-                <p className="text-3xl font-bold text-white mt-2">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs text-slate-400 truncate">Totaal Doorstromen</p>
+                <p className="text-2xl font-bold text-white mt-1">
                   {stats.total}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  {transfers.length} weergegeven
+                <p className="text-[10px] text-slate-500 truncate">
+                  Alle registraties
                 </p>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
-                <ArrowRight className="h-6 w-6 text-blue-400" />
+              <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20 flex-shrink-0">
+                <ArrowRight className="h-4 w-4 text-blue-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">Voltooid</p>
-                <p className="text-3xl font-bold text-white mt-2">
-                  {stats.completed}
-                </p>
-                <div className="flex items-center gap-2 mt-1">
-                  <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${stats.completedPercentage}%` }}
-                      transition={{ duration: 1, delay: 0.3 }}
-                      className="h-full bg-gradient-to-r from-green-500 to-emerald-500"
-                    />
-                  </div>
-                  <span className="text-xs text-green-400">
-                    {stats.completedPercentage}%
-                  </span>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs text-slate-400 truncate">Goedkeuringspercentage</p>
+                <div className="flex items-baseline gap-2 mt-1">
+                  <p className="text-2xl font-bold text-white">
+                    {stats.approvalRate}%
+                  </p>
+                </div>
+                <div className="h-1.5 w-full bg-gray-300 rounded-full overflow-hidden mt-2">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${stats.approvalRate}%` }}
+                    transition={{ duration: 1, delay: 0.3 }}
+                    className="h-full bg-gradient-to-r from-purple-500 to-pink-500"
+                  />
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20">
-                <CheckCircle className="h-6 w-6 text-green-400" />
+              <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-pink-500/20 flex-shrink-0 place-self-start">
+                <Sparkles className="h-4 w-4 text-purple-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">Binnenkort</p>
-                <p className="text-3xl font-bold text-white mt-2">
-                  {stats.upcoming}
-                </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  Binnen 7 dagen
-                </p>
+          <CardContent className="p-4">
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-slate-400 font-medium">Status Verdeling</p>
+                <Badge variant="outline" className="text-[10px] h-5 border-slate-700 text-slate-400">
+                  {stats.total} totaal
+                </Badge>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20">
-                <Clock className="h-6 w-6 text-amber-400" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">Locaties Betrokken</p>
-                <p className="text-3xl font-bold text-white mt-2">
-                  {stats.uniqueLocations}
-                </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  Unieke locaties
-                </p>
-              </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-purple-500/20 to-pink-500/20">
-                <MapPin className="h-6 w-6 text-purple-400" />
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-3 w-3 text-amber-400" />
+                    <span className="text-[10px] text-slate-300">Lopend</span>
+                  </div>
+                  <span className="text-xs font-bold text-white">{stats.pending}</span>
+                </div>
+                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-3 w-3 text-green-400" />
+                    <span className="text-[10px] text-slate-300">Voltooid</span>
+                  </div>
+                  <span className="text-xs font-bold text-white">{stats.completed}</span>
+                </div>
+                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                  <div className="flex items-center gap-2">
+                    <XCircle className="h-3 w-3 text-red-400" />
+                    <span className="text-[10px] text-slate-300">Afgewezen</span>
+                  </div>
+                  <span className="text-xs font-bold text-white">{stats.rejected}</span>
+                </div>
               </div>
             </div>
           </CardContent>
@@ -504,7 +603,7 @@ export default function DoorstroomPage() {
                               </div>
                             </div>
 
-                            {/* Action Button */}
+                            {/* Action Buttons */}
                             <div className="flex lg:flex-col gap-2 lg:min-w-[120px]">
                               <Button
                                 variant="outline"
@@ -515,6 +614,37 @@ export default function DoorstroomPage() {
                                 <Eye className="h-3.5 w-3.5 mr-2" />
                                 Details
                               </Button>
+                              {transfer.status === "pending" && (
+                                <>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleEdit(transfer)}
+                                    className="flex-1 lg:flex-none bg-slate-800/50 text-amber-400 border-amber-500/30 hover:bg-amber-500/10 hover:text-amber-300"
+                                  >
+                                    <Edit2 className="h-3.5 w-3.5 mr-2" />
+                                    Bewerken
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleConfirmClick(transfer)}
+                                    className="flex-1 lg:flex-none bg-slate-800/50 text-green-400 border-green-500/30 hover:bg-green-500/10 hover:text-green-300"
+                                  >
+                                    <CheckCircle className="h-3.5 w-3.5 mr-2" />
+                                    Accepteren
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleRefuseClick(transfer)}
+                                    className="flex-1 lg:flex-none bg-slate-800/50 text-red-400 border-red-500/30 hover:bg-red-500/10 hover:text-red-300"
+                                  >
+                                    <XCircle className="h-3.5 w-3.5 mr-2" />
+                                    Weigeren
+                                  </Button>
+                                </>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -564,8 +694,120 @@ export default function DoorstroomPage() {
       <CreateTransferDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        onSuccess={fetchTransfers}
+        onSuccess={handleTransferChange}
       />
+
+      {/* Transfer Details Dialog */}
+      <TransferDetailsDialog
+        open={detailsDialogOpen}
+        onOpenChange={setDetailsDialogOpen}
+        transferId={selectedTransferId}
+      />
+
+      {/* Edit Transfer Dialog */}
+      <EditTransferDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        transferId={selectedTransferId}
+        onSuccess={handleTransferChange}
+      />
+
+      {/* Confirm Dialog */}
+      <Dialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
+        <DialogContent className="sm:max-w-[450px] bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+          <DialogHeader>
+            <DialogTitle className="text-white">Doorstroom Bevestigen</DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Weet u zeker dat u deze doorstroom wilt bevestigen voor{" "}
+              <span className="text-white font-medium">
+                {selectedTransfer && getClientFullName(selectedTransfer)}
+              </span>
+              ? De cliënt wordt overgedragen naar de nieuwe locatie.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setConfirmDialogOpen(false)}
+              disabled={isConfirming}
+              className="border-slate-700 text-slate-300"
+            >
+              Annuleren
+            </Button>
+            <Button
+              onClick={handleConfirm}
+              disabled={isConfirming}
+              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white"
+            >
+              {isConfirming ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Bevestigen...
+                </>
+              ) : (
+                <>
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  Bevestigen
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Refuse Dialog */}
+      <Dialog open={refuseDialogOpen} onOpenChange={setRefuseDialogOpen}>
+        <DialogContent className="sm:max-w-[450px] bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+          <DialogHeader>
+            <DialogTitle className="text-white">Doorstroom Weigeren</DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Voer een reden in voor het weigeren van de doorstroom voor{" "}
+              <span className="text-white font-medium">
+                {selectedTransfer && getClientFullName(selectedTransfer)}
+              </span>
+              .
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <Textarea
+              placeholder="Reden van weigering..."
+              className="min-h-[100px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+              value={refuseReason}
+              onChange={(e) => setRefuseReason(e.target.value)}
+            />
+          </div>
+          <DialogFooter className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setRefuseDialogOpen(false)}
+              disabled={isRefusing}
+              className="border-slate-700 text-slate-300"
+            >
+              Annuleren
+            </Button>
+            <Button
+              onClick={handleRefuse}
+              disabled={isRefusing || !refuseReason.trim()}
+              className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white"
+            >
+              {isRefusing ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Weigeren...
+                </>
+              ) : (
+                <>
+                  <XCircle className="h-4 w-4 mr-2" />
+                  Weigeren
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
+
 }
+
+export default withAuth(DoorstroomPage);

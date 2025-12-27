@@ -1,11 +1,12 @@
 "use client";
 
+import withAuth from "@/common/hocs/with-auth";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus, Search, Download, AlertTriangle, Shield, Activity, Pill,
   Calendar, Clock, MapPin, User, FileText, Filter,
-  ChevronDown, Eye, Edit, BadgeCheck, HelpCircle
+  ChevronDown, Eye, Edit, BadgeCheck, HelpCircle, Trash2
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -29,9 +30,11 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSnackbar } from "notistack";
 import { LoadingState, EmptyState, ErrorState } from "@/components/ui/list-states";
-import { getIncidents, IncidentsParams } from "@/lib/services/incidents";
+import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
+import { getIncidents, getIncidentStats, deleteIncident, IncidentsParams } from "@/lib/services/incidents";
 import {
   Incident,
+  IncidentStats,
   IncidentType,
   IncidentSeverity,
   IncidentStatus,
@@ -156,7 +159,7 @@ const statusConfig: Record<IncidentStatus, {
   },
 };
 
-export default function IncidentenTab() {
+function IncidentenTab() {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("alle");
@@ -165,6 +168,8 @@ export default function IncidentenTab() {
   const [activeTab, setActiveTab] = useState("alle");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedIncident, setSelectedIncident] = useState<Incident | undefined>();
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [incidentToDelete, setIncidentToDelete] = useState<Incident | null>(null);
 
   // Data state
   const [incidents, setIncidents] = useState<Incident[]>([]);
@@ -176,6 +181,7 @@ export default function IncidentenTab() {
     totalCount: 0,
     totalPages: 0,
   });
+  const [statsData, setStatsData] = useState<IncidentStats | null>(null);
 
   const { enqueueSnackbar } = useSnackbar();
 
@@ -208,9 +214,22 @@ export default function IncidentenTab() {
     }
   }, [pagination.page, pagination.pageSize, debouncedSearch, statusFilter, enqueueSnackbar]);
 
+  const fetchStats = useCallback(async () => {
+    try {
+      const stats = await getIncidentStats();
+      setStatsData(stats);
+    } catch (err) {
+      console.error("Error fetching incident stats:", err);
+    }
+  }, []);
+
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
 
   // Debounce search query
   useEffect(() => {
@@ -233,28 +252,42 @@ export default function IncidentenTab() {
 
   // Calculate stats
   const stats = useMemo(() => {
-    const totaal = filteredIncidents.length;
-    const severe = filteredIncidents.filter(i => i.incidentSeverity === "severe").length;
-    const moderate = filteredIncidents.filter(i => i.incidentSeverity === "moderate").length;
-    const minor = filteredIncidents.filter(i => i.incidentSeverity === "minor").length;
-    const pending = filteredIncidents.filter(i => i.status === "pending").length;
-    const underInvestigation = filteredIncidents.filter(i => i.status === "under_investigation").length;
-    const completed = filteredIncidents.filter(i => i.status === "completed").length;
+    if (statsData) {
+      return {
+        totalCount: statsData.totalCount,
+        countsBySeverity: statsData.countsBySeverity,
+        countsByStatus: statsData.countsByStatus,
+        countsByType: statsData.countsByType,
+      };
+    }
+
+    const countsBySeverity = {
+      minor: filteredIncidents.filter(i => i.incidentSeverity === "minor").length,
+      moderate: filteredIncidents.filter(i => i.incidentSeverity === "moderate").length,
+      severe: filteredIncidents.filter(i => i.incidentSeverity === "severe").length,
+    };
+
+    const countsByStatus = {
+      pending: filteredIncidents.filter(i => i.status === "pending").length,
+      underInvestigation: filteredIncidents.filter(i => i.status === "under_investigation").length,
+      completed: filteredIncidents.filter(i => i.status === "completed").length,
+    };
+
+    const countsByType = {
+      aggression: filteredIncidents.filter(i => i.incidentType === "aggression").length,
+      medicalEmergency: filteredIncidents.filter(i => i.incidentType === "medical_emergency").length,
+      safetyConcern: filteredIncidents.filter(i => i.incidentType === "safety_concern").length,
+      unwantedBehavior: filteredIncidents.filter(i => i.incidentType === "unwanted_behavior").length,
+      other: filteredIncidents.filter(i => i.incidentType === "other").length,
+    };
 
     return {
-      totaal,
-      severe,
-      moderate,
-      minor,
-      pending,
-      underInvestigation,
-      completed,
-      severePercentage: totaal > 0 ? Math.round((severe / totaal) * 100) : 0,
-      moderatePercentage: totaal > 0 ? Math.round((moderate / totaal) * 100) : 0,
-      minorPercentage: totaal > 0 ? Math.round((minor / totaal) * 100) : 0,
-      openPercentage: totaal > 0 ? Math.round(((pending + underInvestigation) / totaal) * 100) : 0,
+      totalCount: filteredIncidents.length,
+      countsBySeverity,
+      countsByStatus,
+      countsByType,
     };
-  }, [filteredIncidents]);
+  }, [filteredIncidents, statsData]);
 
   const handleExport = (type: "excel" | "pdf") => {
     const dataToExport = filteredIncidents.map((incident) => ({
@@ -336,84 +369,108 @@ export default function IncidentenTab() {
         transition={{ delay: 0.1 }}
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
       >
+        {/* Total Count */}
         <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
           <CardContent className="p-6">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between mb-4">
               <div>
                 <p className="text-sm text-slate-400">Totaal Incidenten</p>
-                <p className="text-3xl font-bold text-white mt-2">{pagination.totalCount || stats.totaal}</p>
-                <p className="text-xs text-slate-500 mt-1">{stats.pending} nieuwe</p>
+                <p className="text-3xl font-bold text-white mt-1">{stats.totalCount}</p>
               </div>
               <div className="p-3 rounded-xl bg-gradient-to-r from-orange-500/20 to-amber-500/20">
                 <AlertTriangle className="h-6 w-6 text-orange-400" />
               </div>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">Hoge Ernst</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.severe}</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${stats.severePercentage}%` }}
-                      transition={{ duration: 1, delay: 0.3 }}
-                      className="h-full bg-gradient-to-r from-red-500 to-orange-500"
-                    />
-                  </div>
-                  <span className="text-xs text-red-400">{stats.severePercentage}%</span>
-                </div>
+            <div className="space-y-2">
+              <div className="flex justify-between text-xs text-slate-500">
+                <span>Bekijk alle incidenten</span>
+                <span>100%</span>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-red-500/20 to-orange-500/20">
-                <Shield className="h-6 w-6 text-red-400" />
+              <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-orange-500 to-amber-500 w-full" />
               </div>
             </div>
           </CardContent>
         </Card>
 
+        {/* Severity Breakdown */}
         <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
           <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">In Onderzoek</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.underInvestigation}</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${stats.openPercentage}%` }}
-                      transition={{ duration: 1, delay: 0.4 }}
-                      className="h-full bg-gradient-to-r from-amber-500 to-yellow-500"
-                    />
+            <div className="flex items-center justify-between mb-4">
+              <p className="text-sm text-slate-400 font-medium">Ernst Verdeling</p>
+              <Shield className="h-4 w-4 text-slate-500" />
+            </div>
+            <div className="space-y-3">
+              {[
+                { label: "Laag", count: stats.countsBySeverity.minor, color: "bg-green-500" },
+                { label: "Middel", count: stats.countsBySeverity.moderate, color: "bg-yellow-500" },
+                { label: "Hoog", count: stats.countsBySeverity.severe, color: "bg-red-500" },
+              ].map((item) => (
+                <div key={item.label} className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className={`w-2 h-2 rounded-full ${item.color}`} />
+                    <span className="text-sm text-slate-300">{item.label}</span>
                   </div>
-                  <span className="text-xs text-amber-400">{stats.openPercentage}%</span>
+                  <span className="text-sm font-bold text-white">{item.count}</span>
                 </div>
-              </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-500/20">
-                <Activity className="h-6 w-6 text-amber-400" />
-              </div>
+              ))}
             </div>
           </CardContent>
         </Card>
 
+        {/* Status Breakdown */}
         <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
           <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">Afgerond</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.completed}</p>
-                <p className="text-xs text-slate-500 mt-1">
-                  {stats.totaal > 0 ? Math.round((stats.completed / stats.totaal) * 100) : 0}% opgelost
-                </p>
-              </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20">
-                <BadgeCheck className="h-6 w-6 text-green-400" />
-              </div>
+            <div className="flex items-center justify-between mb-4">
+              <p className="text-sm text-slate-400 font-medium">Status Verdeling</p>
+              <Activity className="h-4 w-4 text-slate-500" />
+            </div>
+            <div className="space-y-3">
+              {[
+                { label: "Nieuw", count: stats.countsByStatus.pending, color: "bg-blue-500" },
+                { label: "In Onderzoek", count: stats.countsByStatus.underInvestigation, color: "bg-amber-500" },
+                { label: "Afgerond", count: stats.countsByStatus.completed, color: "bg-green-500" },
+              ].map((item) => (
+                <div key={item.label} className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className={`w-2 h-2 rounded-full ${item.color}`} />
+                    <span className="text-sm text-slate-300">{item.label}</span>
+                  </div>
+                  <span className="text-sm font-bold text-white">{item.count}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Type Breakdown */}
+        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <p className="text-sm text-slate-400 font-medium">Type Verdeling</p>
+              <Filter className="h-4 w-4 text-slate-500" />
+            </div>
+            <div className="space-y-2 max-h-[160px] overflow-y-auto pr-2 custom-scrollbar">
+              {[
+                { label: "Agressie", count: stats.countsByType.aggression },
+                { label: "Medisch", count: stats.countsByType.medicalEmergency },
+                { label: "Veiligheid", count: stats.countsByType.safetyConcern },
+                { label: "Ongewenst", count: stats.countsByType.unwantedBehavior },
+                { label: "Anders", count: stats.countsByType.other },
+              ].map((item) => (
+                <div key={item.label} className="flex items-center justify-between py-1">
+                  <span className="text-xs text-slate-300">{item.label}</span>
+                  <div className="flex items-center gap-2">
+                    <div className="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-slate-600 rounded-full"
+                        style={{ width: `${stats.totalCount > 0 ? (item.count / stats.totalCount) * 100 : 0}%` }}
+                      />
+                    </div>
+                    <span className="text-xs font-bold text-white w-4 text-right">{item.count}</span>
+                  </div>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
@@ -681,13 +738,16 @@ export default function IncidentenTab() {
                                 Bewerken
                               </Button>
                               <Button
-                                onClick={() => alert(`Details voor ${getClientFullName(incident)}`)}
+                                onClick={() => {
+                                  setIncidentToDelete(incident);
+                                  setDeleteDialogOpen(true);
+                                }}
                                 variant="outline"
                                 size="sm"
-                                className="flex-1 lg:flex-none bg-slate-800/50 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10 hover:text-emerald-300"
+                                className="flex-1 lg:flex-none bg-slate-800/50 text-red-400 border-red-500/30 hover:bg-red-500/10 hover:text-red-300"
                               >
-                                <Eye className="h-3.5 w-3.5 mr-2" />
-                                Details
+                                <Trash2 className="h-3.5 w-3.5 mr-2" />
+                                Verwijder
                               </Button>
                             </div>
                           </div>
@@ -739,8 +799,29 @@ export default function IncidentenTab() {
         incident={selectedIncident as any}
         onSuccess={() => {
           fetchData();
+          fetchStats();
+        }}
+      />
+
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        title="Incident verwijderen"
+        description="Weet je zeker dat je dit incident wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
+        itemName={incidentToDelete ? `Incident voor ${getClientFullName(incidentToDelete)}` : undefined}
+        onConfirm={async () => {
+          if (incidentToDelete) {
+            await deleteIncident(incidentToDelete.id);
+          }
+        }}
+        onSuccess={() => {
+          setIncidentToDelete(null);
+          fetchData();
+          fetchStats();
         }}
       />
     </div>
   );
 }
+
+export default withAuth(IncidentenTab);

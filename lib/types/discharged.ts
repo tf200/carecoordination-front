@@ -8,7 +8,7 @@ export const GenderEnum = {
 } as const;
 
 // Care type enum matching backend
-export type CareType = 
+export type CareType =
   | "protected_living"
   | "semi_independent_living"
   | "independent_assisted_living"
@@ -69,6 +69,18 @@ export interface DischargedClient {
   referringOrgName: string;
   evaluationReport: string | null;
   closingReport: string | null;
+}
+
+export interface DischargeStats {
+  averageDaysInCare: number;
+  completedDischarges: number;
+  dischargeCompletionRate: number;
+  prematureDischarges: number;
+  totalCount: number;
+  countsByStatus: {
+    in_progress: number;
+    completed: number;
+  };
 }
 
 // Display labels for discharge reasons (Dutch)

@@ -1,14 +1,15 @@
 'use client';
 
+import withAuth from "@/common/hocs/with-auth";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Download, 
-  FileText, 
-  Users, 
-  TrendingUp, 
-  Activity, 
-  Plus, 
+import {
+  Download,
+  FileText,
+  Users,
+  TrendingUp,
+  Activity,
+  Plus,
   Calendar,
   Clock,
   AlertTriangle,
@@ -117,17 +118,17 @@ const generateDummyReports = (): RapportItem[] => {
   ];
 
   const clientNames = [
-    "Emma de Vries", "Liam Jansen", "Olivia van den Berg", "Noah Bakker", 
+    "Emma de Vries", "Liam Jansen", "Olivia van den Berg", "Noah Bakker",
     "Ava Visser", "Lucas Smit", "Isabella Meijer", "Mason de Boer"
   ];
 
   const employees = [
-    "Dr. Sarah van der Berg", "Dr. Mohammed El-Amin", "Drs. Linda Bakker", 
+    "Dr. Sarah van der Berg", "Dr. Mohammed El-Amin", "Drs. Linda Bakker",
     "Dr. Thomas de Vries", "Mevr. Lisa de Groot"
   ];
 
   const templateTypes = [
-    "morning_report", "evening_report", "night_report", "shift_report", 
+    "morning_report", "evening_report", "night_report", "shift_report",
     "one_to_one_report", "process_report", "contact_journal", "jaarrapport"
   ];
 
@@ -135,7 +136,7 @@ const generateDummyReports = (): RapportItem[] => {
     const type = templateTypes[Math.floor(Math.random() * templateTypes.length)];
     const title = reportTitles[Math.floor(Math.random() * reportTitles.length)];
     const client = clientNames[Math.floor(Math.random() * clientNames.length)];
-    
+
     const createdDate = new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000);
     const statusTypes: Array<"concept" | "definitief" | "in_behandeling"> = ["concept", "definitief", "in_behandeling"];
     const status = statusTypes[Math.floor(Math.random() * statusTypes.length)];
@@ -248,10 +249,10 @@ const generateTemplates = (): Template[] => {
 const generateRapportageTypes = (): RapportageType[] => {
   const templates = generateTemplates();
   const reports = generateDummyReports();
-  
+
   return templates.map(template => {
     const count = reports.filter(r => r.template_type === template.template_type).length;
-    
+
     return {
       id: template.template_type,
       titel: template.naam,
@@ -322,7 +323,7 @@ const getPriorityConfig = (priority: RapportItem["prioriteit"]) => {
   }
 };
 
-export default function RapportagesTab() {
+function RapportagesTab() {
   const [reports] = useState<RapportItem[]>(generateDummyReports());
   const [rapportageTypes] = useState<RapportageType[]>(generateRapportageTypes());
   const [searchQuery, setSearchQuery] = useState("");
@@ -341,11 +342,11 @@ export default function RapportagesTab() {
         report.client_naam.toLowerCase().includes(searchQuery.toLowerCase()) ||
         report.employee_naam.toLowerCase().includes(searchQuery.toLowerCase());
 
-      const matchesCategorie = categorieFilter === "alle" || 
+      const matchesCategorie = categorieFilter === "alle" ||
         rapportageTypes.find(t => t.id === report.type)?.categorie === categorieFilter;
-      
+
       const matchesStatus = statusFilter === "alle" || report.status === statusFilter;
-      
+
       const matchesTab = activeTab === "alle" || report.status === activeTab;
 
       return matchesSearch && matchesCategorie && matchesStatus && matchesTab;
@@ -366,11 +367,11 @@ export default function RapportagesTab() {
     const concept = reports.filter(r => r.status === "concept").length;
     const inBehandeling = reports.filter(r => r.status === "in_behandeling").length;
     const hoog = reports.filter(r => r.prioriteit === "hoog").length;
-    
+
     const gemiddeldeRating = totalReports > 0
       ? Math.round((reports.reduce((acc, r) => acc + r.rating, 0) / totalReports) * 10) / 10
       : 0;
-    
+
     const totaleDownloads = reports.reduce((acc, r) => acc + r.downloadCount, 0);
 
     return {
@@ -414,9 +415,9 @@ export default function RapportagesTab() {
       "Downloads": report.downloadCount,
       "Rating": report.rating
     }));
-    
+
     const filename = `rapportages-${new Date().toISOString().split('T')[0]}`;
-    
+
     alert(`${type === "excel" ? "Excel" : "PDF"} export gestart voor ${dataToExport.length} rapporten`);
     console.log("Export data:", dataToExport);
   };
@@ -472,21 +473,21 @@ export default function RapportagesTab() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="bg-slate-900 border-slate-700">
-                  <DropdownMenuItem 
+                  <DropdownMenuItem
                     onClick={() => handleBulkAction("Download rapporten")}
                     className="text-slate-300 hover:text-white hover:bg-slate-800"
                   >
                     <Download className="h-4 w-4 mr-2" />
                     Download geselecteerde rapporten
                   </DropdownMenuItem>
-                  <DropdownMenuItem 
+                  <DropdownMenuItem
                     onClick={() => handleBulkAction("Status bijwerken")}
                     className="text-slate-300 hover:text-white hover:bg-slate-800"
                   >
                     <CheckCircle className="h-4 w-4 mr-2" />
                     Status bijwerken
                   </DropdownMenuItem>
-                  <DropdownMenuItem 
+                  <DropdownMenuItem
                     onClick={() => handleBulkAction("Verwijder rapporten")}
                     className="text-slate-300 hover:text-white hover:bg-slate-800 text-red-400"
                   >
@@ -513,14 +514,14 @@ export default function RapportagesTab() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="bg-slate-900 border-slate-700">
-              <DropdownMenuItem 
+              <DropdownMenuItem
                 onClick={() => handleExport("excel")}
                 className="text-slate-300 hover:text-white hover:bg-slate-800"
               >
                 <FileSpreadsheet className="h-4 w-4 mr-2" />
                 Export naar Excel
               </DropdownMenuItem>
-              <DropdownMenuItem 
+              <DropdownMenuItem
                 onClick={() => handleExport("pdf")}
                 className="text-slate-300 hover:text-white hover:bg-slate-800"
               >
@@ -579,7 +580,7 @@ export default function RapportagesTab() {
                 <p className="text-3xl font-bold text-white mt-2">{stats.gemiddeldeRating}/5</p>
                 <div className="flex items-center gap-1 mt-1">
                   {[...Array(5)].map((_, i) => (
-                    <Sparkles 
+                    <Sparkles
                       key={i}
                       className={`h-3 w-3 ${i < Math.floor(stats.gemiddeldeRating) ? 'text-yellow-400 fill-yellow-400' : 'text-slate-600'}`}
                     />
@@ -651,7 +652,7 @@ export default function RapportagesTab() {
               className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
             />
           </div>
-          
+
           <div className="flex gap-3">
             <Select value={categorieFilter} onValueChange={setCategorieFilter}>
               <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
@@ -723,26 +724,26 @@ export default function RapportagesTab() {
       >
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="bg-slate-800/50 border border-slate-700">
-            <TabsTrigger 
-              value="alle" 
+            <TabsTrigger
+              value="alle"
               className="data-[state=active]:bg-slate-900 data-[state=active]:text-white"
             >
               Alle ({stats.total})
             </TabsTrigger>
-            <TabsTrigger 
-              value="definitief" 
+            <TabsTrigger
+              value="definitief"
               className="data-[state=active]:bg-green-500/10 data-[state=active]:text-green-400"
             >
               Definitief ({stats.definitief})
             </TabsTrigger>
-            <TabsTrigger 
-              value="in_behandeling" 
+            <TabsTrigger
+              value="in_behandeling"
               className="data-[state=active]:bg-amber-500/10 data-[state=active]:text-amber-400"
             >
               In Behandeling ({stats.inBehandeling})
             </TabsTrigger>
-            <TabsTrigger 
-              value="concept" 
+            <TabsTrigger
+              value="concept"
               className="data-[state=active]:bg-blue-500/10 data-[state=active]:text-blue-400"
             >
               Concept ({stats.concept})
@@ -779,7 +780,7 @@ export default function RapportagesTab() {
                 "from-amber-600 to-orange-600"
               ];
               const randomColor = avatarColors[Math.floor(Math.random() * avatarColors.length)];
-              
+
               return (
                 <motion.div
                   key={report.id}
@@ -794,7 +795,7 @@ export default function RapportagesTab() {
                       <div className="flex">
                         {/* Priority Sidebar */}
                         <div className={`w-1.5 ${priorityConfig.bgColor}`} />
-                        
+
                         {/* Main Content */}
                         <div className="flex-1 p-6">
                           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
@@ -818,14 +819,14 @@ export default function RapportagesTab() {
                                         <h3 className="text-xl font-semibold text-white group-hover:text-blue-300 transition-colors">
                                           {report.titel}
                                         </h3>
-                                        <Badge 
-                                          variant="outline" 
+                                        <Badge
+                                          variant="outline"
                                           className={`border ${statusConfig.borderColor} ${statusConfig.color} gap-1.5 px-3 py-1`}
                                         >
                                           {statusConfig.label}
                                         </Badge>
-                                        <Badge 
-                                          variant="outline" 
+                                        <Badge
+                                          variant="outline"
                                           className={`${priorityConfig.bgColor} ${priorityConfig.color} gap-1.5`}
                                         >
                                           {priorityConfig.label}
@@ -926,7 +927,7 @@ export default function RapportagesTab() {
 
       {/* Templates Section */}
       <Separator className="my-8 border-slate-800" />
-      
+
       {/* Templates Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -948,7 +949,7 @@ export default function RapportagesTab() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {filteredRapportages.map((rapport, index) => {
           const Icon = rapport.icon;
-          
+
           return (
             <motion.div
               key={rapport.id}
@@ -1093,3 +1094,5 @@ export default function RapportagesTab() {
     </div>
   );
 }
+
+export default withAuth(RapportagesTab);

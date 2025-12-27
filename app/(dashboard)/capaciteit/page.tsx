@@ -1,5 +1,6 @@
 "use client";
 
+import withAuth from "@/common/hocs/with-auth";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -24,19 +25,28 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@/components/ui/alert";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { CreateLocationDialog, NewLocationData } from "./_components/create-location-dialog";
 import { EditLocationDialog } from "./_components/edit-location-dialog";
-import { Location } from "@/lib/types/locations";
-import { getLocations, createLocation } from "@/lib/services/locations";
+import { Location, CapacityStats } from "@/lib/types/locations";
+import { getLocations, createLocation, updateLocation, deleteLocation, getCapacityStats } from "@/lib/services/locations";
 import { PaginationFooter } from "@/components/ui/pagination-footer";
 import { LoadingState, ErrorState, EmptyState } from "@/components/ui/list-states";
 
-export default function CapaciteitPage() {
+function CapaciteitPage() {
   // Data state
   const [locations, setLocations] = useState<Location[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [statsData, setStatsData] = useState<CapacityStats | null>(null);
 
   // Pagination state
   const [pagination, setPagination] = useState({
@@ -58,6 +68,9 @@ export default function CapaciteitPage() {
     address: "",
     capacity: "",
   });
+  const [deleteConfirmLocation, setDeleteConfirmLocation] = useState<Location | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Debounce search
   useEffect(() => {
@@ -104,8 +117,37 @@ export default function CapaciteitPage() {
     fetchLocations();
   }, [fetchLocations]);
 
+  const fetchStats = useCallback(async () => {
+    try {
+      const stats = await getCapacityStats();
+      setStatsData(stats);
+    } catch (err) {
+      console.error("Error fetching capacity stats:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
+
   // Calculate statistics from fetched data
   const stats = useMemo(() => {
+    if (statsData) {
+      const totalCapacity = statsData.totalCapacity;
+      const totalOccupied = statsData.capacityUsed;
+      const totalAvailable = statsData.freeCapacity;
+      const occupancyRate = totalCapacity > 0 ? (totalOccupied / totalCapacity) * 100 : 0;
+
+      return {
+        totalCapacity,
+        totalOccupied,
+        totalAvailable,
+        occupancyRate: Math.round(occupancyRate),
+        allFull: totalAvailable === 0 && totalCapacity > 0,
+        limitedCapacity: totalAvailable <= 10,
+      };
+    }
+
     const totalCapacity = locations.reduce((sum, loc) => sum + loc.capacity, 0);
     const totalOccupied = locations.reduce((sum, loc) => sum + loc.occupied, 0);
     const totalAvailable = totalCapacity - totalOccupied;
@@ -119,22 +161,34 @@ export default function CapaciteitPage() {
       allFull: totalAvailable === 0 && totalCapacity > 0,
       limitedCapacity: totalAvailable <= 10,
     };
-  }, [locations]);
+  }, [locations, statsData]);
 
   const handleEdit = (location: Location) => {
     setSelectedLocation(location);
     setEditDialogOpen(true);
   };
 
-  const handleSaveEdit = () => {
+  const handleSaveEdit = async () => {
     if (!selectedLocation) return;
 
-    // TODO: Implement API call to update location
-    // For now, update locally and refetch
-    setEditDialogOpen(false);
-    setSelectedLocation(null);
-    fetchLocations();
-    alert("Wijzigingen opgeslagen!");
+    setIsSaving(true);
+    try {
+      await updateLocation(selectedLocation.id, {
+        name: selectedLocation.name,
+        postalCode: selectedLocation.postalCode,
+        address: selectedLocation.address,
+        capacity: selectedLocation.capacity,
+        occupied: selectedLocation.occupied,
+      });
+      setEditDialogOpen(false);
+      setSelectedLocation(null);
+      fetchLocations();
+    } catch (err: any) {
+      console.error("Failed to update location:", err);
+      alert(err.response?.data?.message || "Kon locatie niet bijwerken");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleAddLocation = async () => {
@@ -166,11 +220,22 @@ export default function CapaciteitPage() {
     }
   };
 
-  const handleDeleteLocation = (id: string) => {
-    if (confirm("Weet u zeker dat u deze locatie wilt verwijderen?")) {
-      // TODO: Implement API call to delete location
+  const handleDeleteLocation = (location: Location) => {
+    setDeleteConfirmLocation(location);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteConfirmLocation) return;
+    setIsDeleting(true);
+    try {
+      await deleteLocation(deleteConfirmLocation.id);
       fetchLocations();
-      alert("Locatie verwijderd!");
+      setDeleteConfirmLocation(null);
+    } catch (err: any) {
+      console.error("Failed to delete location:", err);
+      alert(err.response?.data?.message || "Kon locatie niet verwijderen");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -439,7 +504,7 @@ export default function CapaciteitPage() {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => handleDeleteLocation(location.id)}
+                              onClick={() => handleDeleteLocation(location)}
                               className="flex-1 lg:flex-none bg-slate-800/50 text-red-400 border-red-500/30 hover:bg-red-500/10 hover:text-red-300"
                             >
                               <Trash2 className="h-3.5 w-3.5 mr-2" />
@@ -467,10 +532,10 @@ export default function CapaciteitPage() {
             itemLabel="locaties"
           />
         )}
-      </div>
+      </div >
 
       {/* Create Location Dialog */}
-      <CreateLocationDialog
+      < CreateLocationDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         newLocation={newLocation}
@@ -479,13 +544,52 @@ export default function CapaciteitPage() {
       />
 
       {/* Edit Location Dialog */}
-      <EditLocationDialog
+      < EditLocationDialog
         open={editDialogOpen}
         onOpenChange={setEditDialogOpen}
         location={selectedLocation}
         onLocationChange={setSelectedLocation}
         onSubmit={handleSaveEdit}
+        isSaving={isSaving}
       />
+
+      {/* Delete Confirmation Dialog */}
+      < Dialog
+        open={!!deleteConfirmLocation
+        }
+        onOpenChange={() => setDeleteConfirmLocation(null)}
+      >
+        <DialogContent className="bg-slate-900 border-slate-800">
+          <DialogHeader>
+            <DialogTitle className="text-white">Locatie Verwijderen</DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Weet je zeker dat je de locatie &quot;{deleteConfirmLocation?.name}&quot;
+              wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setDeleteConfirmLocation(null)}
+              disabled={isDeleting}
+              className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800"
+            >
+              Annuleren
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDelete}
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-500"
+            >
+              {isDeleting ? "Bezig..." : "Verwijderen"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog >
     </>
   );
+
 }
+
+export default withAuth(CapaciteitPage);

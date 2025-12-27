@@ -1,5 +1,6 @@
 "use client";
 
+import withAuth from "@/common/hocs/with-auth";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -45,9 +46,9 @@ import { IntakeDialog } from "./_components/intake-dialog";
 import { MoveToWaitingListDialog } from "./_components/move-to-waiting-list-dialog";
 import { LoadingState, ErrorState, EmptyState } from "@/components/ui/list-states";
 import { PaginationFooter } from "@/components/ui/pagination-footer";
-import { getIntakes } from "@/lib/services/intakes";
+import { getIntakes, getIntakeStats } from "@/lib/services/intakes";
 
-import { Intake, IntakeStatus } from "./types";
+import { Intake, IntakeStatus, IntakeStats } from "./types";
 
 // Configuration objects
 const statusConfig: Record<IntakeStatus, { label: string; variant: "default" | "secondary" | "destructive" | "outline"; icon: any; color: string; bgColor: string; borderColor: string }> = {
@@ -94,11 +95,12 @@ const getAvatarColor = (id: string) => {
   return colors[hash % colors.length];
 };
 
-export default function IntakesPage() {
+function IntakesPage() {
   // Data state
   const [intakes, setIntakes] = useState<Intake[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [statsData, setStatsData] = useState<IntakeStats | null>(null);
 
   // Pagination state
   const [pagination, setPagination] = useState({
@@ -162,6 +164,19 @@ export default function IntakesPage() {
     fetchIntakes();
   }, [fetchIntakes]);
 
+  const fetchStats = useCallback(async () => {
+    try {
+      const stats = await getIntakeStats();
+      setStatsData(stats);
+    } catch (err) {
+      console.error("Error fetching intake stats:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
+
   // Filter by status (client-side since API might not support status filter)
   const filteredIntakes = useMemo(() => {
     if (statusFilter === "alle") return intakes;
@@ -170,6 +185,18 @@ export default function IntakesPage() {
 
   // Calculate statistics from current page data
   const stats = useMemo(() => {
+    if (statsData) {
+      return {
+        total: statsData.totalCount,
+        pending: statsData.pendingCount,
+        completed: statsData.totalCount - statsData.pendingCount, // Deriving completed if not explicit, or we can use totals. User response has conversionPercentage, pendingCount, totalCount.
+        // If conversionPercentage is available, we can use it directly.
+        // UI expects: total, pending, completed, conversionRate.
+        // conversionPercentage comes from backend now.
+        conversionRate: statsData.conversionPercentage,
+      };
+    }
+
     const pending = intakes.filter(i => i.status === "pending").length;
     const completed = intakes.filter(i => i.status === "completed").length;
     const total = pagination.totalCount;
@@ -185,7 +212,7 @@ export default function IntakesPage() {
       completed,
       conversionRate,
     };
-  }, [intakes, pagination.totalCount]);
+  }, [intakes, pagination.totalCount, statsData]);
 
   const handleAdd = () => {
     setSelectedIntake(undefined);
@@ -586,3 +613,5 @@ export default function IntakesPage() {
     </>
   );
 }
+
+export default withAuth(IntakesPage);

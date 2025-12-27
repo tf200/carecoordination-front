@@ -1,11 +1,11 @@
 // Incident types matching backend ListIncidentsResponse
 
 // Incident Type Enum
-export type IncidentType = 
-  | "aggression" 
-  | "medical_emergency" 
-  | "safety_concern" 
-  | "unwanted_behavior" 
+export type IncidentType =
+  | "aggression"
+  | "medical_emergency"
+  | "safety_concern"
+  | "unwanted_behavior"
   | "other";
 
 export const IncidentTypeLabels: Record<IncidentType, string> = {
@@ -54,6 +54,27 @@ export interface Incident {
   otherParties: string | null;
   status: IncidentStatus;
   createdAt: string; // ISO date string
+}
+
+export interface IncidentStats {
+  countsBySeverity: {
+    minor: number;
+    moderate: number;
+    severe: number;
+  };
+  countsByStatus: {
+    completed: number;
+    pending: number;
+    underInvestigation: number;
+  };
+  countsByType: {
+    aggression: number;
+    medicalEmergency: number;
+    other: number;
+    safetyConcern: number;
+    unwantedBehavior: number;
+  };
+  totalCount: number;
 }
 
 // Helper functions

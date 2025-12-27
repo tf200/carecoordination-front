@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import {
     XCircle,
     CheckCircle,
+    Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,7 @@ interface EditLocationDialogProps {
     location: Location | null;
     onLocationChange: (location: Location | null) => void;
     onSubmit: () => void;
+    isSaving?: boolean;
 }
 
 export function EditLocationDialog({
@@ -34,6 +36,7 @@ export function EditLocationDialog({
     location,
     onLocationChange,
     onSubmit,
+    isSaving = false,
 }: EditLocationDialogProps) {
     if (!location) return null;
 
@@ -140,6 +143,7 @@ export function EditLocationDialog({
                                     type="button"
                                     variant="outline"
                                     onClick={() => onOpenChange(false)}
+                                    disabled={isSaving}
                                     className="border-slate-700 text-slate-300 hover:text-white"
                                 >
                                     <XCircle className="h-4 w-4 mr-2" />
@@ -150,10 +154,20 @@ export function EditLocationDialog({
                                 <Button
                                     type="button"
                                     onClick={onSubmit}
+                                    disabled={isSaving}
                                     className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
                                 >
-                                    <CheckCircle className="h-4 w-4 mr-2" />
-                                    Wijzigingen Opslaan
+                                    {isSaving ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                            Opslaan...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <CheckCircle className="h-4 w-4 mr-2" />
+                                            Wijzigingen Opslaan
+                                        </>
+                                    )}
                                 </Button>
                             </motion.div>
                         </div>

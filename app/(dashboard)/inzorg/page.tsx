@@ -1,5 +1,6 @@
 "use client";
 
+import withAuth from "@/common/hocs/with-auth";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -46,7 +47,6 @@ import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { EmptyState, LoadingState, ErrorState } from "@/components/ui/list-states";
 import { PaginationFooter } from "@/components/ui/pagination-footer";
-import { getInCareClients } from "@/lib/services/in-care";
 import {
   InCareClient,
   CareType,
@@ -62,7 +62,9 @@ import {
   getCareEndStatus,
   usesWeeks,
   usesHours,
+  InCareStats,
 } from "./types";
+import { getInCareClients, getInCareStats } from "@/lib/services/in-care";
 
 // Icon mapping for care types
 const careTypeIcons: Record<CareType, typeof Shield> = {
@@ -80,7 +82,7 @@ const getDurationColor = (days: number): string => {
   return "text-slate-400";
 };
 
-export default function InZorgPage() {
+function InZorgPage() {
   // API state
   const [clients, setClients] = useState<InCareClient[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -91,6 +93,7 @@ export default function InZorgPage() {
     totalCount: 0,
     totalPages: 0,
   });
+  const [statsData, setStatsData] = useState<InCareStats | null>(null);
 
   // Filter state
   const [searchQuery, setSearchQuery] = useState("");
@@ -122,6 +125,16 @@ export default function InZorgPage() {
     }
   }, [pagination.page, pagination.pageSize, searchQuery, careTypeFilter]);
 
+  // Fetch stats separately
+  const fetchStats = useCallback(async () => {
+    try {
+      const stats = await getInCareStats();
+      setStatsData(stats);
+    } catch (err) {
+      console.error("Failed to fetch in-care stats:", err);
+    }
+  }, []);
+
   // Fetch on mount and when filters change
   useEffect(() => {
     const debounceTimer = setTimeout(() => {
@@ -130,6 +143,10 @@ export default function InZorgPage() {
     return () => clearTimeout(debounceTimer);
   }, [fetchClients]);
 
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
+
   // Reset page when filters change
   useEffect(() => {
     setPagination((prev) => ({ ...prev, page: 1 }));
@@ -137,6 +154,30 @@ export default function InZorgPage() {
 
   // Calculate statistics from current page data
   const stats = useMemo(() => {
+    if (statsData) {
+      return {
+        total: statsData.totalCount,
+        accommodationClients:
+          statsData.countsByCareType.protectedLiving +
+          statsData.countsByCareType.semiIndependentLiving +
+          statsData.countsByCareType.independentAssistedLiving,
+        ambulatoryClients: statsData.countsByCareType.ambulatoryCare,
+        avgWeeks: 0, // Not provided by API explicitly, could calculate or remove
+        avgHours: 0, // Not provided by API explicitly
+        averageDays: Math.round(statsData.averageDaysInCare),
+        totalWeeks: 0,
+        totalHours: 0,
+        endingSoon: 0, // Not provided by API
+        expired: 0, // Not provided by API
+        byCareType: {
+          protected_living: statsData.countsByCareType.protectedLiving,
+          semi_independent_living: statsData.countsByCareType.semiIndependentLiving,
+          independent_assisted_living: statsData.countsByCareType.independentAssistedLiving,
+          ambulatory_care: statsData.countsByCareType.ambulatoryCare,
+        }
+      };
+    }
+
     const accommodationClients = clients.filter((c) => usesWeeks(c.careType));
     const ambulatoryClients = clients.filter((c) => usesHours(c.careType));
 
@@ -182,13 +223,14 @@ export default function InZorgPage() {
       ambulatoryClients: ambulatoryClients.length,
       avgWeeks,
       avgHours,
+      averageDays: 0,
       totalWeeks,
       totalHours,
       endingSoon,
       expired,
       byCareType,
     };
-  }, [clients, pagination.totalCount]);
+  }, [clients, pagination.totalCount, statsData]);
 
   const handlePageChange = (newPage: number) => {
     setPagination((prev) => ({ ...prev, page: newPage }));
@@ -274,87 +316,84 @@ export default function InZorgPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+        className="grid grid-cols-1 md:grid-cols-3 gap-4"
       >
         <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">Totaal in Zorg</p>
-                <p className="text-3xl font-bold text-white mt-2">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs text-slate-400 truncate">Totaal</p>
+                <p className="text-2xl font-bold text-white mt-1">
                   {stats.total}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  {clients.length} weergegeven
+                <p className="text-[10px] text-slate-500 truncate">
+                  In zorg
                 </p>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
-                <Users className="h-6 w-6 text-blue-400" />
+              <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20 flex-shrink-0">
+                <Users className="h-4 w-4 text-blue-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">Woonbegeleiding</p>
-                <p className="text-3xl font-bold text-white mt-2">
-                  {stats.accommodationClients}
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs text-slate-400 truncate">Zorgduur</p>
+                <p className="text-2xl font-bold text-white mt-1">
+                  {stats.averageDays}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  Gem. {stats.avgWeeks} weken
-                </p>
-              </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-purple-500/20 to-pink-500/20">
-                <Home className="h-6 w-6 text-purple-400" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">Ambulante Zorg</p>
-                <p className="text-3xl font-bold text-white mt-2">
-                  {stats.ambulatoryClients}
-                </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  Gem. {stats.avgHours} uren gebruikt
+                <p className="text-[10px] text-slate-500 truncate">
+                  Gem. dagen
                 </p>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20">
-                <Stethoscope className="h-6 w-6 text-amber-400" />
+              <div className="p-2 rounded-lg bg-gradient-to-r from-green-500/20 to-emerald-500/20 flex-shrink-0">
+                <Clock className="h-4 w-4 text-green-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-400">Aandacht nodig</p>
-                <div className="flex items-center gap-3 mt-3">
-                  <div className="text-center">
-                    <p className="text-lg font-bold text-amber-400">
-                      {stats.endingSoon}
-                    </p>
-                    <p className="text-xs text-slate-500">Bijna aflopend</p>
+          <CardContent className="p-4">
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-slate-400 font-medium">Verdeling Zorgtypes</p>
+                <Badge variant="outline" className="text-[10px] h-5 border-slate-700 text-slate-400">
+                  {stats.byCareType.protected_living + stats.byCareType.semi_independent_living + stats.byCareType.independent_assisted_living + stats.byCareType.ambulatory_care} totaal
+                </Badge>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                  <div className="flex items-center gap-2">
+                    <Shield className="h-3 w-3 text-purple-400" />
+                    <span className="text-[10px] text-slate-300">Beschermd</span>
                   </div>
-                  <div className="text-center">
-                    <p className="text-lg font-bold text-red-400">
-                      {stats.expired}
-                    </p>
-                    <p className="text-xs text-slate-500">Verlopen</p>
-                  </div>
+                  <span className="text-xs font-bold text-white">{stats.byCareType.protected_living}</span>
                 </div>
-              </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-red-500/20 to-pink-500/20">
-                <AlertCircle className="h-6 w-6 text-red-400" />
+                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                  <div className="flex items-center gap-2">
+                    <Home className="h-3 w-3 text-blue-400" />
+                    <span className="text-[10px] text-slate-300">Semi-zelf.</span>
+                  </div>
+                  <span className="text-xs font-bold text-white">{stats.byCareType.semi_independent_living}</span>
+                </div>
+                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                  <div className="flex items-center gap-2">
+                    <Users className="h-3 w-3 text-emerald-400" />
+                    <span className="text-[10px] text-slate-300">Beg. Zelf.</span>
+                  </div>
+                  <span className="text-xs font-bold text-white">{stats.byCareType.independent_assisted_living}</span>
+                </div>
+                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                  <div className="flex items-center gap-2">
+                    <Stethoscope className="h-3 w-3 text-amber-400" />
+                    <span className="text-[10px] text-slate-300">Ambulant</span>
+                  </div>
+                  <span className="text-xs font-bold text-white">{stats.byCareType.ambulatory_care}</span>
+                </div>
               </div>
             </div>
           </CardContent>
@@ -669,3 +708,5 @@ export default function InZorgPage() {
     </div>
   );
 }
+
+export default withAuth(InZorgPage);

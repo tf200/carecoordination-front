@@ -8,8 +8,10 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useAuth } from "@/components/providers/auth-provider";
 import { AxiosError } from "axios";
+import { useAuth } from "@/hooks/auth/use-auth";
+import { useRouter } from "next/navigation";
+import Routes from "@/common/routes";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -17,8 +19,8 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-
-  const { login } = useAuth();
+  const router = useRouter();
+  const { login } = useAuth({ autoFetch: false });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,8 +28,12 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      await login(email, password);
+      await login({ email, password },{
+        displayProgress:true,
+        displaySuccess:true,
+      });
       // Redirect is handled by the auth provider
+      router.push(Routes.Common.Home);
     } catch (err) {
       const axiosError = err as AxiosError<{ message?: string }>;
       if (axiosError.response?.status === 401) {

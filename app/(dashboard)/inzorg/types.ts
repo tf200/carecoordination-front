@@ -6,6 +6,15 @@ import { CareType, Gender, genderConfig as baseGenderConfig } from "../wachtlijs
 export type { CareType, Gender };
 export { baseGenderConfig as genderConfig };
 
+export interface ClientGoal {
+  id: string;
+  clientId: string;
+  title: string;
+  description?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface InCareClient {
   id: string;
   firstName: string;
@@ -27,6 +36,19 @@ export interface InCareClient {
   weeksInAccommodation: number | null;
   // For ambulatory_care only
   usedAmbulatoryHours: number | null;
+  // Client goals for evaluations
+  goals?: ClientGoal[];
+}
+
+export interface InCareStats {
+  averageDaysInCare: number;
+  countsByCareType: {
+    ambulatoryCare: number;
+    independentAssistedLiving: number;
+    protectedLiving: number;
+    semiIndependentLiving: number;
+  };
+  totalCount: number;
 }
 
 // Configuration objects for UI display

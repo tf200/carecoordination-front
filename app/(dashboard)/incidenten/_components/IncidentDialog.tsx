@@ -50,7 +50,7 @@ import {
 } from "../types";
 
 // Import services
-import { createIncident } from "@/lib/services/incidents";
+import { createIncident, updateIncident, getIncident } from "@/lib/services/incidents";
 import { getInCareClients } from "@/lib/services/in-care";
 import { getLocations } from "@/lib/services/locations";
 import { getEmployees } from "@/lib/services/employees";
@@ -186,6 +186,7 @@ export function IncidentDialog({
   const [locations, setLocations] = useState<Location[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loadingData, setLoadingData] = useState(true);
+  const [fetchingDetails, setFetchingDetails] = useState(false);
 
   // Search states
   const [clientSearch, setClientSearch] = useState("");
@@ -232,8 +233,72 @@ export function IncidentDialog({
   useEffect(() => {
     if (open) {
       loadData();
-      // Reset form when dialog opens
-      if (!incident) {
+      setSuccess(false);
+
+      if (incident) {
+        const fetchDetails = async () => {
+          try {
+            setFetchingDetails(true);
+            const detailedIncident = await getIncident(incident.id);
+
+            form.reset({
+              clientId: detailedIncident.clientId,
+              coordinatorId: detailedIncident.coordinatorId,
+              locationId: detailedIncident.locationId,
+              // Parse date - handle both ISO format and YYYY-MM-DD
+              incidentDate: detailedIncident.incidentDate?.includes('T')
+                ? detailedIncident.incidentDate.split('T')[0]
+                : detailedIncident.incidentDate,
+              // Format time to HH:MM (remove seconds if present)
+              incidentTime: detailedIncident.incidentTime?.slice(0, 5) || "",
+              incidentType: detailedIncident.incidentType as any,
+              incidentSeverity: detailedIncident.incidentSeverity as any,
+              incidentDescription: detailedIncident.incidentDescription,
+              actionTaken: detailedIncident.actionTaken,
+              otherParties: detailedIncident.otherParties || "",
+              status: detailedIncident.status as any,
+            });
+
+            // Set selected client for UI display
+            const client = clients.find(c => c.id === detailedIncident.clientId);
+            if (client) {
+              setSelectedClient(client);
+              setClientSearch(getFullName(client));
+            } else if (detailedIncident.clientFirstName && detailedIncident.clientLastName) {
+              // Fallback if client list isn't fully loaded or client not found, mock a client obj for display
+              setSelectedClient({
+                id: detailedIncident.clientId,
+                firstName: detailedIncident.clientFirstName,
+                lastName: detailedIncident.clientLastName,
+                locationName: detailedIncident.locationName,
+                // Add other required fields with dummy values if needed or make types optional
+                locationId: detailedIncident.locationId,
+                coordinatorId: detailedIncident.coordinatorId,
+                dateOfBirth: "",
+                careType: "",
+                status: "active"
+              } as any);
+              setClientSearch(`${detailedIncident.clientFirstName} ${detailedIncident.clientLastName}`);
+            }
+
+          } catch (error) {
+            console.error("Error fetching incident details:", error);
+            enqueueSnackbar("Kon incident details niet ophalen", { variant: "error" });
+          } finally {
+            setFetchingDetails(false);
+          }
+        };
+
+        if (clients.length > 0) {
+          fetchDetails();
+        } else {
+          // Wait for clients to load? create dependency or just run it?
+          // loadData is async. fetchDetails depends on 'clients' for perfect mapping but we can fetch incident concurrently.
+          // We can run fetchDetails independent of loadData, but proper client mapping requires clients list.
+          // But we can trigger it. 
+          fetchDetails();
+        }
+      } else {
         form.reset({
           clientId: "",
           coordinatorId: "",
@@ -273,19 +338,37 @@ export function IncidentDialog({
     try {
       setIsSubmitting(true);
 
-      await createIncident({
-        clientId: values.clientId,
-        coordinatorId: values.coordinatorId,
-        locationId: values.locationId,
-        incidentDate: values.incidentDate,
-        incidentTime: values.incidentTime,
-        incidentType: values.incidentType,
-        incidentSeverity: values.incidentSeverity,
-        incidentDescription: values.incidentDescription,
-        actionTaken: values.actionTaken,
-        otherParties: values.otherParties || undefined,
-        status: values.status,
-      });
+      if (incident) {
+        // Ensure time is in HH:MM format
+        const formattedTime = values.incidentTime.slice(0, 5);
+
+        await updateIncident(incident.id, {
+          coordinatorId: values.coordinatorId,
+          locationId: values.locationId,
+          incidentDate: values.incidentDate,
+          incidentTime: formattedTime,
+          incidentType: values.incidentType,
+          incidentSeverity: values.incidentSeverity,
+          incidentDescription: values.incidentDescription,
+          actionTaken: values.actionTaken,
+          otherParties: values.otherParties || undefined,
+          status: values.status,
+        });
+      } else {
+        await createIncident({
+          clientId: values.clientId,
+          coordinatorId: values.coordinatorId,
+          locationId: values.locationId,
+          incidentDate: values.incidentDate,
+          incidentTime: values.incidentTime,
+          incidentType: values.incidentType,
+          incidentSeverity: values.incidentSeverity,
+          incidentDescription: values.incidentDescription,
+          actionTaken: values.actionTaken,
+          otherParties: values.otherParties || undefined,
+          status: values.status,
+        });
+      }
 
       setSuccess(true);
       setTimeout(() => {
@@ -372,7 +455,7 @@ export function IncidentDialog({
 
               <Separator className="bg-slate-800" />
 
-              {loadingData ? (
+              {loadingData || fetchingDetails ? (
                 <div className="py-12 text-center">
                   <Loader2 className="h-8 w-8 text-orange-400 animate-spin mx-auto mb-4" />
                   <p className="text-slate-400">Gegevens laden...</p>

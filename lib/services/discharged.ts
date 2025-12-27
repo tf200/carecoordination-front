@@ -1,6 +1,7 @@
-import api from '@/lib/api';
+import api from '@/common/api/axios';
 import { PaginatedResponse, PaginationParams } from '@/lib/types/api';
-import { DischargedClient, DischargeStatus, DischargeReason } from '@/lib/types/discharged';
+import { ApiResponse } from '@/common/types/api';
+import { DischargedClient, DischargeStatus, DischargeReason, DischargeStats } from '@/lib/types/discharged';
 
 /**
  * Parameters for listing discharged clients
@@ -17,11 +18,14 @@ export interface DischargedClientsParams extends PaginationParams {
 export async function getDischargedClients(
   params?: DischargedClientsParams
 ): Promise<PaginatedResponse<DischargedClient>> {
-  const response = await api.get<PaginatedResponse<DischargedClient>>(
+  const response = await api.get<ApiResponse<PaginatedResponse<DischargedClient>>>(
     '/clients/discharged',
     { params }
   );
-  return response.data;
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.message || "Failed to fetch discharged clients");
+  }
+  return response.data.data;
 }
 
 /**
@@ -42,7 +46,10 @@ export async function startDischarge(
   clientId: string,
   request: StartDischargeRequest
 ): Promise<void> {
-  await api.post(`/clients/${clientId}/start-discharge`, request);
+  const response = await api.post<ApiResponse<void>>(`/clients/${clientId}/start-discharge`, request);
+  if (!response.data.success) {
+    throw new Error(response.data.message || "Failed to start discharge");
+  }
 }
 
 /**
@@ -64,5 +71,19 @@ export async function completeDischarge(
   clientId: string,
   request: CompleteDischargeRequest
 ): Promise<void> {
-  await api.post(`/clients/${clientId}/complete-discharge`, request);
+  const response = await api.post<ApiResponse<void>>(`/clients/${clientId}/complete-discharge`, request);
+  if (!response.data.success) {
+    throw new Error(response.data.message || "Failed to complete discharge");
+  }
+}
+/**
+ * Get discharge statistics
+ * @returns Statistics about discharged clients
+ */
+export async function getDischargeStats(): Promise<DischargeStats> {
+  const response = await api.get<ApiResponse<DischargeStats>>('/clients/discharged/stats');
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.message || "Failed to fetch discharge stats");
+  }
+  return response.data.data;
 }

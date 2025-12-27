@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
     Shield,
@@ -10,6 +10,7 @@ import {
     Users,
     Key,
     Sparkles,
+    Loader2
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -29,238 +30,218 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { RoleCard, Role } from "./_components/role-card";
+import { RoleCard, Role as UIRole } from "./_components/role-card";
 import { RoleFormDrawer } from "./_components/role-form-drawer";
-import { PermissionCategory } from "./_components/permission-selector";
+import { PermissionCategory, Permission as UIPermission } from "./_components/permission-selector";
+import {
+    getRoles,
+    deleteRole,
+    getPermissions,
+    createRole,
+    updateRole,
+    getRolePermissions,
+    getRole,
+    addRolePermissions,
+    removeRolePermission
+} from "@/lib/services/roles";
+import { Role } from "@/lib/types/roles";
 
-// ============ MOCK DATA ============
-const mockRoles: Role[] = [
-    {
-        id: "1",
-        name: "Administrator",
-        description:
-            "Volledige toegang tot alle systeemfuncties. Kan gebruikers, rollen en permissies beheren.",
-        permissionCount: 24,
-        userCount: 2,
-        type: "system",
-        color: "bg-purple-500",
-    },
-    {
-        id: "2",
-        name: "Zorgcoördinator",
-        description:
-            "Beheert cliënten door het hele zorgtraject. Kan intakes, wachtlijst en in-zorg cliënten beheren.",
-        permissionCount: 18,
-        userCount: 8,
-        type: "custom",
-        color: "bg-blue-500",
-    },
-    {
-        id: "3",
-        name: "Medewerker",
-        description:
-            "Basis toegang voor dagelijkse werkzaamheden. Kan cliëntgegevens bekijken en beperkte wijzigingen maken.",
-        permissionCount: 12,
-        userCount: 15,
-        type: "custom",
-        color: "bg-emerald-500",
-    },
-    {
-        id: "4",
-        name: "Rapportage Viewer",
-        description:
-            "Alleen-lezen toegang tot rapporten en statistieken. Geen toegang tot cliëntgegevens.",
-        permissionCount: 4,
-        userCount: 5,
-        type: "custom",
-        color: "bg-amber-500",
-    },
-    {
-        id: "5",
-        name: "Gast",
-        description: "Minimale toegang voor externe gebruikers. Alleen dashboard zichtbaar.",
-        permissionCount: 2,
-        userCount: 3,
-        type: "system",
-        color: "bg-slate-500",
-    },
-];
-
-const mockPermissionCategories: PermissionCategory[] = [
-    {
-        name: "Cliënten",
-        icon: "users",
-        permissions: [
-            {
-                id: "clients:read",
-                name: "Cliënten bekijken",
-                description: "Bekijk cliëntgegevens en dossiers",
-                category: "Cliënten",
-            },
-            {
-                id: "clients:create",
-                name: "Cliënten aanmaken",
-                description: "Nieuwe cliënten registreren in het systeem",
-                category: "Cliënten",
-            },
-            {
-                id: "clients:update",
-                name: "Cliënten bewerken",
-                description: "Cliëntgegevens wijzigen en bijwerken",
-                category: "Cliënten",
-            },
-            {
-                id: "clients:delete",
-                name: "Cliënten verwijderen",
-                description: "Cliënten permanent uit het systeem verwijderen",
-                category: "Cliënten",
-            },
-        ],
-    },
-    {
-        name: "Intakes",
-        icon: "clipboard",
-        permissions: [
-            {
-                id: "intakes:read",
-                name: "Intakes bekijken",
-                description: "Bekijk intake formulieren en statussen",
-                category: "Intakes",
-            },
-            {
-                id: "intakes:create",
-                name: "Intakes starten",
-                description: "Nieuwe intake processen opstarten",
-                category: "Intakes",
-            },
-            {
-                id: "intakes:manage",
-                name: "Intakes beheren",
-                description: "Volledige controle over intake processen",
-                category: "Intakes",
-            },
-        ],
-    },
-    {
-        name: "Wachtlijst",
-        icon: "clock",
-        permissions: [
-            {
-                id: "waitlist:read",
-                name: "Wachtlijst bekijken",
-                description: "Bekijk cliënten op de wachtlijst",
-                category: "Wachtlijst",
-            },
-            {
-                id: "waitlist:manage",
-                name: "Wachtlijst beheren",
-                description: "Cliënten toevoegen, verplaatsen en verwijderen van wachtlijst",
-                category: "Wachtlijst",
-            },
-        ],
-    },
-    {
-        name: "Rapportages",
-        icon: "chart",
-        permissions: [
-            {
-                id: "reports:view",
-                name: "Rapporten bekijken",
-                description: "Toegang tot rapportages en statistieken",
-                category: "Rapportages",
-            },
-            {
-                id: "reports:export",
-                name: "Rapporten exporteren",
-                description: "Exporteer rapporten naar Excel of PDF",
-                category: "Rapportages",
-            },
-            {
-                id: "reports:create",
-                name: "Rapporten maken",
-                description: "Maak aangepaste rapportages",
-                category: "Rapportages",
-            },
-        ],
-    },
-    {
-        name: "Beheer",
-        icon: "settings",
-        permissions: [
-            {
-                id: "admin:users",
-                name: "Gebruikers beheren",
-                description: "Gebruikersaccounts aanmaken en beheren",
-                category: "Beheer",
-            },
-            {
-                id: "admin:roles",
-                name: "Rollen beheren",
-                description: "Rollen en permissies configureren",
-                category: "Beheer",
-            },
-            {
-                id: "admin:settings",
-                name: "Systeem instellingen",
-                description: "Systeembrede instellingen wijzigen",
-                category: "Beheer",
-            },
-        ],
-    },
-];
-
-// ============ COMPONENT ============
 export default function RolesPage() {
     const [searchQuery, setSearchQuery] = useState("");
     const [typeFilter, setTypeFilter] = useState<string>("all");
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-    const [selectedRole, setSelectedRole] = useState<Role | null>(null);
-    const [deleteConfirmRole, setDeleteConfirmRole] = useState<Role | null>(null);
+    const [selectedRole, setSelectedRole] = useState<UIRole | null>(null);
+    const [deleteConfirmRole, setDeleteConfirmRole] = useState<UIRole | null>(null);
+    const [rolePermissions, setRolePermissions] = useState<string[]>([]); // IDs for editing
 
-    // Filter roles
-    const filteredRoles = mockRoles.filter((role) => {
-        const matchesSearch =
-            role.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            role.description.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchesType = typeFilter === "all" || role.type === typeFilter;
-        return matchesSearch && matchesType;
+    // API State
+    const [roles, setRoles] = useState<Role[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [permissionCategories, setPermissionCategories] = useState<PermissionCategory[]>([]);
+
+    // Fetch Roles
+    const fetchRoles = useCallback(async () => {
+        setIsLoading(true);
+        try {
+            const response = await getRoles({
+                page: 1,
+                page_size: 100, // Fetch all for now or implement pagination if UI supports it
+                search: searchQuery || undefined
+            });
+            setRoles(response.data || []);
+        } catch (error) {
+            console.error("Failed to fetch roles:", error);
+        } finally {
+            setIsLoading(false);
+        }
+    }, [searchQuery]);
+
+    // Fetch Permissions and Group them
+    const fetchAllPermissions = useCallback(async () => {
+        try {
+            // Fetch all permissions (assuming max 200 for now, or need loop)
+            const response = await getPermissions({ page: 1, page_size: 200 });
+            const allPerms = response.data || [];
+
+            // Group by resource
+            const groups: { [key: string]: UIPermission[] } = {};
+            allPerms.forEach(p => {
+                const category = p.resource || "Overig";
+                if (!groups[category]) groups[category] = [];
+                // API might return different fields, ensure we map correctly
+                // Swagger said: action, description, id, resource
+                groups[category].push({
+                    id: p.id,
+                    name: p.description || p.action, // Fallback if description missing
+                    description: p.description || p.action, // Ensure description is set
+                    category: category
+                });
+            });
+
+            // Convert to PermissionCategory[]
+            const categories: PermissionCategory[] = Object.keys(groups).map(key => ({
+                name: key.charAt(0).toUpperCase() + key.slice(1),
+                icon: "shield", // Default icon
+                permissions: groups[key]
+            }));
+
+            setPermissionCategories(categories);
+        } catch (error) {
+            console.error("Failed to fetch permissions:", error);
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchRoles();
+    }, [fetchRoles]);
+
+    useEffect(() => {
+        fetchAllPermissions();
+    }, [fetchAllPermissions]);
+
+    // Map API Role to UI Role
+    const mapToUIRole = (apiRole: Role): UIRole => {
+        // Simple logic to determine system roles, can be enhanced
+        const isSystem = ["admin", "administrator", "systeeem", "system"].includes(apiRole.name?.toLowerCase());
+        return {
+            id: apiRole.id,
+            name: apiRole.name,
+            description: apiRole.description,
+            permissionCount: apiRole.permissionCount || 0,
+            userCount: apiRole.userCount || 0,
+            type: isSystem ? "system" : "custom",
+            color: isSystem ? "bg-purple-500" : "bg-emerald-500"
+        };
+    };
+
+    const uiRoles = roles.map(mapToUIRole).filter(role => {
+        if (typeFilter === "all") return true;
+        return role.type === typeFilter;
     });
 
     // Stats
     const stats = {
-        total: mockRoles.length,
-        systemRoles: mockRoles.filter((r) => r.type === "system").length,
-        customRoles: mockRoles.filter((r) => r.type === "custom").length,
-        totalUsers: mockRoles.reduce((sum, r) => sum + r.userCount, 0),
+        total: roles.length,
+        systemRoles: uiRoles.filter(r => r.type === "system").length,
+        customRoles: uiRoles.filter(r => r.type === "custom").length,
+        totalUsers: roles.reduce((sum, r) => sum + (r.userCount || 0), 0),
     };
 
-    const handleEdit = (role: Role) => {
-        setSelectedRole(role);
-        setIsDrawerOpen(true);
+    const handleEdit = async (role: UIRole) => {
+        setIsLoading(true); // Show global loading or just wait
+        try {
+            // Fetch fresh data concurrently
+            const [freshRole, perms] = await Promise.all([
+                getRole(role.id),
+                getRolePermissions(role.id)
+            ]);
+
+            // Map fresh role to UI role (preserving the calculated type/color from list logic if needed, 
+            // but freshRole has the latest name/desc)
+            const uiRole = mapToUIRole(freshRole);
+
+            setSelectedRole(uiRole);
+            setRolePermissions(perms.map(p => p.id));
+            setIsDrawerOpen(true);
+        } catch (error) {
+            console.error("Failed to fetch role details:", error);
+            // Fallback to existing data if fetch fails? Or show error.
+            // Using list data as fallback but alerting user
+            setSelectedRole(role);
+            setRolePermissions([]);
+            setIsDrawerOpen(true);
+        } finally {
+            setIsLoading(false);
+        }
     };
 
-    const handleDelete = (role: Role) => {
+    const handleDelete = (role: UIRole) => {
         setDeleteConfirmRole(role);
     };
 
-    const confirmDelete = () => {
-        // In real app, this would call API
-        console.log("Deleting role:", deleteConfirmRole?.name);
-        setDeleteConfirmRole(null);
+    const confirmDelete = async () => {
+        if (!deleteConfirmRole) return;
+        try {
+            await deleteRole(deleteConfirmRole.id);
+            fetchRoles();
+            setDeleteConfirmRole(null);
+        } catch (error) {
+            console.error("Failed to delete role:", error);
+        }
     };
 
     const handleCreateNew = () => {
         setSelectedRole(null);
+        setRolePermissions([]);
         setIsDrawerOpen(true);
     };
 
-    const handleSaveRole = (data: {
+    const handleSaveRole = async (data: {
         name: string;
         description: string;
         permissions: string[];
     }) => {
-        console.log("Saving role:", data);
-        // In real app, this would call API
+        try {
+            if (selectedRole) {
+                // Update Role Metadata
+                await updateRole(selectedRole.id, {
+                    name: data.name,
+                    description: data.description,
+                    permissionIds: data.permissions // Pass just in case API supports it
+                });
+
+                // Sync Permissions
+                const oldPerms = rolePermissions;
+                const newPerms = data.permissions;
+
+                const added = newPerms.filter(id => !oldPerms.includes(id));
+                const removed = oldPerms.filter(id => !newPerms.includes(id));
+
+                if (added.length > 0) {
+                    await addRolePermissions(selectedRole.id, added);
+                }
+
+                if (removed.length > 0) {
+                    // Sequentially remove permissions (API likely takes one at a time)
+                    for (const permId of removed) {
+                        await removeRolePermission(selectedRole.id, permId);
+                    }
+                }
+            } else {
+                // Create
+                const newRole = await createRole({
+                    name: data.name,
+                    description: data.description,
+                    permissionIds: data.permissions
+                });
+                // If createRole doesn't assign permissions (some APIs don't), we might need to add them here.
+                // Assuming createRole handles it for now.
+            }
+            fetchRoles();
+            setIsDrawerOpen(false);
+        } catch (error) {
+            console.error("Failed to save role:", error);
+        }
     };
 
     return (
@@ -360,44 +341,14 @@ export default function RolesPage() {
                 </Card>
             </motion.div>
 
-            {/* Search and Filters */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="flex flex-col md:flex-row gap-4"
-            >
-                <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                    <Input
-                        placeholder="Zoek op rolnaam of beschrijving..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
-                    />
-                </div>
-                <Select value={typeFilter} onValueChange={setTypeFilter}>
-                    <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
-                        <Filter className="h-4 w-4 mr-2" />
-                        <SelectValue placeholder="Type rol" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-700">
-                        <SelectItem value="all" className="text-white hover:bg-slate-800">
-                            Alle types
-                        </SelectItem>
-                        <SelectItem value="system" className="text-white hover:bg-slate-800">
-                            Systeemrollen
-                        </SelectItem>
-                        <SelectItem value="custom" className="text-white hover:bg-slate-800">
-                            Aangepaste rollen
-                        </SelectItem>
-                    </SelectContent>
-                </Select>
-            </motion.div>
-
             {/* Roles List */}
             <div className="space-y-4">
-                {filteredRoles.length === 0 ? (
+                {isLoading ? (
+                    <div className="flex items-center justify-center py-12">
+                        <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
+                        <span className="ml-2 text-slate-400">Rollen laden...</span>
+                    </div>
+                ) : uiRoles.length === 0 ? (
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -412,7 +363,7 @@ export default function RolesPage() {
                         </p>
                     </motion.div>
                 ) : (
-                    filteredRoles.map((role, index) => (
+                    uiRoles.map((role, index) => (
                         <RoleCard
                             key={role.id}
                             role={role}
@@ -429,7 +380,8 @@ export default function RolesPage() {
                 isOpen={isDrawerOpen}
                 onClose={() => setIsDrawerOpen(false)}
                 role={selectedRole}
-                permissionCategories={mockPermissionCategories}
+                initialPermissions={rolePermissions}
+                permissionCategories={permissionCategories}
                 onSave={handleSaveRole}
             />
 

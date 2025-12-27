@@ -38,16 +38,19 @@ import {
   Check,
   FileText,
   Loader2,
+  Plus,
+  X,
+  Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getLocations } from "@/lib/services/locations";
 import { getRegistrations } from "@/lib/services/registrations";
 import { getEmployees } from "@/lib/services/employees";
-import { createIntake } from "@/lib/services/intakes";
+import { createIntake, updateIntake, getIntake } from "@/lib/services/intakes";
 import { Location } from "@/lib/types/locations";
 import { Registration } from "@/lib/types/registrations";
 import { Employee } from "@/lib/types/employees";
-import { CreateIntakeRequest, Intake } from "../types";
+import { CreateIntakeRequest, Intake, GoalDTO } from "../types";
 
 interface IntakeDialogProps {
   open: boolean;
@@ -63,6 +66,8 @@ export function IntakeDialog({
   onSuccess,
 }: IntakeDialogProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const isEditMode = !!intake;
 
   // Form state
   const [formData, setFormData] = useState<Partial<CreateIntakeRequest>>({
@@ -74,7 +79,7 @@ export function IntakeDialog({
     mainProvider: "",
     familySituation: "",
     focusAreas: "",
-    goals: "",
+    goals: [],
     limitations: "",
     notes: "",
   });
@@ -166,7 +171,7 @@ export function IntakeDialog({
     return () => clearTimeout(timer);
   }, [coordinatorSearch, coordinatorOpen, fetchCoordinators]);
 
-  // Reset form when dialog opens/closes
+  // Reset form when dialog opens/closes or load existing intake data
   useEffect(() => {
     if (!open) {
       setFormData({
@@ -178,46 +183,102 @@ export function IntakeDialog({
         mainProvider: "",
         familySituation: "",
         focusAreas: "",
-        goals: "",
+        goals: [],
         limitations: "",
         notes: "",
       });
       setSelectedLocation(null);
       setSelectedRegistration(null);
       setSelectedCoordinator(null);
+    } else if (intake) {
+      // Load existing intake data for editing
+      setIsLoading(true);
+      getIntake(intake.id)
+        .then((data) => {
+          setFormData({
+            registrationFormId: data.registrationFormId,
+            intakeDate: data.intakeDate?.split('T')[0] || "",
+            intakeTime: data.intakeTime || "09:00",
+            locationId: data.locationId,
+            coordinatorId: data.coordinatorId,
+            mainProvider: data.mainProvider || "",
+            familySituation: data.familySituation || "",
+            focusAreas: data.focusAreas || "",
+            goals: data.goals || [],
+            limitations: data.limitations || "",
+            notes: data.notes || "",
+          });
+          // Set selected values for display
+          setSelectedLocation({ id: data.locationId, name: data.locationName } as Location);
+          setSelectedCoordinator({
+            id: data.coordinatorId,
+            firstName: data.coordinatorFirstName,
+            lastName: data.coordinatorLastName,
+          } as Employee);
+        })
+        .catch((err) => {
+          console.error("Failed to load intake:", err);
+          alert("Kon intake gegevens niet laden");
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
     }
-  }, [open]);
+  }, [open, intake]);
 
   const handleSubmit = async () => {
     // Validation
-    if (!formData.registrationFormId || !formData.locationId || !formData.coordinatorId ||
+    if (!formData.locationId || !formData.coordinatorId ||
       !formData.intakeDate || !formData.intakeTime) {
       alert("Vul alle verplichte velden in");
+      return;
+    }
+
+    // For create mode, registrationFormId is required
+    if (!isEditMode && !formData.registrationFormId) {
+      alert("Selecteer een aanmelding");
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      await createIntake({
-        registrationFormId: formData.registrationFormId!,
-        intakeDate: formData.intakeDate!,
-        intakeTime: formData.intakeTime!,
-        locationId: formData.locationId!,
-        coordinatorId: formData.coordinatorId!,
-        mainProvider: formData.mainProvider || "",
-        familySituation: formData.familySituation || "",
-        focusAreas: formData.focusAreas || "",
-        goals: formData.goals || "",
-        limitations: formData.limitations || "",
-        notes: formData.notes || "",
-      });
+      if (isEditMode && intake) {
+        // Update existing intake
+        await updateIntake(intake.id, {
+          intakeDate: formData.intakeDate!,
+          intakeTime: formData.intakeTime!,
+          locationId: formData.locationId!,
+          coordinatorId: formData.coordinatorId!,
+          mainProvider: formData.mainProvider || "",
+          familySituation: formData.familySituation || "",
+          focusAreas: formData.focusAreas || "",
+          goals: formData.goals || [],
+          limitations: formData.limitations || "",
+          notes: formData.notes || "",
+        });
+      } else {
+        // Create new intake
+        await createIntake({
+          registrationFormId: formData.registrationFormId!,
+          intakeDate: formData.intakeDate!,
+          intakeTime: formData.intakeTime!,
+          locationId: formData.locationId!,
+          coordinatorId: formData.coordinatorId!,
+          mainProvider: formData.mainProvider || "",
+          familySituation: formData.familySituation || "",
+          focusAreas: formData.focusAreas || "",
+          goals: formData.goals || [],
+          limitations: formData.limitations || "",
+          notes: formData.notes || "",
+        });
+      }
 
       onOpenChange(false);
       onSuccess?.();
     } catch (err: any) {
-      console.error("Failed to create intake:", err);
-      alert(err.response?.data?.message || "Kon intake niet aanmaken");
+      console.error(`Failed to ${isEditMode ? 'update' : 'create'} intake:`, err);
+      alert(err.response?.data?.message || `Kon intake niet ${isEditMode ? 'bijwerken' : 'aanmaken'}`);
     } finally {
       setIsSubmitting(false);
     }
@@ -492,7 +553,7 @@ export function IntakeDialog({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-300">Hoofdaanbieder</Label>
+                <Label className="text-slate-300">verwijzer zijn</Label>
                 <Input
                   placeholder="Naam van de hoofdaanbieder..."
                   className="bg-slate-800/50 border-slate-700 text-white"
@@ -534,25 +595,14 @@ export function IntakeDialog({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-slate-300">Doelen</Label>
-                  <Textarea
-                    placeholder="Doelen van de intake..."
-                    className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
-                    value={formData.goals}
-                    onChange={(e) => setFormData(prev => ({ ...prev, goals: e.target.value }))}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-slate-300">Beperkingen</Label>
-                  <Textarea
-                    placeholder="Eventuele beperkingen..."
-                    className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
-                    value={formData.limitations}
-                    onChange={(e) => setFormData(prev => ({ ...prev, limitations: e.target.value }))}
-                  />
-                </div>
+              <div className="space-y-2">
+                <Label className="text-slate-300">Beperkingen</Label>
+                <Textarea
+                  placeholder="Eventuele beperkingen..."
+                  className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                  value={formData.limitations}
+                  onChange={(e) => setFormData(prev => ({ ...prev, limitations: e.target.value }))}
+                />
               </div>
 
               <div className="space-y-2">
@@ -563,6 +613,75 @@ export function IntakeDialog({
                   value={formData.notes}
                   onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
                 />
+              </div>
+            </div>
+
+            <Separator className="bg-slate-800" />
+
+            {/* Doelen Section - Separated and Full Width */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-indigo-500/20">
+                  <Target className="h-5 w-5 text-purple-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-white">Zorgdoelen</h3>
+              </div>
+
+              <div className="space-y-2">
+                <div className="space-y-3">
+                  {(formData.goals || []).map((goal, index) => (
+                    <div key={index} className="p-3 bg-slate-800/30 rounded-lg border border-slate-700 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 space-y-2">
+                          <Input
+                            placeholder={`Doel ${index + 1} titel...`}
+                            className="bg-slate-800/50 border-slate-700 text-white"
+                            value={goal.title || ""}
+                            onChange={(e) => {
+                              const newGoals = [...(formData.goals || [])];
+                              newGoals[index] = { ...newGoals[index], title: e.target.value };
+                              setFormData(prev => ({ ...prev, goals: newGoals }));
+                            }}
+                          />
+                          <Textarea
+                            placeholder="Beschrijving (optioneel)..."
+                            className="min-h-[60px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                            value={goal.description || ""}
+                            onChange={(e) => {
+                              const newGoals = [...(formData.goals || [])];
+                              newGoals[index] = { ...newGoals[index], description: e.target.value };
+                              setFormData(prev => ({ ...prev, goals: newGoals }));
+                            }}
+                          />
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => {
+                            const newGoals = (formData.goals || []).filter((_, i) => i !== index);
+                            setFormData(prev => ({ ...prev, goals: newGoals }));
+                          }}
+                          className="h-9 w-9 text-red-400 hover:text-red-300 hover:bg-red-500/10 shrink-0"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setFormData(prev => ({ ...prev, goals: [...(prev.goals || []), { title: "", description: "" }] }));
+                    }}
+                    className="w-full border-dashed border-slate-700 text-slate-400 hover:text-white hover:border-purple-500"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Doel toevoegen
+                  </Button>
+                </div>
               </div>
             </div>
 

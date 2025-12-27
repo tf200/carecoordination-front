@@ -45,15 +45,15 @@ import {
 const navItems = [
   // { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard", badge: null },
   { icon: Home, label: "Aanmeldingen", href: "/aanmeldingen", badge: "3" },
-  { icon: Users, label: "Capaciteit", href: "/capaciteit", badge: null },
   { icon: FileText, label: "Intake", href: "/intakes", badge: null },
   { icon: Calendar, label: "Wachtlijst", href: "/wachtlijst", badge: null },
-  { icon: Stethoscope, label: "In Zorg", href: "/inzorg", badge: null },
+  { icon: Stethoscope, label: "In Zorg (contracten)", href: "/inzorg", badge: null },
   { icon: ClipboardCheck, label: "Evaluaties", href: "/evaluaties", badge: null },
   { icon: TrendingUp, label: "Doorstroom", href: "/doorstroom", badge: null },
   { icon: DoorOpen, label: "Uitstroom", href: "/uitstroom", badge: null },
-  { icon: AlertTriangle, label: "Incidenten", href: "/incidenten", badge: null },
-  { icon: Building, label: "Hoofdaanbieders", href: "/hoofdaanbieder", badge: null },
+  { icon: AlertTriangle, label: "MIC meldingen (incidenten)", href: "/incidenten", badge: null },
+  { icon: Building, label: "Netwerkpartners (Hoofdaanbieders en verwijzers)", href: "/hoofdaanbieder", badge: null },
+  { icon: Users, label: "Capaciteit", href: "/capaciteit", badge: null },
   // { icon: BarChart, label: "Rapportages", href: "/rapportages", badge: null },
 ];
 

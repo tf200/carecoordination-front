@@ -23,3 +23,9 @@ export interface CreateLocationRequest {
   capacity: number;
   occupied: number;
 }
+
+export interface CapacityStats {
+  capacityUsed: number;
+  freeCapacity: number;
+  totalCapacity: number;
+}

@@ -40,17 +40,7 @@ interface HoofdaanbiederDialogProps {
   onSuccess?: () => void;
 }
 
-// Dummy data for contact persons
-const dummyContactPersons = [
-  "Dr. Sarah van der Berg",
-  "Dr. Mohammed El-Amin",
-  "Drs. Linda Bakker",
-  "Dr. Thomas de Vries",
-  "Anna de Wit",
-  "Mark Smit",
-  "Lisa Jansen",
-  "David Bakker"
-];
+
 
 // Dummy data for specialisms
 const dummySpecialisms = [
@@ -324,26 +314,13 @@ export function HoofdaanbiederDialog({
                           Contactpersoon
                         </div>
                       </Label>
-                      <Select
+                      <Input
                         value={formData.contactpersoon}
-                        onValueChange={(value) => setFormData({ ...formData, contactpersoon: value })}
+                        onChange={(e) => setFormData({ ...formData, contactpersoon: e.target.value })}
+                        placeholder="Naam contactpersoon"
+                        className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11"
                         disabled={isSubmitting}
-                      >
-                        <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
-                          <SelectValue placeholder="Selecteer contactpersoon" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-slate-900 border-slate-800">
-                          {dummyContactPersons.map((person) => (
-                            <SelectItem
-                              key={person}
-                              value={person}
-                              className="text-white hover:bg-slate-800"
-                            >
-                              {person}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      />
                     </div>
                   </div>
 

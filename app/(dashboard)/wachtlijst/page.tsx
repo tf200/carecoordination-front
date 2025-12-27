@@ -1,5 +1,6 @@
 "use client";
 
+import withAuth from "@/common/hocs/with-auth";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -45,9 +46,10 @@ import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { EmptyState, LoadingState, ErrorState } from "@/components/ui/list-states";
 import { PaginationFooter } from "@/components/ui/pagination-footer";
-import { getWaitingListClients } from "@/lib/services/waiting-list";
+import { getWaitingListClients, getWaitingListStats } from "@/lib/services/waiting-list";
 import {
   WaitingListClient,
+  WaitlistStats,
   CareType,
   WaitingListPriority,
   careTypeConfig,
@@ -88,7 +90,7 @@ const getWaitTimeLabel = (days: number): string => {
   return "Korte wachttijd";
 };
 
-export default function WachtlijstPage() {
+function WachtlijstPage() {
   // API state
   const [clients, setClients] = useState<WaitingListClient[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -99,6 +101,7 @@ export default function WachtlijstPage() {
     totalCount: 0,
     totalPages: 0,
   });
+  const [statsData, setStatsData] = useState<WaitlistStats | null>(null);
 
   // Filter state
   const [searchQuery, setSearchQuery] = useState("");
@@ -132,6 +135,17 @@ export default function WachtlijstPage() {
     }
   }, [pagination.page, pagination.pageSize, searchQuery, priorityFilter, careTypeFilter]);
 
+
+  // Fetch stats separately
+  const fetchStats = useCallback(async () => {
+    try {
+      const stats = await getWaitingListStats();
+      setStatsData(stats);
+    } catch (err) {
+      console.error("Failed to fetch waiting list stats:", err);
+    }
+  }, []);
+
   // Fetch on mount and when filters change
   useEffect(() => {
     const debounceTimer = setTimeout(() => {
@@ -140,13 +154,32 @@ export default function WachtlijstPage() {
     return () => clearTimeout(debounceTimer);
   }, [fetchClients]);
 
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
+
   // Reset page when filters change
   useEffect(() => {
     setPagination((prev) => ({ ...prev, page: 1 }));
   }, [searchQuery, priorityFilter, careTypeFilter]);
 
   // Calculate statistics from current page data
+  // Calculate statistics
   const stats = useMemo(() => {
+    if (statsData) {
+      return {
+        total: statsData.totalCount,
+        high: statsData.countsByPriority.high,
+        normal: statsData.countsByPriority.normal,
+        low: statsData.countsByPriority.low,
+        avgWaitDays: statsData.averageDaysWaiting,
+        highPercentage:
+          statsData.totalCount > 0
+            ? Math.round((statsData.countsByPriority.high / statsData.totalCount) * 100)
+            : 0,
+      };
+    }
+
     const high = clients.filter((i) => i.waitingListPriority === "high").length;
     const normal = clients.filter((i) => i.waitingListPriority === "normal").length;
     const low = clients.filter((i) => i.waitingListPriority === "low").length;
@@ -170,7 +203,7 @@ export default function WachtlijstPage() {
           ? Math.round((high / clients.length) * 100)
           : 0,
     };
-  }, [clients, pagination.totalCount]);
+  }, [clients, pagination.totalCount, statsData]);
 
   const handlePageChange = (newPage: number) => {
     setPagination((prev) => ({ ...prev, page: newPage }));
@@ -683,3 +716,5 @@ export default function WachtlijstPage() {
     </div>
   );
 }
+
+export default withAuth(WachtlijstPage);
