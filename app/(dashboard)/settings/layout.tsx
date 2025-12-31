@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 const settingsNav = [
     { icon: Shield, label: "Rollen", href: "/settings/roles" },
     { icon: Key, label: "Permissies", href: "/settings/permissions" },
-    // { icon: Users, label: "Gebruikers", href: "/settings/users" }, // Future
+    { icon: Users, label: "Coördinators", href: "/settings/coordinators" }, // Future
 ];
 
 export default function SettingsLayout({

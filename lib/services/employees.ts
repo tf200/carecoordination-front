@@ -1,7 +1,7 @@
 import api from '@/common/api/axios';
 import { PaginatedResponse } from '@/lib/types/api';
 import { ApiResponse } from '@/common/types/api';
-import { Employee, EmployeeListParams, CreateEmployeeRequest, MyProfileResponse } from '@/lib/types/employees';
+import { Employee, EmployeeListParams, CreateEmployeeRequest, MyProfileResponse, UpdateEmployeeRequest } from '@/lib/types/employees';
 
 /**
  * Get paginated list of employees
@@ -36,6 +36,36 @@ export async function createEmployee(
 }
 
 /**
+ * Get a single employee by ID with all details
+ * @param id - Employee ID
+ * @returns The employee data
+ */
+export async function getEmployeeById(id: string): Promise<Employee> {
+  const response = await api.get<ApiResponse<Employee>>(`/employees/${id}`);
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.message || "Failed to fetch employee");
+  }
+  return response.data.data;
+}
+
+/**
+ * Update an employee
+ * @param id - Employee ID to update
+ * @param data - Updated employee data
+ * @returns The updated employee
+ */
+export async function updateEmployee(
+  id: string,
+  data: UpdateEmployeeRequest
+): Promise<Employee> {
+  const response = await api.put<ApiResponse<Employee>>(`/employees/${id}`, data);
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.message || "Failed to update employee");
+  }
+  return response.data.data;
+}
+
+/**
  * Get the employee profile of the currently authenticated user
  * @returns The logged-in user's employee profile
  */
@@ -45,4 +75,15 @@ export async function getMyProfile(): Promise<MyProfileResponse> {
     throw new Error(response.data.message || "Failed to fetch profile");
   }
   return response.data.data;
+}
+
+/**
+ * Delete an employee
+ * @param id - Employee ID to delete
+ */
+export async function deleteEmployee(id: string): Promise<void> {
+  const response = await api.delete<ApiResponse<null>>(`/employees/${id}`);
+  if (!response.data.success) {
+    throw new Error(response.data.message || "Failed to delete employee");
+  }
 }

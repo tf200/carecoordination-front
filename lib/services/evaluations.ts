@@ -105,6 +105,20 @@ export async function createEvaluation(
 }
 
 /**
+ * Get a specific submitted evaluation
+ */
+export async function getEvaluationById(id: string): Promise<DraftEvaluationDTO> {
+    const response = await api.get<ApiResponse<DraftEvaluationDTO>>(
+        `/evaluations/${id}`
+    );
+
+    if (!response.data.success || !response.data.data) {
+        throw new Error(response.data.message || "Failed to fetch evaluation details");
+    }
+    return response.data.data;
+}
+
+/**
  * Update a submitted evaluation
  */
 export async function updateEvaluation(

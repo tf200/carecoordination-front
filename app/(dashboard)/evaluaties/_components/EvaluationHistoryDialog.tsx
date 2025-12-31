@@ -13,7 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
     History, Calendar, Target, User, CheckCircle, Clock,
-    AlertTriangle, Play, XCircle, Loader2
+    AlertTriangle, Play, XCircle, Loader2, Pencil
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSnackbar } from "notistack";
@@ -35,6 +35,7 @@ interface EvaluationHistoryDialogProps {
     onOpenChange: (open: boolean) => void;
     clientId: string;
     clientName: string;
+    onEdit?: (evaluationId: string) => void;
 }
 
 // Group history items by evaluation
@@ -57,6 +58,7 @@ export function EvaluationHistoryDialog({
     onOpenChange,
     clientId,
     clientName,
+    onEdit,
 }: EvaluationHistoryDialogProps) {
     const { enqueueSnackbar } = useSnackbar();
     const [loading, setLoading] = useState(true);
@@ -187,8 +189,8 @@ export function EvaluationHistoryDialog({
                                     >
                                         {/* Timeline dot */}
                                         <div className={`absolute left-2.5 w-3 h-3 rounded-full ${index === 0
-                                                ? 'bg-gradient-to-r from-purple-500 to-pink-500'
-                                                : 'bg-slate-600'
+                                            ? 'bg-gradient-to-r from-purple-500 to-pink-500'
+                                            : 'bg-slate-600'
                                             }`} />
 
                                         <Card className="bg-slate-800/30 border-slate-700 hover:bg-slate-800/50 transition-colors">
@@ -205,9 +207,25 @@ export function EvaluationHistoryDialog({
                                                             </Badge>
                                                         )}
                                                     </div>
-                                                    <div className="flex items-center gap-2 text-sm text-slate-400">
-                                                        <User className="h-3.5 w-3.5" />
-                                                        <span>{evaluation.coordinatorFirstName} {evaluation.coordinatorLastName}</span>
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="flex items-center gap-2 text-sm text-slate-400">
+                                                            <User className="h-3.5 w-3.5" />
+                                                            <span>{evaluation.coordinatorFirstName} {evaluation.coordinatorLastName}</span>
+                                                        </div>
+                                                        {onEdit && (
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                onClick={() => {
+                                                                    onEdit(evaluation.evaluationId);
+                                                                    onOpenChange(false); // Close history dialog when editing
+                                                                }}
+                                                                className="h-7 w-7 text-slate-400 hover:text-white hover:bg-slate-700 rounded-md ml-2"
+                                                                title="Bewerken"
+                                                            >
+                                                                <Pencil className="h-3.5 w-3.5" />
+                                                            </Button>
+                                                        )}
                                                     </div>
                                                 </div>
                                             </CardHeader>

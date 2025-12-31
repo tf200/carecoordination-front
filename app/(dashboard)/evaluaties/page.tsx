@@ -466,6 +466,8 @@ function EvaluatiesPage() {
     const [selectedClientForHistory, setSelectedClientForHistory] = useState<
         { id: string; name: string } | undefined
     >(undefined);
+    const [editEvaluationId, setEditEvaluationId] = useState<string | undefined>(undefined);
+    const [draftId, setDraftId] = useState<string | undefined>(undefined);
 
     const [completedExpanded, setCompletedExpanded] = useState(true);
     const [draftsExpanded, setDraftsExpanded] = useState(true);
@@ -572,15 +574,26 @@ function EvaluatiesPage() {
     }, [criticalEvaluations, upcomingEvaluations, recentEvaluations]);
 
     const handleStartEvaluation = (evaluation: UpcomingEvaluationDTO) => {
-        setSelectedClientForEval({
-            id: evaluation.id,
-            firstName: evaluation.firstName,
-            lastName: evaluation.lastName,
-        });
-        setCreateDialogOpen(true);
+        if (evaluation.hasDraft && evaluation.draftId) {
+            setDraftId(evaluation.draftId);
+            setSelectedClientForEval({
+                id: evaluation.id,
+                firstName: evaluation.firstName,
+                lastName: evaluation.lastName,
+            });
+            setCreateDialogOpen(true);
+        } else {
+            setSelectedClientForEval({
+                id: evaluation.id,
+                firstName: evaluation.firstName,
+                lastName: evaluation.lastName,
+            });
+            setCreateDialogOpen(true);
+        }
     };
 
     const handleContinueDraft = (draft: DraftEvaluationListItemDTO) => {
+        setDraftId(draft.evaluationId);
         setSelectedClientForEval({
             id: draft.clientId,
             firstName: draft.clientFirstName,
@@ -599,6 +612,11 @@ function EvaluatiesPage() {
 
     const handleExport = (type: "excel" | "pdf") => {
         alert(`${type === "excel" ? "Excel" : "PDF"} export gestart`);
+    };
+
+    const handleEditEvaluation = (evaluationId: string) => {
+        setEditEvaluationId(evaluationId);
+        setCreateDialogOpen(true);
     };
 
     return (
@@ -621,6 +639,8 @@ function EvaluatiesPage() {
                     <Button
                         onClick={() => {
                             setSelectedClientForEval(undefined);
+                            setEditEvaluationId(undefined);
+                            setDraftId(undefined);
                             setCreateDialogOpen(true);
                         }}
                         className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg shadow-purple-900/20 border border-white/10"
@@ -921,23 +941,39 @@ function EvaluatiesPage() {
             </motion.div>
 
             {/* Modals */}
+            {/* Evaluation Create/Edit Dialog */}
             <EvaluationModal
                 open={createDialogOpen}
-                onOpenChange={setCreateDialogOpen}
-                clientFirstName={selectedClientForEval?.firstName || ""}
-                clientLastName={selectedClientForEval?.lastName || ""}
-                clientId={selectedClientForEval?.id || ""}
+                onOpenChange={(open) => {
+                    setCreateDialogOpen(open);
+                    if (!open) {
+                        setEditEvaluationId(undefined);
+                        setDraftId(undefined);
+                        setSelectedClientForEval(undefined);
+                    }
+                }}
+                clientId={selectedClientForEval?.id}
+                clientFirstName={selectedClientForEval?.firstName}
+                clientLastName={selectedClientForEval?.lastName}
+                editEvaluationId={editEvaluationId}
+                draftId={draftId}
                 onSuccess={() => {
                     fetchData();
+                    setEditEvaluationId(undefined);
+                    setDraftId(undefined);
                 }}
             />
 
-            <EvaluationHistoryDialog
-                open={historyDialogOpen}
-                onOpenChange={setHistoryDialogOpen}
-                clientId={selectedClientForHistory?.id || ""}
-                clientName={selectedClientForHistory?.name || ""}
-            />
+            {/* History Dialog */}
+            {selectedClientForHistory && (
+                <EvaluationHistoryDialog
+                    open={historyDialogOpen}
+                    onOpenChange={setHistoryDialogOpen}
+                    clientId={selectedClientForHistory.id}
+                    clientName={selectedClientForHistory.name}
+                    onEdit={handleEditEvaluation}
+                />
+            )}
         </div>
     );
 }

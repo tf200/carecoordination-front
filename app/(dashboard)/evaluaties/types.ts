@@ -30,6 +30,8 @@ export interface UpcomingEvaluationDTO {
   nextEvaluationDate: string;
   evaluationIntervalWeeks: number;
   waitingListPriority?: "low" | "normal" | "high";
+  hasDraft?: boolean;
+  draftId?: string;
 }
 
 export interface GlobalRecentEvaluationDTO {
