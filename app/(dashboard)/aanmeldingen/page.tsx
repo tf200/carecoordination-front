@@ -93,6 +93,13 @@ const careTypes = [
   { label: "Beschermd wonen", icon: Shield, color: "text-purple-500" },
   { label: "Kamertrainingscentrum", icon: BookOpen, color: "text-emerald-500" },
 ];
+
+const CareTypeLabels: Record<string, string> = {
+  protected_living: "Beschermd Wonen",
+  semi_independent_living: "Semi-zelfstandig Wonen",
+  independent_assisted_living: "Begeleid Zelfstandig Wonen",
+  ambulatory_care: "Ambulante Zorg",
+};
 // Helper Functions
 const formatDate = (dateString: string) => {
   const date = new Date(dateString);
@@ -272,6 +279,15 @@ function AanmeldingenPage() {
     }
   };
 
+  // Add near other configs
+  const CareTypeLabels: Record<string, string> = {
+    protected_living: "Beschermd Wonen",
+    semi_independent_living: "Semi-zelfstandig Wonen",
+    independent_assisted_living: "Begeleid Zelfstandig Wonen",
+    ambulatory_care: "Ambulante Zorg",
+  };
+
+  // Update handleExport
   const handleExport = (type: "excel" | "pdf") => {
     const dataToExport = registrations.map((aanmelding) => {
       const statusKey = aanmelding.status as keyof typeof statusConfig;
@@ -282,7 +298,7 @@ function AanmeldingenPage() {
         "Geboortedatum": formatDate(aanmelding.dateOfBirth),
         "Aanmelddatum": formatDate(aanmelding.registrationDate),
         "Status": config?.label ?? aanmelding.status,
-        "Zorgvorm": aanmelding.careType,
+        "Zorgvorm": CareTypeLabels[aanmelding.careType] || aanmelding.careType,
         "Reden": aanmelding.registrationReason,
         "Verwijzer": aanmelding.orgName || "Directe aanmelding",
         "Contactpersoon": aanmelding.orgContactPerson || "-",
@@ -290,6 +306,8 @@ function AanmeldingenPage() {
         "Aantal Bijlagen": aanmelding.numberOfAttachments,
       };
     });
+
+
 
     const filename = `aanmeldingen-export-${new Date().toISOString().split('T')[0]}`;
 
@@ -611,7 +629,7 @@ function AanmeldingenPage() {
                                           Zorgvorm
                                         </p>
                                         <p className="font-semibold text-white truncate">
-                                          {aanmelding.careType}
+                                          {CareTypeLabels[aanmelding.careType] || aanmelding.careType}
                                         </p>
                                       </div>
                                     </div>

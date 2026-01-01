@@ -45,6 +45,11 @@ import { getEmployees, deleteEmployee } from "@/lib/services/employees";
 import { Employee } from "@/lib/types/employees";
 
 // ============ TYPES ============
+const ContractTypeLabels: Record<string, string> = {
+    payroll_service: "Loondienst",
+    self_employed: "ZZP",
+};
+
 export interface Coordinator {
     id: string;
     firstName: string;
@@ -410,7 +415,7 @@ export default function CoordinatorsPage() {
                                                     <td className="p-4">
                                                         <div className="space-y-1">
                                                             <Badge className={`border ${getContractTypeColor(coordinator.contractType)}`}>
-                                                                {coordinator.contractType}
+                                                                {ContractTypeLabels[coordinator.contractType] || coordinator.contractType}
                                                             </Badge>
                                                             {coordinator.hours > 0 && (
                                                                 <p className="text-sm text-slate-400">

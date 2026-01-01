@@ -125,6 +125,7 @@ export const getDaysSinceCreated = (createdAt: string): number => {
 
 export interface MoveClientInCareRequest {
   careStartDate: string;
-  ambulatoryHoursPerWeek?: number;
+  careEndDate?: string;
+  ambulatoryWeeklyHours?: number;
 }
 

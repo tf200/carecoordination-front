@@ -389,8 +389,8 @@ function UitstroomTab() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-xs text-slate-400 truncate">Totaal Uitstroom</p>
-                <p className="text-2xl font-bold text-white mt-1">
+                <p className="text-sm text-slate-400 truncate">Totaal Uitstroom</p>
+                <p className="text-4xl font-bold text-white mt-1">
                   {pagination.totalCount || stats.totaal}
                 </p>
                 <p className="text-[10px] text-slate-500 truncate">
@@ -408,8 +408,8 @@ function UitstroomTab() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-xs text-slate-400 truncate">Gemiddelde Zorgduur</p>
-                <p className="text-2xl font-bold text-white mt-1">
+                <p className="text-sm text-slate-400 truncate">Gemiddelde Zorgduur</p>
+                <p className="text-4xl font-bold text-white mt-1">
                   {stats.averageDays}
                 </p>
                 <p className="text-[10px] text-slate-500 truncate">
@@ -436,16 +436,16 @@ function UitstroomTab() {
                 <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <CheckCircle className="h-3 w-3 text-green-400" />
-                    <span className="text-[10px] text-slate-300">Volgens Plan</span>
+                    <span className="text-xs text-slate-300">Volgens Plan</span>
                   </div>
-                  <span className="text-xs font-bold text-white">{stats.volgensPlan}</span>
+                  <span className="text-lg font-bold text-white">{stats.volgensPlan}</span>
                 </div>
                 <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <AlertTriangle className="h-3 w-3 text-amber-400" />
-                    <span className="text-[10px] text-slate-300">Voortijdig</span>
+                    <span className="text-xs text-slate-300">Voortijdig</span>
                   </div>
-                  <span className="text-xs font-bold text-white">{stats.voortijdig}</span>
+                  <span className="text-lg font-bold text-white">{stats.voortijdig}</span>
                 </div>
               </div>
             </div>
@@ -462,16 +462,16 @@ function UitstroomTab() {
                 <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <Activity className="h-3 w-3 text-blue-400" />
-                    <span className="text-[10px] text-slate-300">Lopend</span>
+                    <span className="text-xs text-slate-300">Lopend</span>
                   </div>
-                  <span className="text-xs font-bold text-white">{stats.countsByStatus?.in_progress || 0}</span>
+                  <span className="text-lg font-bold text-white">{stats.countsByStatus?.in_progress || 0}</span>
                 </div>
                 <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <CheckCircle className="h-3 w-3 text-emerald-400" />
-                    <span className="text-[10px] text-slate-300">Afgerond</span>
+                    <span className="text-xs text-slate-300">Afgerond</span>
                   </div>
-                  <span className="text-xs font-bold text-white">{stats.countsByStatus?.completed || 0}</span>
+                  <span className="text-lg font-bold text-white">{stats.countsByStatus?.completed || 0}</span>
                 </div>
               </div>
             </div>

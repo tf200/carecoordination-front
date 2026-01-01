@@ -715,7 +715,7 @@ function EvaluatiesPage() {
                 <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
                     <CardContent className="p-5">
                         <div className="flex items-center justify-between">
-                            <div><p className="text-xs text-slate-400">Totaal</p><p className="text-2xl font-bold text-white mt-1">{stats.total}</p></div>
+                            <div><p className="text-sm text-slate-400">Totaal</p><p className="text-4xl font-bold text-white mt-1">{stats.total}</p></div>
                             <div className="p-2.5 rounded-xl bg-gradient-to-r from-purple-500/20 to-pink-500/20"><ClipboardCheck className="h-5 w-5 text-purple-400" /></div>
                         </div>
                     </CardContent>
@@ -723,7 +723,7 @@ function EvaluatiesPage() {
                 <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
                     <CardContent className="p-5">
                         <div className="flex items-center justify-between">
-                            <div><p className="text-xs text-slate-400">Voltooid</p><p className="text-2xl font-bold text-emerald-400 mt-1">{stats.upToDate}</p></div>
+                            <div><p className="text-sm text-slate-400">Voltooid</p><p className="text-4xl font-bold text-emerald-400 mt-1">{stats.upToDate}</p></div>
                             <div className="p-2.5 rounded-xl bg-gradient-to-r from-emerald-500/20 to-green-500/20"><CheckCircle2 className="h-5 w-5 text-emerald-400" /></div>
                         </div>
                     </CardContent>
@@ -731,7 +731,7 @@ function EvaluatiesPage() {
                 <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
                     <CardContent className="p-5">
                         <div className="flex items-center justify-between">
-                            <div><p className="text-xs text-slate-400">Binnenkort</p><p className="text-2xl font-bold text-amber-400 mt-1">{stats.dueSoon}</p></div>
+                            <div><p className="text-sm text-slate-400">Binnenkort</p><p className="text-4xl font-bold text-amber-400 mt-1">{stats.dueSoon}</p></div>
                             <div className="p-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20"><Clock className="h-5 w-5 text-amber-400" /></div>
                         </div>
                     </CardContent>
@@ -739,7 +739,7 @@ function EvaluatiesPage() {
                 <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
                     <CardContent className="p-5">
                         <div className="flex items-center justify-between">
-                            <div><p className="text-xs text-slate-400">Kritiek</p><p className="text-2xl font-bold text-red-400 mt-1">{stats.overdue}</p></div>
+                            <div><p className="text-sm text-slate-400">Kritiek</p><p className="text-4xl font-bold text-red-400 mt-1">{stats.overdue}</p></div>
                             <div className="p-2.5 rounded-xl bg-gradient-to-r from-red-500/20 to-pink-500/20"><AlertCircle className="h-5 w-5 text-red-400" /></div>
                         </div>
                     </CardContent>

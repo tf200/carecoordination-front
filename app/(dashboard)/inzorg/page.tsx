@@ -322,8 +322,8 @@ function InZorgPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-xs text-slate-400 truncate">Totaal</p>
-                <p className="text-2xl font-bold text-white mt-1">
+                <p className="text-sm text-slate-400 truncate">Totaal</p>
+                <p className="text-4xl font-bold text-white mt-2">
                   {stats.total}
                 </p>
                 <p className="text-[10px] text-slate-500 truncate">
@@ -341,8 +341,8 @@ function InZorgPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-xs text-slate-400 truncate">Zorgduur</p>
-                <p className="text-2xl font-bold text-white mt-1">
+                <p className="text-sm text-slate-400 truncate">Zorgduur</p>
+                <p className="text-4xl font-bold text-white mt-2">
                   {stats.averageDays}
                 </p>
                 <p className="text-[10px] text-slate-500 truncate">
@@ -369,30 +369,30 @@ function InZorgPage() {
                 <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <Shield className="h-3 w-3 text-purple-400" />
-                    <span className="text-[10px] text-slate-300">Beschermd</span>
+                    <span className="text-xs text-slate-300">Beschermd</span>
                   </div>
-                  <span className="text-xs font-bold text-white">{stats.byCareType.protected_living}</span>
+                  <span className="text-lg font-bold text-white">{stats.byCareType.protected_living}</span>
                 </div>
                 <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <Home className="h-3 w-3 text-blue-400" />
-                    <span className="text-[10px] text-slate-300">Semi-zelf.</span>
+                    <span className="text-xs text-slate-300">Semi-zelf.</span>
                   </div>
-                  <span className="text-xs font-bold text-white">{stats.byCareType.semi_independent_living}</span>
+                  <span className="text-lg font-bold text-white">{stats.byCareType.semi_independent_living}</span>
                 </div>
                 <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <Users className="h-3 w-3 text-emerald-400" />
-                    <span className="text-[10px] text-slate-300">Beg. Zelf.</span>
+                    <span className="text-xs text-slate-300">Beg. Zelf.</span>
                   </div>
-                  <span className="text-xs font-bold text-white">{stats.byCareType.independent_assisted_living}</span>
+                  <span className="text-lg font-bold text-white">{stats.byCareType.independent_assisted_living}</span>
                 </div>
                 <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <Stethoscope className="h-3 w-3 text-amber-400" />
-                    <span className="text-[10px] text-slate-300">Ambulant</span>
+                    <span className="text-xs text-slate-300">Ambulant</span>
                   </div>
-                  <span className="text-xs font-bold text-white">{stats.byCareType.ambulatory_care}</span>
+                  <span className="text-lg font-bold text-white">{stats.byCareType.ambulatory_care}</span>
                 </div>
               </div>
             </div>

@@ -323,8 +323,8 @@ function DoorstroomPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-xs text-slate-400 truncate">Totaal Doorstromen</p>
-                <p className="text-2xl font-bold text-white mt-1">
+                <p className="text-sm text-slate-400 truncate">Totaal Doorstromen</p>
+                <p className="text-4xl font-bold text-white mt-1">
                   {stats.total}
                 </p>
                 <p className="text-[10px] text-slate-500 truncate">
@@ -342,9 +342,9 @@ function DoorstroomPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-xs text-slate-400 truncate">Goedkeuringspercentage</p>
+                <p className="text-sm text-slate-400 truncate">Goedkeuringspercentage</p>
                 <div className="flex items-baseline gap-2 mt-1">
-                  <p className="text-2xl font-bold text-white">
+                  <p className="text-4xl font-bold text-white">
                     {stats.approvalRate}%
                   </p>
                 </div>
@@ -377,23 +377,23 @@ function DoorstroomPage() {
                 <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <Clock className="h-3 w-3 text-amber-400" />
-                    <span className="text-[10px] text-slate-300">Lopend</span>
+                    <span className="text-xs text-slate-300">Lopend</span>
                   </div>
-                  <span className="text-xs font-bold text-white">{stats.pending}</span>
+                  <span className="text-lg font-bold text-white">{stats.pending}</span>
                 </div>
                 <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <CheckCircle className="h-3 w-3 text-green-400" />
-                    <span className="text-[10px] text-slate-300">Voltooid</span>
+                    <span className="text-xs text-slate-300">Voltooid</span>
                   </div>
-                  <span className="text-xs font-bold text-white">{stats.completed}</span>
+                  <span className="text-lg font-bold text-white">{stats.completed}</span>
                 </div>
                 <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <XCircle className="h-3 w-3 text-red-400" />
-                    <span className="text-[10px] text-slate-300">Afgewezen</span>
+                    <span className="text-xs text-slate-300">Afgewezen</span>
                   </div>
-                  <span className="text-xs font-bold text-white">{stats.rejected}</span>
+                  <span className="text-lg font-bold text-white">{stats.rejected}</span>
                 </div>
               </div>
             </div>

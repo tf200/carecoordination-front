@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Dialog,
   DialogContent,
@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -620,40 +621,34 @@ export function IntakeDialog({
 
             {/* Doelen Section - Separated and Full Width */}
             <div className="space-y-4">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-indigo-500/20">
-                  <Target className="h-5 w-5 text-purple-400" />
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-indigo-500/20">
+                    <Target className="h-5 w-5 text-purple-400" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-white">Zorgdoelen</h3>
+                    <p className="text-sm text-slate-400">Definieer de doelen voor deze intake</p>
+                  </div>
                 </div>
-                <h3 className="text-lg font-semibold text-white">Zorgdoelen</h3>
+                <Badge variant="outline" className="border-purple-500/30 text-purple-400 bg-purple-500/10 hidden sm:flex">
+                  {formData.goals?.length || 0} Doelen
+                </Badge>
               </div>
 
-              <div className="space-y-2">
-                <div className="space-y-3">
+              <div className="space-y-3">
+                <AnimatePresence mode="popLayout">
                   {(formData.goals || []).map((goal, index) => (
-                    <div key={index} className="p-3 bg-slate-800/30 rounded-lg border border-slate-700 space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex-1 space-y-2">
-                          <Input
-                            placeholder={`Doel ${index + 1} titel...`}
-                            className="bg-slate-800/50 border-slate-700 text-white"
-                            value={goal.title || ""}
-                            onChange={(e) => {
-                              const newGoals = [...(formData.goals || [])];
-                              newGoals[index] = { ...newGoals[index], title: e.target.value };
-                              setFormData(prev => ({ ...prev, goals: newGoals }));
-                            }}
-                          />
-                          <Textarea
-                            placeholder="Beschrijving (optioneel)..."
-                            className="min-h-[60px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
-                            value={goal.description || ""}
-                            onChange={(e) => {
-                              const newGoals = [...(formData.goals || [])];
-                              newGoals[index] = { ...newGoals[index], description: e.target.value };
-                              setFormData(prev => ({ ...prev, goals: newGoals }));
-                            }}
-                          />
-                        </div>
+                    <motion.div
+                      key={index}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
+                      transition={{ delay: index * 0.05 }}
+                      layout
+                      className="group relative p-4 bg-gradient-to-br from-slate-900/80 to-slate-800/80 rounded-xl border border-slate-700/50 hover:border-purple-500/30 transition-all duration-300 shadow-sm"
+                    >
+                      <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity z-10">
                         <Button
                           type="button"
                           variant="ghost"
@@ -662,26 +657,66 @@ export function IntakeDialog({
                             const newGoals = (formData.goals || []).filter((_, i) => i !== index);
                             setFormData(prev => ({ ...prev, goals: newGoals }));
                           }}
-                          className="h-9 w-9 text-red-400 hover:text-red-300 hover:bg-red-500/10 shrink-0"
+                          className="h-8 w-8 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-full"
                         >
                           <X className="h-4 w-4" />
                         </Button>
                       </div>
-                    </div>
+
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-slate-800 border border-slate-700 text-xs font-medium text-slate-400">
+                            {index + 1}
+                          </span>
+                          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Doelstelling</span>
+                        </div>
+
+                        <div className="grid gap-3 pl-0 sm:pl-9">
+                          <Input
+                            placeholder="Titel van het doel..."
+                            className="bg-slate-950/50 border-slate-800 focus:border-purple-500/50 text-white font-medium hover:bg-slate-900/50 transition-colors"
+                            value={goal.title || ""}
+                            onChange={(e) => {
+                              const newGoals = [...(formData.goals || [])];
+                              newGoals[index] = { ...newGoals[index], title: e.target.value };
+                              setFormData(prev => ({ ...prev, goals: newGoals }));
+                            }}
+                          />
+                          <Textarea
+                            placeholder="Beschrijving en details van het doel..."
+                            className="min-h-[80px] bg-slate-950/50 border-slate-800 focus:border-purple-500/50 text-white placeholder:text-slate-600 resize-none hover:bg-slate-900/50 transition-colors"
+                            value={goal.description || ""}
+                            onChange={(e) => {
+                              const newGoals = [...(formData.goals || [])];
+                              newGoals[index] = { ...newGoals[index], description: e.target.value };
+                              setFormData(prev => ({ ...prev, goals: newGoals }));
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </motion.div>
                   ))}
+                </AnimatePresence>
+
+                <motion.div
+                  layout
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                >
                   <Button
                     type="button"
                     variant="outline"
-                    size="sm"
                     onClick={() => {
                       setFormData(prev => ({ ...prev, goals: [...(prev.goals || []), { title: "", description: "" }] }));
                     }}
-                    className="w-full border-dashed border-slate-700 text-slate-400 hover:text-white hover:border-purple-500"
+                    className="w-full h-12 border-dashed border-slate-700 bg-slate-900/30 text-slate-400 hover:text-purple-400 hover:border-purple-500/50 hover:bg-purple-500/5 transition-all duration-300 group"
                   >
-                    <Plus className="h-4 w-4 mr-2" />
-                    Doel toevoegen
+                    <div className="p-1 rounded-full bg-slate-800 group-hover:bg-purple-500/20 mr-2 transition-colors">
+                      <Plus className="h-4 w-4" />
+                    </div>
+                    Nieuw Doel Toevoegen
                   </Button>
-                </div>
+                </motion.div>
               </div>
             </div>
 

@@ -24,6 +24,7 @@ import {
   User,
   ExternalLink,
   FileUser,
+  UserPlus,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -61,6 +62,7 @@ import {
   formatDate,
   getDaysSinceCreated,
 } from "./types";
+import { MoveToCareDialog } from "./_components/move-to-care-dialog";
 
 // Icon mapping for care types
 const careTypeIcons: Record<CareType, typeof Shield> = {
@@ -101,6 +103,7 @@ function WachtlijstPage() {
     totalCount: 0,
     totalPages: 0,
   });
+  const [moveInCareClient, setMoveInCareClient] = useState<WaitingListClient | null>(null);
   const [statsData, setStatsData] = useState<WaitlistStats | null>(null);
 
   // Filter state
@@ -543,151 +546,162 @@ function WachtlijstPage() {
                         <div className={`w-1.5 ${priorityConf.bgColor}`} />
 
                         {/* Main Content */}
-                        <div className="flex-1 p-6">
-                          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-                            {/* Client Info */}
-                            <div className="flex-1 space-y-4">
+                        <div className="flex-1 p-4">
+                          <div className="flex flex-col lg:flex-row gap-4">
+                            {/* Client Info - Left Column */}
+                            <div className="flex-1 space-y-3">
                               <div className="flex items-start justify-between">
-                                <div className="space-y-3">
+                                <div className="space-y-2 w-full">
                                   <div className="flex items-center gap-3">
-                                    <Avatar className="h-14 w-14 border-2 border-purple-500/30">
+                                    <Avatar className="h-12 w-12 border-2 border-purple-500/30">
                                       <AvatarFallback
-                                        className={`bg-gradient-to-r ${avatarColors[colorIndex]} text-white font-semibold`}
+                                        className={`bg-gradient-to-r ${avatarColors[colorIndex]} text-white font-semibold text-sm`}
                                       >
                                         {initials}
                                       </AvatarFallback>
                                     </Avatar>
                                     <div>
-                                      <div className="flex items-center gap-3 flex-wrap">
-                                        <h3 className="text-xl font-semibold text-white group-hover:text-purple-300 transition-colors">
+                                      <div className="flex items-center gap-2 flex-wrap">
+                                        <h3 className="text-lg font-semibold text-white group-hover:text-purple-300 transition-colors leading-none">
                                           {getFullName(item)}
                                         </h3>
                                         <Badge
                                           variant="outline"
-                                          className={`border ${priorityConf.borderColor} ${priorityConf.color} gap-1.5 px-3 py-1`}
+                                          className={`border ${priorityConf.borderColor} ${priorityConf.color} gap-1 px-2 py-0.5 text-xs h-5`}
                                         >
-                                          <PriorityIcon className="h-3.5 w-3.5" />
+                                          <PriorityIcon className="h-3 w-3" />
                                           {priorityConf.label}
                                         </Badge>
                                         <Badge
                                           variant="outline"
-                                          className="border-slate-700 text-slate-400"
+                                          className="border-slate-700 text-slate-400 text-xs px-2 py-0.5 h-5"
                                         >
                                           {genderConfig[item.gender].label}
                                         </Badge>
                                       </div>
-                                      <div className="flex items-center gap-4 mt-2 text-sm text-slate-400">
-                                        <div className="flex items-center gap-1">
-                                          <FileUser className="h-3.5 w-3.5" />
-                                          BSN: {item.bsn}
+
+                                      <div className="flex items-center gap-3 mt-1.5 flex-wrap">
+                                        <div className="flex items-center gap-1 text-xs text-slate-400">
+                                          <FileUser className="h-3 w-3" />
+                                          <span className="tabular-nums">{item.bsn}</span>
                                         </div>
-                                        <div className="flex items-center gap-1">
-                                          <Calendar className="h-3.5 w-3.5" />
+                                        <div className="flex items-center gap-1 text-xs text-slate-400">
+                                          <Calendar className="h-3 w-3" />
                                           {formatDate(item.dateOfBirth)}
                                         </div>
+                                        <div className="w-px h-3 bg-slate-700 mx-1" />
                                         <Badge
-                                          className={`${getWaitTimeColor(waitDays)} bg-transparent border border-current px-2 py-0.5`}
+                                          className={`${careTypeConf.bgColor} ${careTypeConf.color} gap-1 px-2 py-0 text-[10px] h-5`}
                                         >
-                                          {waitDays} dagen wachtend
-                                        </Badge>
-                                      </div>
-                                      <div className="flex items-center gap-2 mt-2 flex-wrap">
-                                        <Badge
-                                          className={`${careTypeConf.bgColor} ${careTypeConf.color} gap-1.5`}
-                                        >
-                                          <CareTypeIcon className="h-3.5 w-3.5" />
+                                          <CareTypeIcon className="h-3 w-3" />
                                           {careTypeConf.label}
                                         </Badge>
-                                        <Badge
-                                          variant="outline"
-                                          className="border-slate-700 text-slate-400 gap-1.5"
-                                        >
-                                          <MapPin className="h-3.5 w-3.5" />
+                                        <div className="flex items-center gap-1 text-xs text-slate-400">
+                                          <MapPin className="h-3 w-3" />
                                           {item.locationName}
-                                        </Badge>
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
+                                </div>
+                              </div>
 
-                                  {/* Details Grid */}
-                                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-3">
-                                    <div className="space-y-1">
-                                      <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
-                                        <Phone className="h-3.5 w-3.5" />
-                                        Telefoon
-                                      </p>
-                                      <p className="font-semibold text-white">
-                                        {item.phoneNumber || "-"}
-                                      </p>
-                                    </div>
-                                    <div className="space-y-1">
-                                      <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
-                                        <User className="h-3.5 w-3.5" />
-                                        Coördinator
-                                      </p>
-                                      <p className="font-semibold text-white">
-                                        {getCoordinatorFullName(item)}
-                                      </p>
-                                    </div>
-                                    <div className="space-y-1">
-                                      <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
-                                        <ExternalLink className="h-3.5 w-3.5" />
-                                        Verwijzer
-                                      </p>
-                                      <p className="font-semibold text-white">
-                                        {item.referringOrgName || "-"}
-                                      </p>
-                                    </div>
-                                    <div className="space-y-1">
-                                      <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
-                                        <Clock className="h-3.5 w-3.5" />
-                                        Aangemeld op
-                                      </p>
-                                      <p className="font-semibold text-white">
-                                        {formatDate(item.createdAt)}
-                                      </p>
-                                    </div>
-                                  </div>
+                              {/* Details Grid */}
+                              <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-2 pt-2">
+                                <div className="space-y-0.5">
+                                  <p className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1.5">
+                                    <Phone className="h-3 w-3" />
+                                    Telefoon
+                                  </p>
+                                  <p className="text-sm font-medium text-slate-300">
+                                    {item.phoneNumber || "-"}
+                                  </p>
+                                </div>
+                                <div className="space-y-0.5">
+                                  <p className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1.5">
+                                    <User className="h-3 w-3" />
+                                    Coördinator
+                                  </p>
+                                  <p className="text-sm font-medium text-slate-300">
+                                    {getCoordinatorFullName(item)}
+                                  </p>
+                                </div>
+                                <div className="space-y-0.5">
+                                  <p className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1.5">
+                                    <ExternalLink className="h-3 w-3" />
+                                    Verwijzer
+                                  </p>
+                                  <p className="text-sm font-medium text-slate-300">
+                                    {item.referringOrgName || "-"}
+                                  </p>
+                                </div>
+                                <div className="space-y-0.5">
+                                  <p className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1.5">
+                                    <Clock className="h-3 w-3" />
+                                    Aangemeld
+                                  </p>
+                                  <p className="text-sm font-medium text-slate-300">
+                                    {formatDate(item.createdAt)}
+                                  </p>
+                                </div>
+                              </div>
 
-                                  {/* Focus Areas */}
+                              {/* Focus Areas and Notes Blocks */}
+                              {(item.focusAreas || item.notes) && (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-800/50">
                                   {item.focusAreas && (
-                                    <div className="pt-3 border-t border-slate-800">
-                                      <p className="text-sm font-medium text-slate-400 mb-1">
+                                    <div>
+                                      <p className="text-[10px] uppercase font-bold text-slate-500 mb-0.5">
                                         Aandachtsgebieden
                                       </p>
-                                      <p className="text-sm text-purple-300">
+                                      <p className="text-xs text-purple-300 line-clamp-1">
                                         {item.focusAreas}
                                       </p>
                                     </div>
                                   )}
-
-                                  {/* Notes */}
                                   {item.notes && (
-                                    <div className="pt-3 border-t border-slate-800">
-                                      <p className="text-sm font-medium text-slate-400 mb-1">
+                                    <div>
+                                      <p className="text-[10px] uppercase font-bold text-slate-500 mb-0.5">
                                         Opmerkingen
                                       </p>
-                                      <p className="text-sm text-amber-300">
+                                      <p className="text-xs text-amber-300 line-clamp-1">
                                         {item.notes}
                                       </p>
                                     </div>
                                   )}
-
-                                  {/* Wait Time Status */}
-                                  <div className="pt-3 border-t border-slate-800">
-                                    <div className="flex items-center justify-between">
-                                      <p className="text-sm font-medium text-slate-400">
-                                        Wachttijd Status
-                                      </p>
-                                      <Badge
-                                        variant="outline"
-                                        className={`border-slate-700 ${getWaitTimeColor(waitDays)}`}
-                                      >
-                                        {getWaitTimeLabel(waitDays)}
-                                      </Badge>
-                                    </div>
-                                  </div>
                                 </div>
+                              )}
+                            </div>
+
+                            {/* Right Column: Compact Actions and Wait Time */}
+                            <div className="flex flex-col gap-3 lg:w-[200px] lg:shrink-0 lg:border-l lg:border-slate-800 lg:pl-4 justify-center">
+                              <Button
+                                size="sm"
+                                className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-sm shadow-purple-500/20 h-9"
+                                onClick={() => setMoveInCareClient(item)}
+                              >
+                                <UserPlus className="h-3.5 w-3.5 mr-2" />
+                                Naar Zorg
+                              </Button>
+
+                              <div className="bg-slate-900/40 rounded-lg p-2 border border-slate-800">
+                                <div className="flex items-center justify-between mb-1">
+                                  <span className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1">
+                                    <Clock className="h-3 w-3" /> Wachttijd
+                                  </span>
+                                  <span className={`text-sm font-bold ${getWaitTimeColor(waitDays)}`}>
+                                    {waitDays} dgn
+                                  </span>
+                                </div>
+                                <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                  <div
+                                    className={`h-full ${waitDays > 60 ? 'bg-red-500' : waitDays > 30 ? 'bg-amber-500' : 'bg-blue-500'}`}
+                                    style={{ width: `${Math.min(waitDays, 100)}%` }}
+                                  />
+                                </div>
+                                <p className={`text-[10px] mt-1 text-center ${getWaitTimeColor(waitDays)} opacity-80`}>
+                                  {getWaitTimeLabel(waitDays)}
+                                </p>
                               </div>
                             </div>
                           </div>
@@ -701,6 +715,16 @@ function WachtlijstPage() {
           )}
         </div>
       </AnimatePresence>
+
+      <MoveToCareDialog
+        open={!!moveInCareClient}
+        onOpenChange={(open) => !open && setMoveInCareClient(null)}
+        client={moveInCareClient}
+        onSuccess={() => {
+          fetchClients();
+          fetchStats();
+        }}
+      />
 
       {/* Pagination Footer */}
       {!isLoading && !error && (
