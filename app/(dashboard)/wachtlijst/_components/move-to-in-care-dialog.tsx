@@ -43,7 +43,7 @@ export function MoveToInCareDialog({
         try {
             await moveToInCare(client.id, {
                 careStartDate: new Date(startDate).toISOString(),
-                ambulatoryHoursPerWeek: ambulatoryHours ? parseFloat(ambulatoryHours) : undefined,
+                ambulatoryWeeklyHours: ambulatoryHours ? parseFloat(ambulatoryHours) : undefined,
             });
 
             onOpenChange(false);
