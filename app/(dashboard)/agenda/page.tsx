@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import {
     ChevronLeft,
@@ -14,6 +15,7 @@ import {
     LayoutGrid,
     List,
     CalendarDays,
+    ArrowLeft,
 } from "lucide-react";
 import {
     format,
@@ -34,6 +36,8 @@ import {
     getMinutes,
     startOfDay,
     addHours,
+    parse,
+    isValid,
 } from "date-fns";
 import { nl } from "date-fns/locale";
 
@@ -55,6 +59,21 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+    Command,
+    CommandEmpty,
+    CommandGroup,
+    CommandInput,
+    CommandItem,
+    CommandList,
+} from "@/components/ui/command";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
+import { ChevronsUpDown, Check, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // ===========================================
 // Types
@@ -167,6 +186,13 @@ const generateDemoEvents = (): CalendarEvent[] => {
         },
     ];
 };
+
+const coordinators = [
+    { id: "all", name: "Alle Coördinatoren" },
+    { id: "1", name: "Maria Janssen" },
+    { id: "2", name: "Peter de Groot" },
+    { id: "3", name: "Anna Smit" },
+];
 
 // ===========================================
 // Styling Helpers
@@ -641,21 +667,58 @@ function DayView({ currentDate, events, onEventClick }: DayViewProps) {
 // ===========================================
 
 export default function AgendaPage() {
-    const [currentDate, setCurrentDate] = useState(new Date());
-    const [view, setView] = useState<ViewType>("month");
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const pathname = usePathname();
+
+    // Sync state with URL search params
+    const initialView = (searchParams.get("view") as ViewType) || "month";
+    const dateParam = searchParams.get("date");
+    const initialDate = dateParam ? parse(dateParam, "yyyy-MM-dd", new Date()) : new Date();
+
+    const [currentDate, setCurrentDate] = useState(isValid(initialDate) ? initialDate : new Date());
+    const [view, setView] = useState<ViewType>(initialView);
     const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
     const [eventDialogOpen, setEventDialogOpen] = useState(false);
+    const [selectedCoordinator, setSelectedCoordinator] = useState("all");
+    const [coordinatorOpen, setCoordinatorOpen] = useState(false);
+
+    // Admin state (hardcoded for UI setup as requested)
+    const isAdmin = true;
+
+    // Update state when URL search params change (Browser back/forward)
+    useEffect(() => {
+        const viewParam = (searchParams.get("view") as ViewType) || "month";
+        const dParam = searchParams.get("date");
+        const parsedDate = dParam ? parse(dParam, "yyyy-MM-dd", new Date()) : new Date();
+
+        if (viewParam !== view) setView(viewParam);
+        if (isValid(parsedDate) && format(parsedDate, "yyyy-MM-dd") !== format(currentDate, "yyyy-MM-dd")) {
+            setCurrentDate(parsedDate);
+        }
+    }, [searchParams]);
+
+    // Update URL when state changes
+    const updateUrl = (newView: ViewType, newDate: Date) => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.set("view", newView);
+        params.set("date", format(newDate, "yyyy-MM-dd"));
+        router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    };
 
     const events = useMemo(() => generateDemoEvents(), []);
 
     const navigateDate = (direction: "prev" | "next") => {
+        let newDate: Date;
         if (view === "month") {
-            setCurrentDate((prev) => (direction === "prev" ? subMonths(prev, 1) : addMonths(prev, 1)));
+            newDate = direction === "prev" ? subMonths(currentDate, 1) : addMonths(currentDate, 1);
         } else if (view === "week") {
-            setCurrentDate((prev) => (direction === "prev" ? subWeeks(prev, 1) : addWeeks(prev, 1)));
+            newDate = direction === "prev" ? subWeeks(currentDate, 1) : addWeeks(currentDate, 1);
         } else {
-            setCurrentDate((prev) => (direction === "prev" ? addDays(prev, -1) : addDays(prev, 1)));
+            newDate = direction === "prev" ? addDays(currentDate, -1) : addDays(currentDate, 1);
         }
+        setCurrentDate(newDate);
+        updateUrl(view, newDate);
     };
 
     const handleEventClick = (event: CalendarEvent) => {
@@ -666,6 +729,12 @@ export default function AgendaPage() {
     const handleDayClick = (date: Date) => {
         setCurrentDate(date);
         setView("day");
+        updateUrl("day", date);
+    };
+
+    const handleViewChange = (newView: ViewType) => {
+        setView(newView);
+        updateUrl(newView, currentDate);
     };
 
     const getHeaderTitle = () => {
@@ -784,6 +853,17 @@ export default function AgendaPage() {
                         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
                             {/* Navigation */}
                             <div className="flex items-center gap-4">
+                                {view !== "month" && (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => handleViewChange("month")}
+                                        className="text-slate-400 hover:text-purple-400 hover:bg-purple-500/10 rounded-xl transition-all gap-2"
+                                    >
+                                        <ArrowLeft className="h-4 w-4" />
+                                        <span className="hidden sm:inline font-bold text-xs uppercase tracking-widest">Maand</span>
+                                    </Button>
+                                )}
                                 <div className="flex items-center bg-slate-950/50 border border-white/5 rounded-2xl p-1 shadow-inner">
                                     <Button
                                         variant="ghost"
@@ -805,10 +885,83 @@ export default function AgendaPage() {
                                         <ChevronRight className="h-5 w-5" />
                                     </Button>
                                 </div>
+                                {isAdmin && (
+                                    <div className="flex items-center gap-2">
+                                        <div className="h-4 w-[1px] bg-white/10 mx-2 hidden sm:block" />
+                                        <Popover open={coordinatorOpen} onOpenChange={setCoordinatorOpen}>
+                                            <div className="flex items-center gap-2">
+                                                <PopoverTrigger asChild>
+                                                    <Button
+                                                        variant="ghost"
+                                                        role="combobox"
+                                                        aria-expanded={coordinatorOpen}
+                                                        className="w-[200px] justify-between bg-slate-950/50 border border-white/5 text-slate-300 rounded-xl h-10 shadow-inner hover:bg-white/5 hover:text-white transition-all px-4"
+                                                    >
+                                                        <span className="truncate">
+                                                            {selectedCoordinator === "all"
+                                                                ? "Alle Coördinatoren"
+                                                                : coordinators.find((c) => c.id === selectedCoordinator)?.name}
+                                                        </span>
+                                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                    </Button>
+                                                </PopoverTrigger>
+                                                {selectedCoordinator !== "all" && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() => setSelectedCoordinator("all")}
+                                                        className="h-10 w-10 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all"
+                                                        title="Filter wissen"
+                                                    >
+                                                        <X className="h-4 w-4" />
+                                                    </Button>
+                                                )}
+                                            </div>
+                                            <PopoverContent className="w-[200px] p-0 bg-slate-900/95 backdrop-blur-xl border-white/10 shadow-2xl rounded-2xl overflow-hidden">
+                                                <Command className="bg-transparent">
+                                                    <CommandInput
+                                                        placeholder="Zoek coördinator..."
+                                                        className="h-10 text-slate-200 border-none focus:ring-0 placeholder:text-slate-500"
+                                                    />
+                                                    <CommandList className="max-h-[220px]">
+                                                        <CommandEmpty className="py-4 text-center text-sm text-slate-500">
+                                                            Geen resultaten gevonden.
+                                                        </CommandEmpty>
+                                                        <CommandGroup>
+                                                            {coordinators.map((c) => (
+                                                                <CommandItem
+                                                                    key={c.id}
+                                                                    value={c.name}
+                                                                    onSelect={() => {
+                                                                        setSelectedCoordinator(c.id);
+                                                                        setCoordinatorOpen(false);
+                                                                    }}
+                                                                    className="flex items-center gap-2 px-3 py-2.5 cursor-pointer aria-selected:bg-purple-500/10 aria-selected:text-purple-300 text-slate-400 font-medium transition-colors"
+                                                                >
+                                                                    <Check
+                                                                        className={cn(
+                                                                            "h-4 w-4",
+                                                                            selectedCoordinator === c.id ? "opacity-100" : "opacity-0"
+                                                                        )}
+                                                                    />
+                                                                    {c.name}
+                                                                </CommandItem>
+                                                            ))}
+                                                        </CommandGroup>
+                                                    </CommandList>
+                                                </Command>
+                                            </PopoverContent>
+                                        </Popover>
+                                    </div>
+                                )}
                                 <Button
                                     variant="outline"
                                     size="sm"
-                                    onClick={() => setCurrentDate(new Date())}
+                                    onClick={() => {
+                                        const today = new Date();
+                                        setCurrentDate(today);
+                                        updateUrl(view, today);
+                                    }}
                                     className="border-purple-500/20 bg-purple-500/5 text-purple-400 hover:bg-purple-500/10 hover:text-purple-300 rounded-xl px-4 h-10 font-semibold transition-all"
                                 >
                                     Vandaag
@@ -816,7 +969,7 @@ export default function AgendaPage() {
                             </div>
 
                             {/* View Toggle */}
-                            <Tabs value={view} onValueChange={(v) => setView(v as ViewType)} className="w-full xl:w-auto">
+                            <Tabs value={view} onValueChange={(v) => handleViewChange(v as ViewType)} className="w-full xl:w-auto">
                                 <TabsList className="bg-slate-950/50 border border-white/5 p-1 h-12 rounded-2xl w-full xl:w-auto">
                                     {[
                                         { value: "month", icon: LayoutGrid, label: "Maand" },
