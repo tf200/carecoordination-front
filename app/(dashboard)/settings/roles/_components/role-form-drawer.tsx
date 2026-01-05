@@ -104,19 +104,19 @@ export function RoleFormDrawer({
                         animate={{ x: 0 }}
                         exit={{ x: "100%" }}
                         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                        className="fixed right-0 top-0 h-full w-full max-w-lg bg-gradient-to-b from-slate-900 to-slate-950 border-l border-slate-800 z-50 flex flex-col"
+                        className="fixed right-0 top-0 h-full w-full max-w-lg bg-background border-l border-border z-50 flex flex-col"
                     >
                         {/* Header */}
-                        <div className="flex items-center justify-between p-6 border-b border-slate-800">
+                        <div className="flex items-center justify-between p-6 border-b border-border">
                             <div className="flex items-center gap-3">
                                 <div className="p-2 bg-gradient-to-r from-purple-600/20 to-pink-600/20 rounded-lg">
-                                    <Shield className="h-5 w-5 text-purple-400" />
+                                    <Shield className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                                 </div>
                                 <div>
-                                    <h2 className="text-xl font-semibold text-white">
+                                    <h2 className="text-xl font-semibold text-foreground">
                                         {isEditing ? "Rol Bewerken" : "Nieuwe Rol"}
                                     </h2>
-                                    <p className="text-sm text-slate-400">
+                                    <p className="text-sm text-muted-foreground">
                                         {isEditing
                                             ? "Wijzig de rolgegevens en permissies"
                                             : "Maak een nieuwe rol aan"}
@@ -127,7 +127,7 @@ export function RoleFormDrawer({
                                 variant="ghost"
                                 size="icon"
                                 onClick={onClose}
-                                className="text-slate-400 hover:text-white hover:bg-slate-800"
+                                className="text-muted-foreground hover:text-foreground hover:bg-accent"
                             >
                                 <X className="h-5 w-5" />
                             </Button>
@@ -137,21 +137,21 @@ export function RoleFormDrawer({
                         <div className="flex-1 overflow-y-auto p-6 space-y-6">
                             {/* Role Name */}
                             <div className="space-y-2">
-                                <Label htmlFor="name" className="text-slate-300">
-                                    Rolnaam <span className="text-red-400">*</span>
+                                <Label htmlFor="name" className="text-muted-foreground">
+                                    Rolnaam <span className="text-red-500">*</span>
                                 </Label>
                                 <Input
                                     id="name"
                                     value={name}
                                     onChange={(e) => setName(e.target.value)}
                                     placeholder="bijv. Zorgcoördinator"
-                                    className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                                    className="bg-background border-input text-foreground placeholder:text-muted-foreground"
                                 />
                             </div>
 
                             {/* Description */}
                             <div className="space-y-2">
-                                <Label htmlFor="description" className="text-slate-300">
+                                <Label htmlFor="description" className="text-muted-foreground">
                                     Beschrijving
                                 </Label>
                                 <Textarea
@@ -160,15 +160,15 @@ export function RoleFormDrawer({
                                     onChange={(e) => setDescription(e.target.value)}
                                     placeholder="Korte beschrijving van deze rol..."
                                     rows={3}
-                                    className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
+                                    className="bg-background border-input text-foreground placeholder:text-muted-foreground resize-none"
                                 />
                             </div>
 
                             {/* Permissions */}
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <Label className="text-slate-300">Permissies Toewijzen</Label>
-                                    <span className="text-xs text-slate-500">
+                                    <Label className="text-muted-foreground">Permissies Toewijzen</Label>
+                                    <span className="text-xs text-muted-foreground">
                                         {selectedPermissions.length} geselecteerd
                                     </span>
                                 </div>
@@ -182,11 +182,11 @@ export function RoleFormDrawer({
                         </div>
 
                         {/* Footer */}
-                        <div className="p-6 border-t border-slate-800 flex items-center gap-3">
+                        <div className="p-6 border-t border-border flex items-center gap-3">
                             <Button
                                 variant="outline"
                                 onClick={onClose}
-                                className="flex-1 border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800"
+                                className="flex-1 border-input text-muted-foreground hover:text-foreground hover:bg-accent"
                             >
                                 Annuleren
                             </Button>

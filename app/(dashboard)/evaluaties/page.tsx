@@ -111,7 +111,7 @@ function ProgressRing({
                     stroke="currentColor"
                     strokeWidth={strokeWidth}
                     fill="none"
-                    className="text-slate-700"
+                    className="text-muted/30 dark:text-muted/20"
                 />
                 <circle
                     cx={size / 2}
@@ -135,8 +135,8 @@ function ProgressRing({
                 </defs>
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-2xl font-bold text-white">{Math.round(progress)}%</span>
-                <span className="text-xs text-slate-400">Voltooid</span>
+                <span className="text-2xl font-bold text-foreground">{Math.round(progress)}%</span>
+                <span className="text-xs text-muted-foreground">Voltooid</span>
             </div>
         </div>
     );
@@ -156,15 +156,15 @@ function TablePagination({
     if (totalPages <= 1) return null;
 
     return (
-        <div className="flex items-center justify-between px-2 py-3 border-t border-slate-800/50">
-            <div className="text-xs text-slate-500">
-                Pagina <span className="text-slate-300">{currentPage}</span> van <span className="text-slate-300">{totalPages}</span>
+        <div className="flex items-center justify-between px-2 py-3 border-t border-border">
+            <div className="text-xs text-muted-foreground">
+                Pagina <span className="text-foreground">{currentPage}</span> van <span className="text-foreground">{totalPages}</span>
             </div>
             <div className="flex items-center gap-1">
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 text-slate-400 hover:text-white hover:bg-slate-800 rounded-md"
+                    className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-accent rounded-md"
                     onClick={() => onPageChange(Math.max(1, currentPage - 1))}
                     disabled={currentPage === 1 || isDisabled}
                 >
@@ -189,8 +189,8 @@ function TablePagination({
                                 variant={currentPage === pageNum ? "secondary" : "ghost"}
                                 size="sm"
                                 className={`h-7 w-7 p-0 text-xs rounded-md ${currentPage === pageNum
-                                    ? "bg-purple-600 text-white hover:bg-purple-700"
-                                    : "text-slate-400 hover:text-white hover:bg-slate-800"
+                                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                                    : "text-muted-foreground hover:text-foreground hover:bg-accent"
                                     }`}
                                 onClick={() => onPageChange(pageNum)}
                                 disabled={isDisabled}
@@ -203,7 +203,7 @@ function TablePagination({
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 text-slate-400 hover:text-white hover:bg-slate-800 rounded-md"
+                    className="h-7 w-7 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md"
                     onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
                     disabled={currentPage === totalPages || isDisabled}
                 >
@@ -244,8 +244,8 @@ function UpcomingEvaluationTable({
 
     if (evaluations.length === 0) {
         return (
-            <div className="text-center py-6 text-slate-500">
-                <CheckCircle2 className="h-8 w-8 mx-auto mb-2 text-slate-600" />
+            <div className="text-center py-6 text-muted-foreground">
+                <CheckCircle2 className="h-8 w-8 mx-auto mb-2 text-muted-foreground/50" />
                 <p className="text-sm">Geen evaluaties</p>
             </div>
         );
@@ -255,14 +255,14 @@ function UpcomingEvaluationTable({
         <div className="space-y-2">
             <Table>
                 <TableHeader>
-                    <TableRow className="border-slate-700 hover:bg-transparent">
-                        <TableHead className="text-slate-400 text-xs">Cliënt</TableHead>
-                        {!compact && <TableHead className="text-slate-400 text-xs">Interval</TableHead>}
-                        {!compact && <TableHead className="text-slate-400 text-xs">Locatie</TableHead>}
-                        {!compact && <TableHead className="text-slate-400 text-xs">Coördinator</TableHead>}
-                        <TableHead className="text-slate-400 text-xs">Deadline</TableHead>
-                        <TableHead className="text-slate-400 text-xs text-center">Status</TableHead>
-                        <TableHead className="text-slate-400 text-xs text-right">Actie</TableHead>
+                    <TableRow className="border-border hover:bg-transparent">
+                        <TableHead className="text-muted-foreground text-xs">Cliënt</TableHead>
+                        {!compact && <TableHead className="text-muted-foreground text-xs">Interval</TableHead>}
+                        {!compact && <TableHead className="text-muted-foreground text-xs">Locatie</TableHead>}
+                        {!compact && <TableHead className="text-muted-foreground text-xs">Coördinator</TableHead>}
+                        <TableHead className="text-muted-foreground text-xs">Deadline</TableHead>
+                        <TableHead className="text-muted-foreground text-xs text-center">Status</TableHead>
+                        <TableHead className="text-muted-foreground text-xs text-right">Actie</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -273,7 +273,7 @@ function UpcomingEvaluationTable({
                         const daysOverdue = getDaysOverdue(evaluation.nextEvaluationDate);
 
                         return (
-                            <TableRow key={evaluation.id} className="border-slate-800 hover:bg-slate-800/50">
+                            <TableRow key={evaluation.id} className="border-border hover:bg-muted/50">
                                 <TableCell className="py-3">
                                     <div className="flex items-center gap-2">
                                         <Avatar className="h-7 w-7 border border-purple-500/30">
@@ -282,13 +282,13 @@ function UpcomingEvaluationTable({
                                             </AvatarFallback>
                                         </Avatar>
                                         <div className="min-w-0">
-                                            <p className="text-white text-sm font-medium truncate">
+                                            <p className="text-foreground text-sm font-medium truncate">
                                                 {getClientFullName({ clientFirstName: evaluation.firstName, clientLastName: evaluation.lastName } as any)}
                                             </p>
                                             {compact && (
                                                 <>
-                                                    <p className="text-xs text-purple-400 truncate">{evaluation.evaluationIntervalWeeks} weken</p>
-                                                    <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                                                    <p className="text-xs text-primary/70 truncate">{evaluation.evaluationIntervalWeeks} weken</p>
+                                                    <div className="flex items-center gap-2 text-muted-foreground mt-0.5">
                                                         <span className="flex items-center gap-1 truncate"><MapPin className="h-2.5 w-2.5" />{evaluation.locationName}</span>
                                                         <span className="flex items-center gap-1 truncate"><User className="h-2.5 w-2.5" />{getCoordinatorFullName({ coordinatorFirstName: evaluation.coordinatorFirstName, coordinatorLastName: evaluation.coordinatorLastName } as any)}</span>
                                                     </div>
@@ -299,12 +299,12 @@ function UpcomingEvaluationTable({
                                 </TableCell>
                                 {!compact && (
                                     <>
-                                        <TableCell className="py-3"><div className="flex items-center gap-1.5"><Clock className="h-3 w-3 text-purple-400" /><span className="text-slate-300 text-sm">{evaluation.evaluationIntervalWeeks} weken</span></div></TableCell>
-                                        <TableCell className="py-3"><div className="flex items-center gap-1.5 text-slate-400"><MapPin className="h-3 w-3" /><span className="text-sm truncate">{evaluation.locationName}</span></div></TableCell>
-                                        <TableCell className="py-3"><div className="flex items-center gap-1.5 text-slate-400"><User className="h-3 w-3" /><span className="text-sm truncate">{getCoordinatorFullName({ coordinatorFirstName: evaluation.coordinatorFirstName, coordinatorLastName: evaluation.coordinatorLastName } as any)}</span></div></TableCell>
+                                        <TableCell className="py-3"><div className="flex items-center gap-1.5"><Clock className="h-3 w-3 text-primary" /><span className="text-muted-foreground text-sm">{evaluation.evaluationIntervalWeeks} weken</span></div></TableCell>
+                                        <TableCell className="py-3"><div className="flex items-center gap-1.5 text-muted-foreground"><MapPin className="h-3 w-3" /><span className="text-sm truncate">{evaluation.locationName}</span></div></TableCell>
+                                        <TableCell className="py-3"><div className="flex items-center gap-1.5 text-muted-foreground"><User className="h-3 w-3" /><span className="text-sm truncate">{getCoordinatorFullName({ coordinatorFirstName: evaluation.coordinatorFirstName, coordinatorLastName: evaluation.coordinatorLastName } as any)}</span></div></TableCell>
                                     </>
                                 )}
-                                <TableCell className="py-3"><span className="text-slate-400 text-sm">{formatShortDate(evaluation.nextEvaluationDate)}</span></TableCell>
+                                <TableCell className="py-3"><span className="text-muted-foreground text-sm">{formatShortDate(evaluation.nextEvaluationDate)}</span></TableCell>
                                 <TableCell className="py-3 text-center">
                                     {type === "overdue" ? (
                                         <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-xs">{daysOverdue}d</Badge>
@@ -313,7 +313,7 @@ function UpcomingEvaluationTable({
                                     )}
                                 </TableCell>
                                 <TableCell className="py-3 text-right">
-                                    <Button variant="ghost" size="sm" onClick={() => onStart(evaluation)} className="h-7 px-2 text-purple-400 hover:text-purple-300 hover:bg-purple-500/10">
+                                    <Button variant="ghost" size="sm" onClick={() => onStart(evaluation)} className="h-7 px-2 text-primary hover:text-primary hover:bg-primary/10">
                                         <PlayCircle className="h-3.5 w-3.5" />
                                     </Button>
                                 </TableCell>
@@ -332,7 +332,7 @@ function UpcomingEvaluationTable({
                 />
             ) : hasMoreLocal && (
                 <div className="text-center pt-1">
-                    <Button variant="ghost" size="sm" className="text-xs text-slate-400 hover:text-white h-7">
+                    <Button variant="ghost" size="sm" className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white h-7">
                         <Eye className="h-3 w-3 mr-1" />Alle {evaluations.length} bekijken
                     </Button>
                 </div>
@@ -369,8 +369,8 @@ function CompletedEvaluationTable({
 
     if (evaluations.length === 0) {
         return (
-            <div className="text-center py-6 text-slate-500">
-                <CheckCircle2 className="h-8 w-8 mx-auto mb-2 text-slate-600" />
+            <div className="text-center py-6 text-muted-foreground">
+                <CheckCircle2 className="h-8 w-8 mx-auto mb-2 text-muted-foreground/50" />
                 <p className="text-sm">Geen voltooide evaluaties</p>
             </div>
         );
@@ -380,13 +380,13 @@ function CompletedEvaluationTable({
         <div className="space-y-2">
             <Table>
                 <TableHeader>
-                    <TableRow className="border-slate-700 hover:bg-transparent">
-                        <TableHead className="text-slate-400 text-xs">Cliënt</TableHead>
-                        {!compact && <TableHead className="text-slate-400 text-xs">Coördinator</TableHead>}
-                        <TableHead className="text-slate-400 text-xs">Afgerond</TableHead>
-                        <TableHead className="text-slate-400 text-xs">Doelen</TableHead>
-                        <TableHead className="text-slate-400 text-xs text-center">Voortgang</TableHead>
-                        <TableHead className="text-slate-400 text-xs text-right">Actie</TableHead>
+                    <TableRow className="border-border hover:bg-transparent">
+                        <TableHead className="text-muted-foreground text-xs">Cliënt</TableHead>
+                        {!compact && <TableHead className="text-muted-foreground text-xs">Coördinator</TableHead>}
+                        <TableHead className="text-muted-foreground text-xs">Afgerond</TableHead>
+                        <TableHead className="text-muted-foreground text-xs">Doelen</TableHead>
+                        <TableHead className="text-muted-foreground text-xs text-center">Voortgang</TableHead>
+                        <TableHead className="text-muted-foreground text-xs text-right">Actie</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -396,18 +396,18 @@ function CompletedEvaluationTable({
                         const achievementPercentage = getAchievementPercentage(evaluation.goalsAchieved, evaluation.totalGoals);
 
                         return (
-                            <TableRow key={evaluation.evaluationId} className="border-slate-800 hover:bg-slate-800/50">
+                            <TableRow key={evaluation.evaluationId} className="border-border hover:bg-muted/50">
                                 <TableCell className="py-3">
                                     <div className="flex items-center gap-2">
                                         <Avatar className="h-7 w-7 border border-purple-500/30">
                                             <AvatarFallback className={`bg-gradient-to-r ${avatarColors[colorIndex]} text-white text-xs font-semibold`}>{initials}</AvatarFallback>
                                         </Avatar>
                                         <div className="min-w-0">
-                                            <p className="text-white text-sm font-medium truncate">
+                                            <p className="text-foreground text-sm font-medium truncate">
                                                 {getClientFullName({ clientFirstName: evaluation.clientFirstName, clientLastName: evaluation.clientLastName } as any)}
                                             </p>
                                             {compact && (
-                                                <div className="flex items-center gap-1 text-xs text-slate-500 mt-0.5">
+                                                <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
                                                     <User className="h-2.5 w-2.5" />
                                                     <span className="truncate">{getCoordinatorFullName({ coordinatorFirstName: evaluation.coordinatorFirstName, coordinatorLastName: evaluation.coordinatorLastName } as any)}</span>
                                                 </div>
@@ -417,16 +417,16 @@ function CompletedEvaluationTable({
                                 </TableCell>
                                 {!compact && (
                                     <TableCell className="py-3">
-                                        <div className="flex items-center gap-1.5 text-slate-400"><User className="h-3 w-3" /><span className="text-sm truncate">{getCoordinatorFullName({ coordinatorFirstName: evaluation.coordinatorFirstName, coordinatorLastName: evaluation.coordinatorLastName } as any)}</span></div>
+                                        <div className="flex items-center gap-1.5 text-muted-foreground"><User className="h-3 w-3" /><span className="text-sm truncate">{getCoordinatorFullName({ coordinatorFirstName: evaluation.coordinatorFirstName, coordinatorLastName: evaluation.coordinatorLastName } as any)}</span></div>
                                     </TableCell>
                                 )}
-                                <TableCell className="py-3"><span className="text-slate-400 text-sm">{formatShortDate(evaluation.evaluationDate)}</span></TableCell>
-                                <TableCell className="py-3"><div className="flex items-center gap-1.5"><Target className="h-3 w-3 text-emerald-400" /><span className="text-slate-300 text-sm">{evaluation.goalsAchieved}/{evaluation.totalGoals}</span></div></TableCell>
+                                <TableCell className="py-3"><span className="text-muted-foreground text-sm">{formatShortDate(evaluation.evaluationDate)}</span></TableCell>
+                                <TableCell className="py-3"><div className="flex items-center gap-1.5"><Target className="h-3 w-3 text-emerald-500" /><span className="text-muted-foreground text-sm">{evaluation.goalsAchieved}/{evaluation.totalGoals}</span></div></TableCell>
                                 <TableCell className="py-3 text-center">
                                     <Badge className={`text-xs ${achievementPercentage >= 75 ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" : achievementPercentage >= 50 ? "bg-amber-500/20 text-amber-400 border-amber-500/30" : "bg-red-500/20 text-red-400 border-red-500/30"}`}>{achievementPercentage}%</Badge>
                                 </TableCell>
                                 <TableCell className="py-3 text-right">
-                                    <Button variant="ghost" size="sm" onClick={() => onView(evaluation)} className="h-7 px-2 text-purple-400 hover:text-purple-300 hover:bg-purple-500/10">
+                                    <Button variant="ghost" size="sm" onClick={() => onView(evaluation)} className="h-7 px-2 text-primary hover:text-primary hover:bg-primary/10">
                                         <Eye className="h-3.5 w-3.5" />
                                     </Button>
                                 </TableCell>
@@ -444,7 +444,7 @@ function CompletedEvaluationTable({
                 />
             ) : hasMoreLocal && (
                 <div className="text-center pt-1">
-                    <Button variant="ghost" size="sm" className="text-xs text-slate-400 hover:text-white h-7">
+                    <Button variant="ghost" size="sm" className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white h-7">
                         <Eye className="h-3 w-3 mr-1" />Alle {evaluations.length} bekijken
                     </Button>
                 </div>
@@ -628,10 +628,10 @@ function EvaluatiesPage() {
                 className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
             >
                 <div>
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+                    <h1 className="text-3xl font-bold text-foreground">
                         Evaluaties
                     </h1>
-                    <p className="text-slate-400 mt-2">
+                    <p className="text-muted-foreground mt-2">
                         Centrale controle over alle cliënt evaluaties
                     </p>
                 </div>
@@ -650,17 +650,17 @@ function EvaluatiesPage() {
                     </Button>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="outline" className="border-slate-700 text-slate-300 hover:text-white">
+                            <Button variant="outline" className="border-border text-foreground hover:bg-accent hover:text-accent-foreground">
                                 <Download className="h-4 w-4 mr-2" />
                                 Exporteren
                                 <ChevronDown className="h-4 w-4 ml-2" />
                             </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent className="bg-slate-900 border-slate-700">
-                            <DropdownMenuItem onClick={() => handleExport("excel")} className="text-slate-300 hover:text-white hover:bg-slate-800">
+                        <DropdownMenuContent className="bg-card border-border">
+                            <DropdownMenuItem onClick={() => handleExport("excel")} className="text-foreground hover:bg-accent hover:text-accent-foreground">
                                 <FileSpreadsheet className="h-4 w-4 mr-2" />Export naar Excel
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleExport("pdf")} className="text-slate-300 hover:text-white hover:bg-slate-800">
+                            <DropdownMenuItem onClick={() => handleExport("pdf")} className="text-foreground hover:bg-accent hover:text-accent-foreground">
                                 <FileText className="h-4 w-4 mr-2" />Export naar PDF
                             </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -673,17 +673,17 @@ function EvaluatiesPage() {
                 <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-gradient-to-r from-red-500/10 to-red-600/5 border border-red-500/30 rounded-xl p-4"
+                    className="bg-gradient-to-r from-red-100 to-red-50 dark:from-red-500/10 dark:to-red-600/5 border border-red-200 dark:border-red-500/30 rounded-xl p-4"
                 >
                     <div className="flex items-center gap-4">
-                        <div className="p-2 bg-red-500/20 rounded-lg">
-                            <Zap className="h-5 w-5 text-red-400" />
+                        <div className="p-2 bg-red-200 dark:bg-red-500/20 rounded-lg">
+                            <Zap className="h-5 w-5 text-red-500 dark:text-red-400" />
                         </div>
                         <div className="flex-1">
-                            <p className="text-red-400 font-semibold">
+                            <p className="text-red-600 dark:text-red-400 font-semibold">
                                 {stats.overdue} evaluaties achterstallig
                             </p>
-                            <p className="text-slate-400 text-sm">
+                            <p className="text-slate-600 dark:text-slate-400 text-sm">
                                 Deze evaluaties zijn over de deadline en vereisen onmiddellijke actie
                             </p>
                         </div>
@@ -699,12 +699,12 @@ function EvaluatiesPage() {
                 className="grid grid-cols-1 lg:grid-cols-5 gap-6"
             >
                 {/* Progress Ring Card */}
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 lg:row-span-2">
+                <Card className="bg-card border-border lg:row-span-2">
                     <CardContent className="p-6 flex flex-col items-center justify-center h-full">
                         {isLoading ? <Skeleton className="h-[140px] w-[140px] rounded-full" /> : <ProgressRing progress={stats.completionRate} size={140} strokeWidth={10} />}
                         <div className="mt-4 text-center">
-                            <p className="text-sm text-slate-400">Evaluatie Voortgang</p>
-                            <p className="text-xs text-slate-500 mt-1">
+                            <p className="text-sm text-foreground">Evaluatie Voortgang</p>
+                            <p className="text-xs text-muted-foreground mt-1">
                                 {stats.upToDate} van {stats.total} voltooid
                             </p>
                         </div>
@@ -712,35 +712,35 @@ function EvaluatiesPage() {
                 </Card>
 
                 {/* Stat Cards */}
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-card border-border">
                     <CardContent className="p-5">
                         <div className="flex items-center justify-between">
-                            <div><p className="text-sm text-slate-400">Totaal</p><p className="text-4xl font-bold text-white mt-1">{stats.total}</p></div>
-                            <div className="p-2.5 rounded-xl bg-gradient-to-r from-purple-500/20 to-pink-500/20"><ClipboardCheck className="h-5 w-5 text-purple-400" /></div>
+                            <div><p className="text-sm text-muted-foreground">Totaal</p><p className="text-4xl font-bold text-foreground mt-1">{stats.total}</p></div>
+                            <div className="p-2.5 rounded-xl bg-gradient-to-r from-purple-100 to-pink-100 dark:from-purple-500/20 dark:to-pink-500/20"><ClipboardCheck className="h-5 w-5 text-purple-500 dark:text-purple-400" /></div>
                         </div>
                     </CardContent>
                 </Card>
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-card border-border">
                     <CardContent className="p-5">
                         <div className="flex items-center justify-between">
-                            <div><p className="text-sm text-slate-400">Voltooid</p><p className="text-4xl font-bold text-emerald-400 mt-1">{stats.upToDate}</p></div>
-                            <div className="p-2.5 rounded-xl bg-gradient-to-r from-emerald-500/20 to-green-500/20"><CheckCircle2 className="h-5 w-5 text-emerald-400" /></div>
+                            <div><p className="text-sm text-muted-foreground">Voltooid</p><p className="text-4xl font-bold text-emerald-500 dark:text-emerald-400 mt-1">{stats.upToDate}</p></div>
+                            <div className="p-2.5 rounded-xl bg-gradient-to-r from-emerald-100 to-green-100 dark:from-emerald-500/20 dark:to-green-500/20"><CheckCircle2 className="h-5 w-5 text-emerald-500 dark:text-emerald-400" /></div>
                         </div>
                     </CardContent>
                 </Card>
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-card border-border">
                     <CardContent className="p-5">
                         <div className="flex items-center justify-between">
-                            <div><p className="text-sm text-slate-400">Binnenkort</p><p className="text-4xl font-bold text-amber-400 mt-1">{stats.dueSoon}</p></div>
-                            <div className="p-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20"><Clock className="h-5 w-5 text-amber-400" /></div>
+                            <div><p className="text-sm text-muted-foreground">Binnenkort</p><p className="text-4xl font-bold text-amber-500 dark:text-amber-400 mt-1">{stats.dueSoon}</p></div>
+                            <div className="p-2.5 rounded-xl bg-gradient-to-r from-amber-100 to-orange-100 dark:from-amber-500/20 dark:to-orange-500/20"><Clock className="h-5 w-5 text-amber-500 dark:text-amber-400" /></div>
                         </div>
                     </CardContent>
                 </Card>
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-card border-border">
                     <CardContent className="p-5">
                         <div className="flex items-center justify-between">
-                            <div><p className="text-sm text-slate-400">Kritiek</p><p className="text-4xl font-bold text-red-400 mt-1">{stats.overdue}</p></div>
-                            <div className="p-2.5 rounded-xl bg-gradient-to-r from-red-500/20 to-pink-500/20"><AlertCircle className="h-5 w-5 text-red-400" /></div>
+                            <div><p className="text-sm text-muted-foreground">Kritiek</p><p className="text-4xl font-bold text-red-500 dark:text-red-400 mt-1">{stats.overdue}</p></div>
+                            <div className="p-2.5 rounded-xl bg-gradient-to-r from-red-100 to-pink-100 dark:from-red-500/20 dark:to-pink-500/20"><AlertCircle className="h-5 w-5 text-red-500 dark:text-red-400" /></div>
                         </div>
                     </CardContent>
                 </Card>
@@ -756,13 +756,13 @@ function EvaluatiesPage() {
                 {/* Critical & Drafts - Side by Side (Swapped per user request) */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Overdue Section (Red) */}
-                    <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 border-l-4 border-l-red-500">
+                    <Card className="bg-card border-border border-l-4 border-l-red-500">
                         <CardHeader className="px-4 py-3">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <AlertCircle className="h-4 w-4 text-red-400" />
-                                    <CardTitle className="text-sm font-medium text-red-400">Kritiek</CardTitle>
-                                    <span className="text-xs text-slate-500">• Actie vereist</span>
+                                    <AlertCircle className="h-4 w-4 text-red-500 dark:text-red-400" />
+                                    <CardTitle className="text-sm font-medium text-red-600 dark:text-red-400">Kritiek</CardTitle>
+                                    <span className="text-xs text-muted-foreground">• Actie vereist</span>
                                 </div>
                                 <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-xs">
                                     {overdueEvaluations.length}
@@ -786,13 +786,13 @@ function EvaluatiesPage() {
                     </Card>
 
                     {/* Drafts Section (Yellow/Amber - replaces Due Soon per request) */}
-                    <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 border-l-4 border-l-amber-500">
+                    <Card className="bg-card border-border border-l-4 border-l-amber-500">
                         <CardHeader className="px-4 py-3">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <FileText className="h-4 w-4 text-amber-400" />
-                                    <CardTitle className="text-sm font-medium text-amber-400">Concept Evaluaties</CardTitle>
-                                    <span className="text-xs text-slate-500">• Niet afgerond</span>
+                                    <FileText className="h-4 w-4 text-amber-500 dark:text-amber-400" />
+                                    <CardTitle className="text-sm font-medium text-amber-600 dark:text-amber-400">Concept Evaluaties</CardTitle>
+                                    <span className="text-xs text-muted-foreground">• Niet afgerond</span>
                                 </div>
                                 <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 text-xs">
                                     {drafts.length}
@@ -802,17 +802,17 @@ function EvaluatiesPage() {
                         <CardContent className="px-4 pb-4 pt-0">
                             {isLoading ? <div className="space-y-2"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div> :
                                 (drafts.length === 0 ? (
-                                    <div className="text-center py-6 text-slate-500">
-                                        <FileText className="h-8 w-8 mx-auto mb-2 text-slate-600" />
+                                    <div className="text-center py-6 text-muted-foreground">
+                                        <FileText className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
                                         <p className="text-sm">Geen concepten</p>
                                     </div>
                                 ) : (
                                     <div className="space-y-2">
                                         <Table>
                                             <TableHeader>
-                                                <TableRow className="border-slate-700 hover:bg-transparent">
-                                                    <TableHead className="text-slate-400 text-xs">Cliënt</TableHead>
-                                                    <TableHead className="text-slate-400 text-xs text-right">Actie</TableHead>
+                                                <TableRow className="border-border hover:bg-transparent">
+                                                    <TableHead className="text-muted-foreground text-xs">Cliënt</TableHead>
+                                                    <TableHead className="text-muted-foreground text-xs text-right">Actie</TableHead>
                                                 </TableRow>
                                             </TableHeader>
                                             <TableBody>
@@ -821,15 +821,15 @@ function EvaluatiesPage() {
                                                     const colorIndex = (draft.clientFirstName.charCodeAt(0) + draft.clientLastName.charCodeAt(0)) % avatarColors.length;
 
                                                     return (
-                                                        <TableRow key={draft.evaluationId} className="border-slate-800 hover:bg-slate-800/50">
+                                                        <TableRow key={draft.evaluationId} className="border-border hover:bg-muted/50">
                                                             <TableCell className="py-3">
                                                                 <div className="flex items-center gap-2">
                                                                     <Avatar className="h-7 w-7 border border-purple-500/30">
                                                                         <AvatarFallback className={`bg-gradient-to-r ${avatarColors[colorIndex]} text-white text-xs font-semibold`}>{initials}</AvatarFallback>
                                                                     </Avatar>
                                                                     <div className="flex flex-col">
-                                                                        <span className="text-white text-sm font-medium truncate">{getClientFullName({ clientFirstName: draft.clientFirstName, clientLastName: draft.clientLastName } as any)}</span>
-                                                                        <span className="text-xs text-slate-500">{format(new Date(draft.updatedAt), "d MMM", { locale: nl })} • {draft.goalsCount} doelen</span>
+                                                                        <span className="text-foreground text-sm font-medium truncate">{getClientFullName({ clientFirstName: draft.clientFirstName, clientLastName: draft.clientLastName } as any)}</span>
+                                                                        <span className="text-xs text-muted-foreground">{format(new Date(draft.updatedAt), "d MMM", { locale: nl })} • {draft.goalsCount} doelen</span>
                                                                     </div>
                                                                 </div>
                                                             </TableCell>
@@ -858,22 +858,22 @@ function EvaluatiesPage() {
 
                 {/* Due Soon Section - Collapsible (Blue - was Yellow) */}
                 {dueSoonEvaluations.length > 0 && (
-                    <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 border-l-4 border-l-blue-500">
+                    <Card className="bg-card border-border border-l-4 border-l-blue-500">
                         <Collapsible open={draftsExpanded} onOpenChange={setDraftsExpanded}>
                             <CollapsibleTrigger className="w-full">
-                                <CardHeader className="p-4 hover:bg-slate-800/30 transition-colors">
+                                <CardHeader className="p-4 hover:bg-accent transition-colors">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
-                                            <div className="p-2 rounded-lg bg-blue-500/10">
-                                                <Clock className="h-4 w-4 text-blue-400" />
+                                            <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-500/10">
+                                                <Clock className="h-4 w-4 text-blue-500 dark:text-blue-400" />
                                             </div>
                                             <div className="text-left">
-                                                <CardTitle className="text-base text-blue-400">Binnenkort</CardTitle>
-                                                <p className="text-xs text-slate-500">Komende 7 dagen</p>
+                                                <CardTitle className="text-base text-blue-600 dark:text-blue-400">Binnenkort</CardTitle>
+                                                <p className="text-xs text-muted-foreground">Komende 7 dagen</p>
                                             </div>
-                                            <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30 ml-2">{dueSoonEvaluations.length}</Badge>
+                                            <Badge className="bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/30 ml-2">{dueSoonEvaluations.length}</Badge>
                                         </div>
-                                        <ChevronRight className={`h-5 w-5 text-slate-400 transition-transform ${draftsExpanded ? "rotate-90" : ""}`} />
+                                        <ChevronRight className={`h-5 w-5 text-muted-foreground transition-transform ${draftsExpanded ? "rotate-90" : ""}`} />
                                     </div>
                                 </CardHeader>
                             </CollapsibleTrigger>
@@ -898,26 +898,26 @@ function EvaluatiesPage() {
                 )}
 
                 {/* Completed Section - Full Width */}
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 border-l-4 border-l-emerald-500">
+                <Card className="bg-card border-border border-l-4 border-l-emerald-500">
                     <Collapsible open={completedExpanded} onOpenChange={setCompletedExpanded}>
                         <CollapsibleTrigger className="w-full">
-                            <CardHeader className="p-4 hover:bg-slate-800/30 transition-colors">
+                            <CardHeader className="p-4 hover:bg-accent transition-colors">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-3">
-                                        <div className="p-2 rounded-lg bg-emerald-500/10">
-                                            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                                        <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-500/10">
+                                            <CheckCircle2 className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                                         </div>
                                         <div className="text-left">
-                                            <CardTitle className="text-base text-emerald-400">
+                                            <CardTitle className="text-base text-emerald-600 dark:text-emerald-400">
                                                 Recent Afgerond
                                             </CardTitle>
-                                            <p className="text-xs text-slate-500">Voltooide evaluaties</p>
+                                            <p className="text-xs text-muted-foreground">Voltooide evaluaties</p>
                                         </div>
-                                        <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 ml-2">
+                                        <Badge className="bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30 ml-2">
                                             {recentEvaluations.length}
                                         </Badge>
                                     </div>
-                                    <ChevronRight className={`h-5 w-5 text-slate-400 transition-transform ${completedExpanded ? "rotate-90" : ""}`} />
+                                    <ChevronRight className={`h-5 w-5 text-muted-foreground transition-transform ${completedExpanded ? "rotate-90" : ""}`} />
                                 </div>
                             </CardHeader>
                         </CollapsibleTrigger>

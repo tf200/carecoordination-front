@@ -105,17 +105,17 @@ export function ToevoegenWachtlijstDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[650px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+      <DialogContent className="sm:max-w-[650px] max-h-[90vh] overflow-y-auto bg-background border-border">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
         >
           <DialogHeader className="space-y-3">
-            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text text-transparent">
               Toevoegen aan Wachtlijst
             </DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-muted-foreground">
               Voeg een nieuwe cliënt toe aan de wachtlijst
             </DialogDescription>
           </DialogHeader>
@@ -127,57 +127,57 @@ export function ToevoegenWachtlijstDialog({
                 <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-pink-500/20">
                   <User className="h-5 w-5 text-purple-400" />
                 </div>
-                <h3 className="text-lg font-semibold text-white">
+                <h3 className="text-lg font-semibold text-foreground">
                   Cliënt Informatie
                 </h3>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Voornaam *</Label>
+                  <Label className="text-muted-foreground">Voornaam *</Label>
                   <Input
                     placeholder="Voornaam"
                     value={formData.firstName}
                     onChange={(e) => handleChange("firstName", e.target.value)}
-                    className="bg-slate-800/50 border-slate-700 text-white"
+                    className="bg-muted/50 border-input text-foreground"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Achternaam *</Label>
+                  <Label className="text-muted-foreground">Achternaam *</Label>
                   <Input
                     placeholder="Achternaam"
                     value={formData.lastName}
                     onChange={(e) => handleChange("lastName", e.target.value)}
-                    className="bg-slate-800/50 border-slate-700 text-white"
+                    className="bg-muted/50 border-input text-foreground"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-300">BSN *</Label>
+                  <Label className="text-muted-foreground">BSN *</Label>
                   <div className="relative">
-                    <FileUser className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                    <FileUser className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       placeholder="123456789"
                       value={formData.bsn}
                       onChange={(e) => handleChange("bsn", e.target.value)}
-                      className="bg-slate-800/50 border-slate-700 text-white pl-10"
+                      className="bg-muted/50 border-input text-foreground pl-10"
                       maxLength={9}
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Geboortedatum *</Label>
+                  <Label className="text-muted-foreground">Geboortedatum *</Label>
                   <div className="relative">
-                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       type="date"
                       value={formData.dateOfBirth}
                       onChange={(e) =>
                         handleChange("dateOfBirth", e.target.value)
                       }
-                      className="bg-slate-800/50 border-slate-700 text-white pl-10"
+                      className="bg-muted/50 border-input text-foreground pl-10"
                     />
                   </div>
                 </div>
@@ -185,20 +185,20 @@ export function ToevoegenWachtlijstDialog({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Geslacht *</Label>
+                  <Label className="text-muted-foreground">Geslacht *</Label>
                   <Select
                     value={formData.gender}
                     onValueChange={(value) => handleChange("gender", value)}
                   >
-                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                    <SelectTrigger className="bg-muted/50 border-input text-foreground">
                       <SelectValue placeholder="Selecteer geslacht" />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-700">
+                    <SelectContent className="bg-popover border-border">
                       {(Object.keys(genderConfig) as Gender[]).map((gender) => (
                         <SelectItem
                           key={gender}
                           value={gender}
-                          className="text-white hover:bg-slate-800"
+                          className="text-foreground hover:bg-accent"
                         >
                           {genderConfig[gender].label}
                         </SelectItem>
@@ -207,23 +207,23 @@ export function ToevoegenWachtlijstDialog({
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Telefoonnummer</Label>
+                  <Label className="text-muted-foreground">Telefoonnummer</Label>
                   <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                    <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       placeholder="06-12345678"
                       value={formData.phoneNumber}
                       onChange={(e) =>
                         handleChange("phoneNumber", e.target.value)
                       }
-                      className="bg-slate-800/50 border-slate-700 text-white pl-10"
+                      className="bg-muted/50 border-input text-foreground pl-10"
                     />
                   </div>
                 </div>
               </div>
             </div>
 
-            <Separator className="bg-slate-800" />
+            <Separator className="bg-border" />
 
             {/* Care & Location */}
             <div className="space-y-4">
@@ -231,28 +231,28 @@ export function ToevoegenWachtlijstDialog({
                 <div className="p-2 rounded-lg bg-gradient-to-r from-emerald-500/20 to-green-500/20">
                   <Heart className="h-5 w-5 text-emerald-400" />
                 </div>
-                <h3 className="text-lg font-semibold text-white">
+                <h3 className="text-lg font-semibold text-foreground">
                   Zorg & Locatie
                 </h3>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Zorgtype *</Label>
+                  <Label className="text-muted-foreground">Zorgtype *</Label>
                   <Select
                     value={formData.careType}
                     onValueChange={(value) => handleChange("careType", value)}
                   >
-                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                    <SelectTrigger className="bg-muted/50 border-input text-foreground">
                       <SelectValue placeholder="Selecteer zorgtype" />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-700">
+                    <SelectContent className="bg-popover border-border">
                       {(Object.keys(careTypeConfig) as CareType[]).map(
                         (careType) => (
                           <SelectItem
                             key={careType}
                             value={careType}
-                            className="text-white hover:bg-slate-800"
+                            className="text-foreground hover:bg-accent"
                           >
                             {careTypeConfig[careType].label}
                           </SelectItem>
@@ -262,24 +262,24 @@ export function ToevoegenWachtlijstDialog({
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Prioriteit *</Label>
+                  <Label className="text-muted-foreground">Prioriteit *</Label>
                   <Select
                     value={formData.waitingListPriority}
                     onValueChange={(value) =>
                       handleChange("waitingListPriority", value)
                     }
                   >
-                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                    <SelectTrigger className="bg-muted/50 border-input text-foreground">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-700">
+                    <SelectContent className="bg-popover border-border">
                       {(
                         Object.keys(priorityConfig) as WaitingListPriority[]
                       ).map((priority) => (
                         <SelectItem
                           key={priority}
                           value={priority}
-                          className="text-white hover:bg-slate-800"
+                          className="text-foreground hover:bg-accent"
                         >
                           {priorityConfig[priority].label}
                         </SelectItem>
@@ -291,36 +291,36 @@ export function ToevoegenWachtlijstDialog({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Locatie *</Label>
+                  <Label className="text-muted-foreground">Locatie *</Label>
                   <Select
                     value={formData.locationId}
                     onValueChange={(value) => handleChange("locationId", value)}
                   >
-                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                    <SelectTrigger className="bg-muted/50 border-input text-foreground">
                       <SelectValue placeholder="Selecteer locatie" />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-700">
+                    <SelectContent className="bg-popover border-border">
                       <SelectItem
                         value="loc-1"
-                        className="text-white hover:bg-slate-800"
+                        className="text-foreground hover:bg-accent"
                       >
                         De Haven, Rotterdam
                       </SelectItem>
                       <SelectItem
                         value="loc-2"
-                        className="text-white hover:bg-slate-800"
+                        className="text-foreground hover:bg-accent"
                       >
                         Zonnewende, Amsterdam
                       </SelectItem>
                       <SelectItem
                         value="loc-3"
-                        className="text-white hover:bg-slate-800"
+                        className="text-foreground hover:bg-accent"
                       >
                         Begeleid Wonen Noord, Utrecht
                       </SelectItem>
                       <SelectItem
                         value="loc-4"
-                        className="text-white hover:bg-slate-800"
+                        className="text-foreground hover:bg-accent"
                       >
                         Zelfstandig Plus, Den Haag
                       </SelectItem>
@@ -328,38 +328,38 @@ export function ToevoegenWachtlijstDialog({
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Coördinator *</Label>
+                  <Label className="text-muted-foreground">Coördinator *</Label>
                   <Select
                     value={formData.coordinatorId}
                     onValueChange={(value) =>
                       handleChange("coordinatorId", value)
                     }
                   >
-                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                    <SelectTrigger className="bg-muted/50 border-input text-foreground">
                       <SelectValue placeholder="Selecteer coördinator" />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-700">
+                    <SelectContent className="bg-popover border-border">
                       <SelectItem
                         value="coord-1"
-                        className="text-white hover:bg-slate-800"
+                        className="text-foreground hover:bg-accent"
                       >
                         Sarah van der Berg
                       </SelectItem>
                       <SelectItem
                         value="coord-2"
-                        className="text-white hover:bg-slate-800"
+                        className="text-foreground hover:bg-accent"
                       >
                         Mohammed El-Amin
                       </SelectItem>
                       <SelectItem
                         value="coord-3"
-                        className="text-white hover:bg-slate-800"
+                        className="text-foreground hover:bg-accent"
                       >
                         Linda Bakker
                       </SelectItem>
                       <SelectItem
                         value="coord-4"
-                        className="text-white hover:bg-slate-800"
+                        className="text-foreground hover:bg-accent"
                       >
                         Thomas de Vries
                       </SelectItem>
@@ -369,24 +369,24 @@ export function ToevoegenWachtlijstDialog({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-300">
+                <Label className="text-muted-foreground">
                   Verwijzende Organisatie
                 </Label>
                 <div className="relative">
-                  <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                  <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     placeholder="GGZ Centraal, Huisarts, etc."
                     value={formData.referringOrgName}
                     onChange={(e) =>
                       handleChange("referringOrgName", e.target.value)
                     }
-                    className="bg-slate-800/50 border-slate-700 text-white pl-10"
+                    className="bg-muted/50 border-input text-foreground pl-10"
                   />
                 </div>
               </div>
             </div>
 
-            <Separator className="bg-slate-800" />
+            <Separator className="bg-border" />
 
             {/* Additional Information */}
             <div className="space-y-4">
@@ -394,33 +394,33 @@ export function ToevoegenWachtlijstDialog({
                 <div className="p-2 rounded-lg bg-gradient-to-r from-amber-500/20 to-yellow-500/20">
                   <AlertCircle className="h-5 w-5 text-amber-400" />
                 </div>
-                <h3 className="text-lg font-semibold text-white">
+                <h3 className="text-lg font-semibold text-foreground">
                   Extra Informatie
                 </h3>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-300">Aandachtsgebieden</Label>
+                <Label className="text-muted-foreground">Aandachtsgebieden</Label>
                 <Input
                   placeholder="Verslavingszorg, Psychiatrie, Dagbesteding, etc."
                   value={formData.focusAreas}
                   onChange={(e) => handleChange("focusAreas", e.target.value)}
-                  className="bg-slate-800/50 border-slate-700 text-white"
+                  className="bg-muted/50 border-input text-foreground"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-300">Opmerkingen</Label>
+                <Label className="text-muted-foreground">Opmerkingen</Label>
                 <Textarea
                   placeholder="Optionele opmerkingen of speciale aandachtspunten..."
                   value={formData.notes}
                   onChange={(e) => handleChange("notes", e.target.value)}
-                  className="min-h-[100px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                  className="min-h-[100px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
                 />
               </div>
             </div>
 
-            <Separator className="bg-slate-800" />
+            <Separator className="bg-border" />
 
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4">
@@ -429,7 +429,7 @@ export function ToevoegenWachtlijstDialog({
                 variant="outline"
                 onClick={() => onOpenChange(false)}
                 disabled={isSubmitting}
-                className="border-slate-700 text-slate-300 hover:text-white hover:border-red-500"
+                className="border-input text-muted-foreground hover:text-foreground hover:bg-accent"
               >
                 <XCircle className="h-4 w-4 mr-2" />
                 Annuleren

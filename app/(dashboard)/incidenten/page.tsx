@@ -90,10 +90,10 @@ const typeConfig: Record<IncidentType, {
   other: {
     label: IncidentTypeLabels.other,
     icon: HelpCircle,
-    color: "text-slate-400",
-    bgColor: "bg-slate-500/10",
-    borderColor: "border-slate-500/30",
-    gradient: "from-slate-500/20 to-gray-500/20"
+    color: "text-muted-foreground",
+    bgColor: "bg-muted/10",
+    borderColor: "border-muted/30",
+    gradient: "from-muted/20 to-muted/20"
   },
 };
 
@@ -316,33 +316,33 @@ function IncidentenTab() {
         className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
       >
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-orange-200 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold text-foreground">
             Incident Management
           </h1>
-          <p className="text-slate-400 mt-2">
+          <p className="text-muted-foreground mt-2">
             Overzicht van alle geregistreerde incidenten
           </p>
         </div>
         <div className="flex items-center gap-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="border-slate-700 text-slate-300 hover:text-white">
+              <Button variant="outline" className="border-border text-foreground hover:bg-accent hover:text-accent-foreground">
                 <Download className="h-4 w-4 mr-2" />
                 Exporteren
                 <ChevronDown className="h-4 w-4 ml-2" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="bg-slate-900 border-slate-700">
+            <DropdownMenuContent className="bg-card border-border">
               <DropdownMenuItem
                 onClick={() => handleExport("excel")}
-                className="text-slate-300 hover:text-white hover:bg-slate-800"
+                className="text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <FileText className="h-4 w-4 mr-2" />
                 Export naar Excel
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => handleExport("pdf")}
-                className="text-slate-300 hover:text-white hover:bg-slate-800"
+                className="text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <FileText className="h-4 w-4 mr-2" />
                 Export naar PDF
@@ -370,23 +370,23 @@ function IncidentenTab() {
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
       >
         {/* Total Count */}
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-sm text-slate-400">Totaal Incidenten</p>
-                <p className="text-3xl font-bold text-white mt-1">{stats.totalCount}</p>
+                <p className="text-sm text-muted-foreground">Totaal Incidenten</p>
+                <p className="text-3xl font-bold text-foreground mt-1">{stats.totalCount}</p>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-orange-500/20 to-amber-500/20">
+              <div className="p-3 rounded-xl bg-orange-500/20">
                 <AlertTriangle className="h-6 w-6 text-orange-400" />
               </div>
             </div>
             <div className="space-y-2">
-              <div className="flex justify-between text-xs text-slate-500">
+              <div className="flex justify-between text-xs text-muted-foreground">
                 <span>Bekijk alle incidenten</span>
                 <span>100%</span>
               </div>
-              <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div className="h-1.5 bg-muted rounded-full overflow-hidden">
                 <div className="h-full bg-gradient-to-r from-orange-500 to-amber-500 w-full" />
               </div>
             </div>
@@ -394,11 +394,11 @@ function IncidentenTab() {
         </Card>
 
         {/* Severity Breakdown */}
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <p className="text-sm text-slate-400 font-medium">Ernst Verdeling</p>
-              <Shield className="h-4 w-4 text-slate-500" />
+              <p className="text-sm text-muted-foreground font-medium">Ernst Verdeling</p>
+              <Shield className="h-4 w-4 text-muted-foreground" />
             </div>
             <div className="space-y-3">
               {[
@@ -409,9 +409,9 @@ function IncidentenTab() {
                 <div key={item.label} className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className={`w-2 h-2 rounded-full ${item.color}`} />
-                    <span className="text-sm text-slate-300">{item.label}</span>
+                    <span className="text-sm text-muted-foreground">{item.label}</span>
                   </div>
-                  <span className="text-sm font-bold text-white">{item.count}</span>
+                  <span className="text-sm font-bold text-foreground">{item.count}</span>
                 </div>
               ))}
             </div>
@@ -419,11 +419,11 @@ function IncidentenTab() {
         </Card>
 
         {/* Status Breakdown */}
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <p className="text-sm text-slate-400 font-medium">Status Verdeling</p>
-              <Activity className="h-4 w-4 text-slate-500" />
+              <p className="text-sm text-muted-foreground font-medium">Status Verdeling</p>
+              <Activity className="h-4 w-4 text-muted-foreground" />
             </div>
             <div className="space-y-3">
               {[
@@ -434,9 +434,9 @@ function IncidentenTab() {
                 <div key={item.label} className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className={`w-2 h-2 rounded-full ${item.color}`} />
-                    <span className="text-sm text-slate-300">{item.label}</span>
+                    <span className="text-sm text-muted-foreground">{item.label}</span>
                   </div>
-                  <span className="text-sm font-bold text-white">{item.count}</span>
+                  <span className="text-sm font-bold text-foreground">{item.count}</span>
                 </div>
               ))}
             </div>
@@ -444,11 +444,11 @@ function IncidentenTab() {
         </Card>
 
         {/* Type Breakdown */}
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <p className="text-sm text-slate-400 font-medium">Type Verdeling</p>
-              <Filter className="h-4 w-4 text-slate-500" />
+              <p className="text-sm text-muted-foreground font-medium">Type Verdeling</p>
+              <Filter className="h-4 w-4 text-muted-foreground" />
             </div>
             <div className="space-y-2 max-h-[160px] overflow-y-auto pr-2 custom-scrollbar">
               {[
@@ -459,15 +459,15 @@ function IncidentenTab() {
                 { label: "Anders", count: stats.countsByType.other },
               ].map((item) => (
                 <div key={item.label} className="flex items-center justify-between py-1">
-                  <span className="text-xs text-slate-300">{item.label}</span>
+                  <span className="text-xs text-muted-foreground">{item.label}</span>
                   <div className="flex items-center gap-2">
-                    <div className="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-slate-600 rounded-full"
+                        className="h-full bg-slate-500 rounded-full"
                         style={{ width: `${stats.totalCount > 0 ? (item.count / stats.totalCount) * 100 : 0}%` }}
                       />
                     </div>
-                    <span className="text-xs font-bold text-white w-4 text-right">{item.count}</span>
+                    <span className="text-xs font-bold text-foreground w-4 text-right">{item.count}</span>
                   </div>
                 </div>
               ))}
@@ -485,27 +485,27 @@ function IncidentenTab() {
       >
         <div className="flex-1 flex flex-col md:flex-row gap-4">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Zoek op cliënt naam..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+              className="pl-10 bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
           <div className="flex gap-3">
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
+              <SelectTrigger className="w-full md:w-[180px] bg-muted/50 border-input text-foreground">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
-                <SelectItem value="alle" className="text-white hover:bg-slate-800">
+              <SelectContent className="bg-card border-border">
+                <SelectItem value="alle" className="text-foreground hover:bg-accent hover:text-accent-foreground">
                   Alle types
                 </SelectItem>
                 {Object.entries(typeConfig).map(([key, config]) => (
-                  <SelectItem key={key} value={key} className="text-white hover:bg-slate-800">
+                  <SelectItem key={key} value={key} className="text-foreground hover:bg-accent hover:text-accent-foreground">
                     <div className="flex items-center gap-2">
                       <config.icon className={`h-4 w-4 ${config.color}`} />
                       {config.label}
@@ -516,16 +516,16 @@ function IncidentenTab() {
             </Select>
 
             <Select value={severityFilter} onValueChange={setSeverityFilter}>
-              <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
+              <SelectTrigger className="w-full md:w-[180px] bg-muted/50 border-input text-foreground">
                 <AlertTriangle className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Ernst" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
-                <SelectItem value="alle" className="text-white hover:bg-slate-800">
+              <SelectContent className="bg-card border-border">
+                <SelectItem value="alle" className="text-foreground hover:bg-accent hover:text-accent-foreground">
                   Alle ernst
                 </SelectItem>
                 {Object.entries(severityConfig).map(([key, config]) => (
-                  <SelectItem key={key} value={key} className="text-white hover:bg-slate-800">
+                  <SelectItem key={key} value={key} className="text-foreground hover:bg-accent hover:text-accent-foreground">
                     <div className="flex items-center gap-2">
                       <div className={`w-2 h-2 rounded-full ${config.bgColor.replace('/10', '')}`} />
                       {config.label}
@@ -542,16 +542,16 @@ function IncidentenTab() {
                 setPagination(prev => ({ ...prev, page: 1 }));
               }}
             >
-              <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
+              <SelectTrigger className="w-full md:w-[180px] bg-muted/50 border-input text-foreground">
                 <Activity className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
-                <SelectItem value="alle" className="text-white hover:bg-slate-800">
+              <SelectContent className="bg-card border-border">
+                <SelectItem value="alle" className="text-foreground hover:bg-accent hover:text-accent-foreground">
                   Alle statussen
                 </SelectItem>
                 {Object.entries(statusConfig).map(([key, config]) => (
-                  <SelectItem key={key} value={key} className="text-white hover:bg-slate-800">
+                  <SelectItem key={key} value={key} className="text-foreground hover:bg-accent hover:text-accent-foreground">
                     <div className="flex items-center gap-2">
                       <div className={`w-2 h-2 rounded-full ${config.bgColor.replace('/10', '')}`} />
                       {config.label}
@@ -614,11 +614,11 @@ function IncidentenTab() {
                   whileHover={{ y: -5 }}
                   className="group"
                 >
-                  <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 overflow-hidden hover:border-orange-500/30 transition-all duration-300">
+                  <Card className="bg-card border-border overflow-hidden hover:border-orange-500/30 transition-all duration-300">
                     <CardContent className="p-0">
                       <div className="flex">
                         {/* Severity Sidebar */}
-                        <div className={`w-1.5 ${severityConf?.bgColor || 'bg-slate-500/10'}`} />
+                        <div className={`w-1.5 ${severityConf?.bgColor || 'bg-muted'}`} />
 
                         {/* Main Content */}
                         <div className="flex-1 p-6">
@@ -630,7 +630,7 @@ function IncidentenTab() {
                                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                                   <div className="space-y-2">
                                     <div className="flex items-center gap-3 flex-wrap">
-                                      <h3 className="text-xl font-semibold text-white group-hover:text-orange-300 transition-colors">
+                                      <h3 className="text-xl font-semibold text-foreground group-hover:text-primary transition-colors">
                                         {getClientFullName(incident)}
                                       </h3>
                                       <Badge
@@ -653,17 +653,17 @@ function IncidentenTab() {
                                         {statusConf?.label || incident.status}
                                       </Badge>
                                     </div>
-                                    <div className="flex items-center gap-4 text-sm text-slate-400">
+                                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
                                       <div className="flex items-center gap-1">
                                         <Calendar className="h-3.5 w-3.5" />
                                         {formatShortDate(incident.incidentDate)}
                                       </div>
-                                      <Separator orientation="vertical" className="h-4 bg-slate-700" />
+                                      <Separator orientation="vertical" className="h-4 bg-border" />
                                       <div className="flex items-center gap-1">
                                         <Clock className="h-3.5 w-3.5" />
                                         {incident.incidentTime}
                                       </div>
-                                      <Separator orientation="vertical" className="h-4 bg-slate-700" />
+                                      <Separator orientation="vertical" className="h-4 bg-border" />
                                       <div className="flex items-center gap-1">
                                         <MapPin className="h-3.5 w-3.5" />
                                         {incident.locationName}
@@ -679,18 +679,18 @@ function IncidentenTab() {
                                   <div className="space-y-2">
                                     <div className="flex items-center gap-2">
                                       <User className="h-4 w-4 text-blue-400" />
-                                      <p className="text-sm font-medium text-slate-400">Coördinator</p>
+                                      <p className="text-sm font-medium text-muted-foreground">Coördinator</p>
                                     </div>
-                                    <p className="font-semibold text-white">{getCoordinatorFullName(incident)}</p>
+                                    <p className="font-semibold text-foreground">{getCoordinatorFullName(incident)}</p>
                                   </div>
 
                                   <div className="space-y-2">
                                     <div className="flex items-center gap-2">
                                       <FileText className="h-4 w-4 text-blue-400" />
-                                      <p className="text-sm font-medium text-slate-400">Beschrijving</p>
+                                      <p className="text-sm font-medium text-muted-foreground">Beschrijving</p>
                                     </div>
-                                    <div className="p-3 bg-slate-800/30 rounded-lg border border-slate-700">
-                                      <p className="text-slate-300 text-sm leading-relaxed line-clamp-3">
+                                    <div className="p-3 bg-muted/50 rounded-lg border border-border">
+                                      <p className="text-muted-foreground text-sm leading-relaxed line-clamp-3">
                                         {incident.incidentDescription}
                                       </p>
                                     </div>
@@ -702,19 +702,19 @@ function IncidentenTab() {
                                     <div className="space-y-2">
                                       <div className="flex items-center gap-2">
                                         <User className="h-4 w-4 text-purple-400" />
-                                        <p className="text-sm font-medium text-slate-400">Andere Betrokkenen</p>
+                                        <p className="text-sm font-medium text-muted-foreground">Andere Betrokkenen</p>
                                       </div>
-                                      <p className="text-slate-300 text-sm">{incident.otherParties}</p>
+                                      <p className="text-muted-foreground text-sm">{incident.otherParties}</p>
                                     </div>
                                   )}
 
                                   <div className="space-y-2">
                                     <div className="flex items-center gap-2">
                                       <BadgeCheck className="h-4 w-4 text-green-400" />
-                                      <p className="text-sm font-medium text-slate-400">Genomen Actie</p>
+                                      <p className="text-sm font-medium text-muted-foreground">Genomen Actie</p>
                                     </div>
-                                    <div className="p-3 bg-slate-800/30 rounded-lg border border-slate-700">
-                                      <p className="text-slate-300 text-sm leading-relaxed line-clamp-3">
+                                    <div className="p-3 bg-muted/50 rounded-lg border border-border">
+                                      <p className="text-muted-foreground text-sm leading-relaxed line-clamp-3">
                                         {incident.actionTaken}
                                       </p>
                                     </div>
@@ -732,7 +732,7 @@ function IncidentenTab() {
                                 }}
                                 variant="outline"
                                 size="sm"
-                                className="flex-1 lg:flex-none bg-slate-800/50 text-slate-300 border-slate-700 hover:bg-slate-700 hover:text-white"
+                                className="flex-1 lg:flex-none bg-muted/50 text-muted-foreground border-border hover:bg-muted hover:text-foreground"
                               >
                                 <Edit className="h-3.5 w-3.5 mr-2" />
                                 Bewerken
@@ -744,7 +744,7 @@ function IncidentenTab() {
                                 }}
                                 variant="outline"
                                 size="sm"
-                                className="flex-1 lg:flex-none bg-slate-800/50 text-red-400 border-red-500/30 hover:bg-red-500/10 hover:text-red-300"
+                                className="flex-1 lg:flex-none bg-red-500/10 text-red-400 border-red-500/30 hover:bg-red-500/20 hover:text-red-300"
                               >
                                 <Trash2 className="h-3.5 w-3.5 mr-2" />
                                 Verwijder
@@ -774,11 +774,11 @@ function IncidentenTab() {
             size="sm"
             onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
             disabled={pagination.page <= 1}
-            className="border-slate-700 text-slate-300"
+            className="border-border text-foreground bg-card"
           >
             Vorige
           </Button>
-          <span className="text-slate-400 px-4">
+          <span className="text-muted-foreground px-4">
             Pagina {pagination.page} van {pagination.totalPages}
           </span>
           <Button
@@ -786,7 +786,7 @@ function IncidentenTab() {
             size="sm"
             onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
             disabled={pagination.page >= pagination.totalPages}
-            className="border-slate-700 text-slate-300"
+            className="border-border text-foreground bg-card"
           >
             Volgende
           </Button>

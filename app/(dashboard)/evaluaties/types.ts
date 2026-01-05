@@ -51,20 +51,43 @@ export interface GlobalRecentEvaluationDTO {
 // ===========================================
 
 // Goal Progress Status
-export type GoalProgressStatus = 'starting' | 'on_track' | 'delayed' | 'achieved';
+// Goal Progress Status
+export type GoalProgressStatus =
+  | 'not_started'
+  | 'starting'
+  | 'in_progress'
+  | 'on_track'
+  | 'delayed'
+  | 'stagnant'
+  | 'deteriorating'
+  | 'adjusted'
+  | 'not_applicable'
+  | 'achieved';
 
 export const GoalProgressStatusLabels: Record<GoalProgressStatus, string> = {
-  starting: 'Beginnend',
-  on_track: 'Op Schema',
+  not_started: 'Niet gestart',
+  starting: 'Opstartend',
+  in_progress: 'In uitvoering',
+  on_track: 'Op schema',
   delayed: 'Vertraagd',
+  stagnant: 'Stagneert',
+  deteriorating: 'Achteruitgang',
+  adjusted: 'Bijgesteld',
+  not_applicable: 'Niet van toepassing',
   achieved: 'Behaald',
 };
 
 export const GoalProgressStatusColors: Record<GoalProgressStatus, { color: string; bgColor: string; borderColor: string }> = {
+  not_started: { color: 'text-slate-400', bgColor: 'bg-slate-500/10', borderColor: 'border-slate-500/30' },
   starting: { color: 'text-blue-400', bgColor: 'bg-blue-500/10', borderColor: 'border-blue-500/30' },
-  on_track: { color: 'text-green-400', bgColor: 'bg-green-500/10', borderColor: 'border-green-500/30' },
+  in_progress: { color: 'text-cyan-400', bgColor: 'bg-cyan-500/10', borderColor: 'border-cyan-500/30' },
+  on_track: { color: 'text-emerald-400', bgColor: 'bg-emerald-500/10', borderColor: 'border-emerald-500/30' },
   delayed: { color: 'text-amber-400', bgColor: 'bg-amber-500/10', borderColor: 'border-amber-500/30' },
-  achieved: { color: 'text-emerald-400', bgColor: 'bg-emerald-500/10', borderColor: 'border-emerald-500/30' },
+  stagnant: { color: 'text-orange-400', bgColor: 'bg-orange-500/10', borderColor: 'border-orange-500/30' },
+  deteriorating: { color: 'text-red-400', bgColor: 'bg-red-500/10', borderColor: 'border-red-500/30' },
+  adjusted: { color: 'text-indigo-400', bgColor: 'bg-indigo-500/10', borderColor: 'border-indigo-500/30' },
+  not_applicable: { color: 'text-slate-500', bgColor: 'bg-slate-500/5', borderColor: 'border-slate-500/20' },
+  achieved: { color: 'text-emerald-500', bgColor: 'bg-emerald-500/20', borderColor: 'border-emerald-500/40' },
 };
 
 // GoalProgressDTO for create/update requests

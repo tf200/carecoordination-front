@@ -79,7 +79,7 @@ const getDurationColor = (days: number): string => {
   if (days > 365) return "text-purple-400";
   if (days > 180) return "text-blue-400";
   if (days > 90) return "text-emerald-400";
-  return "text-slate-400";
+  return "text-muted-foreground";
 };
 
 function InZorgPage() {
@@ -272,10 +272,10 @@ function InZorgPage() {
         className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
       >
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold text-foreground">
             Cliënten in Zorg
           </h1>
-          <p className="text-slate-400 mt-2">
+          <p className="text-muted-foreground mt-2">
             Overzicht van alle actieve cliënten in zorg
           </p>
         </div>
@@ -284,24 +284,24 @@ function InZorgPage() {
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="border-slate-700 text-slate-300 hover:text-white"
+                className="border-border text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <Download className="h-4 w-4 mr-2" />
                 Exporteren
                 <ChevronDown className="h-4 w-4 ml-2" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="bg-slate-900 border-slate-700">
+            <DropdownMenuContent className="bg-popover border-border">
               <DropdownMenuItem
                 onClick={() => handleExport("excel")}
-                className="text-slate-300 hover:text-white hover:bg-slate-800"
+                className="text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <FileSpreadsheet className="h-4 w-4 mr-2" />
                 Export naar Excel
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => handleExport("pdf")}
-                className="text-slate-300 hover:text-white hover:bg-slate-800"
+                className="text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <FileText className="h-4 w-4 mr-2" />
                 Export naar PDF
@@ -318,81 +318,81 @@ function InZorgPage() {
         transition={{ delay: 0.1 }}
         className="grid grid-cols-1 md:grid-cols-3 gap-4"
       >
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-sm text-slate-400 truncate">Totaal</p>
-                <p className="text-4xl font-bold text-white mt-2">
+                <p className="text-sm text-muted-foreground truncate">Totaal</p>
+                <p className="text-4xl font-bold text-foreground mt-2">
                   {stats.total}
                 </p>
-                <p className="text-[10px] text-slate-500 truncate">
+                <p className="text-[10px] text-muted-foreground truncate">
                   In zorg
                 </p>
               </div>
-              <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20 flex-shrink-0">
+              <div className="p-2 rounded-lg bg-blue-500/20 flex-shrink-0">
                 <Users className="h-4 w-4 text-blue-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-sm text-slate-400 truncate">Zorgduur</p>
-                <p className="text-4xl font-bold text-white mt-2">
+                <p className="text-sm text-muted-foreground truncate">Zorgduur</p>
+                <p className="text-4xl font-bold text-foreground mt-2">
                   {stats.averageDays}
                 </p>
-                <p className="text-[10px] text-slate-500 truncate">
+                <p className="text-[10px] text-muted-foreground truncate">
                   Gem. dagen
                 </p>
               </div>
-              <div className="p-2 rounded-lg bg-gradient-to-r from-green-500/20 to-emerald-500/20 flex-shrink-0">
+              <div className="p-2 rounded-lg bg-green-500/20 flex-shrink-0">
                 <Clock className="h-4 w-4 text-green-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-4">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-slate-400 font-medium">Verdeling Zorgtypes</p>
-                <Badge variant="outline" className="text-[10px] h-5 border-slate-700 text-slate-400">
+                <p className="text-xs text-muted-foreground font-medium">Verdeling Zorgtypes</p>
+                <Badge variant="outline" className="text-[10px] h-5 border-border text-muted-foreground">
                   {stats.byCareType.protected_living + stats.byCareType.semi_independent_living + stats.byCareType.independent_assisted_living + stats.byCareType.ambulatory_care} totaal
                 </Badge>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                <div className="flex items-center justify-between bg-muted/50 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <Shield className="h-3 w-3 text-purple-400" />
-                    <span className="text-xs text-slate-300">Beschermd</span>
+                    <span className="text-xs text-muted-foreground">Beschermd</span>
                   </div>
-                  <span className="text-lg font-bold text-white">{stats.byCareType.protected_living}</span>
+                  <span className="text-lg font-bold text-foreground">{stats.byCareType.protected_living}</span>
                 </div>
-                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                <div className="flex items-center justify-between bg-muted/50 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <Home className="h-3 w-3 text-blue-400" />
-                    <span className="text-xs text-slate-300">Semi-zelf.</span>
+                    <span className="text-xs text-muted-foreground">Semi-zelf.</span>
                   </div>
-                  <span className="text-lg font-bold text-white">{stats.byCareType.semi_independent_living}</span>
+                  <span className="text-lg font-bold text-foreground">{stats.byCareType.semi_independent_living}</span>
                 </div>
-                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                <div className="flex items-center justify-between bg-muted/50 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <Users className="h-3 w-3 text-emerald-400" />
-                    <span className="text-xs text-slate-300">Beg. Zelf.</span>
+                    <span className="text-xs text-muted-foreground">Beg. Zelf.</span>
                   </div>
-                  <span className="text-lg font-bold text-white">{stats.byCareType.independent_assisted_living}</span>
+                  <span className="text-lg font-bold text-foreground">{stats.byCareType.independent_assisted_living}</span>
                 </div>
-                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                <div className="flex items-center justify-between bg-muted/50 p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <Stethoscope className="h-3 w-3 text-amber-400" />
-                    <span className="text-xs text-slate-300">Ambulant</span>
+                    <span className="text-xs text-muted-foreground">Ambulant</span>
                   </div>
-                  <span className="text-lg font-bold text-white">{stats.byCareType.ambulatory_care}</span>
+                  <span className="text-lg font-bold text-foreground">{stats.byCareType.ambulatory_care}</span>
                 </div>
               </div>
             </div>
@@ -409,49 +409,49 @@ function InZorgPage() {
       >
         <div className="flex-1 flex flex-col md:flex-row gap-4">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Zoek op naam, BSN, locatie of coördinator..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+              className="pl-10 bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
           <div className="flex gap-3">
             <Select value={careTypeFilter} onValueChange={setCareTypeFilter}>
-              <SelectTrigger className="w-full md:w-[220px] bg-slate-800/50 border-slate-700 text-white">
+              <SelectTrigger className="w-full md:w-[220px] bg-muted/50 border-input text-foreground">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Zorgtype" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
+              <SelectContent className="bg-popover border-border">
                 <SelectItem
                   value="all"
-                  className="text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent hover:text-accent-foreground"
                 >
                   Alle zorgtypes
                 </SelectItem>
                 <SelectItem
                   value="protected_living"
-                  className="text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent hover:text-accent-foreground"
                 >
                   Beschermd Wonen
                 </SelectItem>
                 <SelectItem
                   value="semi_independent_living"
-                  className="text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent hover:text-accent-foreground"
                 >
                   Semi-zelfstandig Wonen
                 </SelectItem>
                 <SelectItem
                   value="independent_assisted_living"
-                  className="text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent hover:text-accent-foreground"
                 >
                   Begeleid Zelfstandig Wonen
                 </SelectItem>
                 <SelectItem
                   value="ambulatory_care"
-                  className="text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent hover:text-accent-foreground"
                 >
                   Ambulante Zorg
                 </SelectItem>
@@ -505,7 +505,7 @@ function InZorgPage() {
                   whileHover={{ y: -3 }}
                   className="group"
                 >
-                  <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 overflow-hidden hover:border-purple-500/30 transition-all duration-300">
+                  <Card className="bg-card border-border overflow-hidden hover:border-purple-500/30 transition-all duration-300">
                     <CardContent className="p-0">
                       <div className="flex">
                         {/* Status Sidebar */}
@@ -528,7 +528,7 @@ function InZorgPage() {
                                     </Avatar>
                                     <div>
                                       <div className="flex items-center gap-3 flex-wrap">
-                                        <h3 className="text-xl font-semibold text-white group-hover:text-purple-300 transition-colors">
+                                        <h3 className="text-xl font-semibold text-foreground group-hover:text-primary transition-colors">
                                           {getFullName(client)}
                                         </h3>
                                         <Badge
@@ -544,12 +544,12 @@ function InZorgPage() {
                                         </Badge>
                                         <Badge
                                           variant="outline"
-                                          className="border-slate-700 text-slate-400"
+                                          className="border-border text-muted-foreground"
                                         >
                                           {genderConfig[client.gender].label}
                                         </Badge>
                                       </div>
-                                      <div className="flex items-center gap-4 mt-2 text-sm text-slate-400">
+                                      <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                                         <div className="flex items-center gap-1">
                                           <FileUser className="h-3.5 w-3.5" />
                                           BSN: {client.bsn}
@@ -573,7 +573,7 @@ function InZorgPage() {
                                         </Badge>
                                         <Badge
                                           variant="outline"
-                                          className="border-slate-700 text-slate-400 gap-1.5"
+                                          className="border-border text-muted-foreground gap-1.5"
                                         >
                                           <MapPin className="h-3.5 w-3.5" />
                                           {client.locationName}
@@ -585,34 +585,34 @@ function InZorgPage() {
                                   {/* Details Grid */}
                                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-3">
                                     <div className="space-y-1">
-                                      <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
+                                      <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                                         <Phone className="h-3.5 w-3.5" />
                                         Telefoon
                                       </p>
-                                      <p className="font-semibold text-white">
+                                      <p className="font-semibold text-foreground">
                                         {client.phoneNumber || "-"}
                                       </p>
                                     </div>
                                     <div className="space-y-1">
-                                      <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
+                                      <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                                         <User className="h-3.5 w-3.5" />
                                         Coördinator
                                       </p>
-                                      <p className="font-semibold text-white">
+                                      <p className="font-semibold text-foreground">
                                         {getCoordinatorFullName(client)}
                                       </p>
                                     </div>
                                     <div className="space-y-1">
-                                      <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
+                                      <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                                         <ExternalLink className="h-3.5 w-3.5" />
                                         Verwijzer
                                       </p>
-                                      <p className="font-semibold text-white">
+                                      <p className="font-semibold text-foreground">
                                         {client.referringOrgName || "-"}
                                       </p>
                                     </div>
                                     <div className="space-y-1">
-                                      <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
+                                      <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                                         {usesHours(client.careType) ? (
                                           <Clock className="h-3.5 w-3.5" />
                                         ) : (
@@ -622,7 +622,7 @@ function InZorgPage() {
                                           ? "Gebruikte Uren"
                                           : "Weken Verblijf"}
                                       </p>
-                                      <p className="font-semibold text-white">
+                                      <p className="font-semibold text-foreground">
                                         {usesHours(client.careType)
                                           ? `${client.usedAmbulatoryHours || 0} uur`
                                           : `${client.weeksInAccommodation || 0} weken`}
@@ -631,33 +631,33 @@ function InZorgPage() {
                                   </div>
 
                                   {/* Care Period */}
-                                  <div className="pt-3 border-t border-slate-800">
+                                  <div className="pt-3 border-t border-border">
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                       <div className="space-y-1">
-                                        <p className="text-sm font-medium text-slate-400">
+                                        <p className="text-sm font-medium text-muted-foreground">
                                           Start Zorg
                                         </p>
-                                        <p className="font-semibold text-white">
+                                        <p className="font-semibold text-foreground">
                                           {formatDate(client.careStartDate)}
                                         </p>
                                       </div>
                                       <div className="space-y-1">
-                                        <p className="text-sm font-medium text-slate-400">
+                                        <p className="text-sm font-medium text-muted-foreground">
                                           Einde Zorg
                                         </p>
                                         <p
-                                          className={`font-semibold ${daysUntilEnd <= 30 ? endStatus.color : "text-white"}`}
+                                          className={`font-semibold ${daysUntilEnd <= 30 ? endStatus.color : "text-foreground"}`}
                                         >
                                           {formatDate(client.careEndDate)}
                                         </p>
                                       </div>
                                       <div className="space-y-1">
-                                        <p className="text-sm font-medium text-slate-400">
+                                        <p className="text-sm font-medium text-muted-foreground">
                                           Dagen tot einde
                                         </p>
                                         <Badge
                                           variant="outline"
-                                          className={`border-slate-700 ${endStatus.color}`}
+                                          className={`border-border ${endStatus.color}`}
                                         >
                                           {daysUntilEnd <= 0
                                             ? `${Math.abs(daysUntilEnd)} dagen verlopen`
@@ -676,7 +676,7 @@ function InZorgPage() {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => handleViewDetails(client)}
-                                className="flex-1 lg:flex-none bg-slate-800/50 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-300"
+                                className="flex-1 lg:flex-none border-blue-500/30 text-blue-400 hover:bg-blue-500/10 hover:text-blue-300"
                               >
                                 <Eye className="h-3.5 w-3.5 mr-2" />
                                 Details

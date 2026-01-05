@@ -189,11 +189,11 @@ export function EditTransferDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-background border-border">
                 {isLoading ? (
                     <div className="flex flex-col items-center justify-center py-12">
                         <Loader2 className="h-8 w-8 animate-spin text-blue-400" />
-                        <p className="mt-4 text-slate-400">Gegevens laden...</p>
+                        <p className="mt-4 text-muted-foreground">Gegevens laden...</p>
                     </div>
                 ) : transfer ? (
                     <motion.div
@@ -202,10 +202,10 @@ export function EditTransferDialog({
                         transition={{ duration: 0.3 }}
                     >
                         <DialogHeader className="space-y-3">
-                            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+                            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-blue-400/50 bg-clip-text text-transparent">
                                 Doorstroom Bewerken
                             </DialogTitle>
-                            <DialogDescription className="text-slate-400">
+                            <DialogDescription className="text-muted-foreground">
                                 Bewerk de overdracht voor {getClientFullName(transfer)}
                             </DialogDescription>
                         </DialogHeader>
@@ -215,7 +215,7 @@ export function EditTransferDialog({
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <MapPin className="h-4 w-4 text-green-400" />
-                                    <Label className="text-slate-300">Nieuwe Locatie</Label>
+                                    <Label className="text-muted-foreground">Nieuwe Locatie</Label>
                                 </div>
                                 <Popover open={locationOpen} onOpenChange={setLocationOpen}>
                                     <PopoverTrigger asChild>
@@ -223,7 +223,7 @@ export function EditTransferDialog({
                                             variant="outline"
                                             role="combobox"
                                             aria-expanded={locationOpen}
-                                            className="w-full justify-between bg-slate-800/50 border-slate-700 text-white hover:bg-slate-700"
+                                            className="w-full justify-between bg-muted/50 border-input text-foreground hover:bg-accent"
                                         >
                                             {selectedLocation
                                                 ? selectedLocation.name
@@ -231,13 +231,13 @@ export function EditTransferDialog({
                                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                         </Button>
                                     </PopoverTrigger>
-                                    <PopoverContent className="w-[400px] p-0 bg-slate-900 border-slate-700">
+                                    <PopoverContent className="w-[400px] p-0 bg-popover border-border">
                                         <Command className="bg-transparent">
                                             <CommandInput
                                                 placeholder="Zoek locatie..."
                                                 value={locationSearch}
                                                 onValueChange={setLocationSearch}
-                                                className="text-white"
+                                                className="text-foreground"
                                             />
                                             <CommandList>
                                                 {locationsLoading && locations.length === 0 ? (
@@ -246,7 +246,7 @@ export function EditTransferDialog({
                                                     </div>
                                                 ) : (
                                                     <>
-                                                        <CommandEmpty className="text-slate-400 py-6 text-center">
+                                                        <CommandEmpty className="text-muted-foreground py-6 text-center">
                                                             Geen locaties gevonden
                                                         </CommandEmpty>
                                                         <CommandGroup>
@@ -259,7 +259,7 @@ export function EditTransferDialog({
                                                                         setNewLocationId(location.id);
                                                                         setLocationOpen(false);
                                                                     }}
-                                                                    className="text-white hover:bg-slate-800"
+                                                                    className="text-foreground hover:bg-accent"
                                                                 >
                                                                     <Check
                                                                         className={cn(
@@ -269,7 +269,7 @@ export function EditTransferDialog({
                                                                     />
                                                                     <div className="flex flex-col">
                                                                         <span>{location.name}</span>
-                                                                        <span className="text-xs text-slate-400">{location.address}</span>
+                                                                        <span className="text-xs text-muted-foreground">{location.address}</span>
                                                                     </div>
                                                                 </CommandItem>
                                                             ))}
@@ -286,7 +286,7 @@ export function EditTransferDialog({
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <User className="h-4 w-4 text-blue-400" />
-                                    <Label className="text-slate-300">Nieuwe Coördinator</Label>
+                                    <Label className="text-muted-foreground">Nieuwe Coördinator</Label>
                                 </div>
                                 <Popover open={coordinatorOpen} onOpenChange={setCoordinatorOpen}>
                                     <PopoverTrigger asChild>
@@ -294,7 +294,7 @@ export function EditTransferDialog({
                                             variant="outline"
                                             role="combobox"
                                             aria-expanded={coordinatorOpen}
-                                            className="w-full justify-between bg-slate-800/50 border-slate-700 text-white hover:bg-slate-700"
+                                            className="w-full justify-between bg-muted/50 border-input text-foreground hover:bg-accent"
                                         >
                                             {selectedCoordinator
                                                 ? `${selectedCoordinator.firstName} ${selectedCoordinator.lastName}`
@@ -302,13 +302,13 @@ export function EditTransferDialog({
                                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                         </Button>
                                     </PopoverTrigger>
-                                    <PopoverContent className="w-[400px] p-0 bg-slate-900 border-slate-700">
+                                    <PopoverContent className="w-[400px] p-0 bg-popover border-border">
                                         <Command className="bg-transparent">
                                             <CommandInput
                                                 placeholder="Zoek coördinator..."
                                                 value={coordinatorSearch}
                                                 onValueChange={setCoordinatorSearch}
-                                                className="text-white"
+                                                className="text-foreground"
                                             />
                                             <CommandList>
                                                 {coordinatorsLoading && coordinators.length === 0 ? (
@@ -317,7 +317,7 @@ export function EditTransferDialog({
                                                     </div>
                                                 ) : (
                                                     <>
-                                                        <CommandEmpty className="text-slate-400 py-6 text-center">
+                                                        <CommandEmpty className="text-muted-foreground py-6 text-center">
                                                             Geen coördinatoren gevonden
                                                         </CommandEmpty>
                                                         <CommandGroup>
@@ -330,7 +330,7 @@ export function EditTransferDialog({
                                                                         setNewCoordinatorId(coordinator.id);
                                                                         setCoordinatorOpen(false);
                                                                     }}
-                                                                    className="text-white hover:bg-slate-800"
+                                                                    className="text-foreground hover:bg-accent"
                                                                 >
                                                                     <Check
                                                                         className={cn(
@@ -354,11 +354,11 @@ export function EditTransferDialog({
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <FileText className="h-4 w-4 text-amber-400" />
-                                    <Label className="text-slate-300">Reden van Doorstroom</Label>
+                                    <Label className="text-muted-foreground">Reden van Doorstroom</Label>
                                 </div>
                                 <Textarea
                                     placeholder="Beschrijf de reden voor deze doorstroom..."
-                                    className="min-h-[100px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                                    className="min-h-[100px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
                                     value={reason}
                                     onChange={(e) => setReason(e.target.value)}
                                 />
@@ -371,7 +371,7 @@ export function EditTransferDialog({
                                     variant="outline"
                                     onClick={() => onOpenChange(false)}
                                     disabled={isSubmitting}
-                                    className="border-slate-700 text-slate-300 hover:text-white hover:border-red-500"
+                                    className="border-input text-muted-foreground hover:text-foreground hover:bg-accent hover:border-red-500"
                                 >
                                     <XCircle className="h-4 w-4 mr-2" />
                                     Annuleren

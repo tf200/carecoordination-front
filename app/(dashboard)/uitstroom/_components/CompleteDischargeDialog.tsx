@@ -147,7 +147,7 @@ export function CompleteDischargeDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[650px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+            <DialogContent className="sm:max-w-[650px] max-h-[90vh] overflow-y-auto bg-background border-border">
                 <AnimatePresence mode="wait">
                     {success ? (
                         <motion.div
@@ -166,10 +166,10 @@ export function CompleteDischargeDialog({
                                 <CheckCircle className="h-10 w-10 text-emerald-400" />
                             </motion.div>
                             <div className="space-y-2">
-                                <h3 className="text-2xl font-bold text-white">
+                                <h3 className="text-2xl font-bold text-foreground">
                                     Uitstroom Afgerond!
                                 </h3>
-                                <p className="text-slate-400">
+                                <p className="text-muted-foreground">
                                     De uitstroom voor {client.firstName} {client.lastName} is succesvol afgerond.
                                 </p>
                             </div>
@@ -191,47 +191,47 @@ export function CompleteDischargeDialog({
                                         <CheckCircle className="w-6 h-6 text-green-400" />
                                     </div>
                                     <div>
-                                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-green-200 bg-clip-text text-transparent">
+                                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-green-400/50 bg-clip-text text-transparent">
                                             Uitstroom Afronden
                                         </DialogTitle>
-                                        <DialogDescription className="text-slate-400 mt-1">
+                                        <DialogDescription className="text-muted-foreground mt-1">
                                             Voeg de benodigde rapporten toe om de uitstroom af te ronden
                                         </DialogDescription>
                                     </div>
                                 </div>
                             </DialogHeader>
 
-                            <Separator className="bg-slate-800" />
+                            <Separator className="bg-border" />
 
                             {/* Client Info Card */}
-                            <div className="p-4 bg-slate-800/30 rounded-lg border border-slate-700">
-                                <h4 className="text-sm font-medium text-slate-300 mb-3">Cliënt Informatie</h4>
+                            <div className="p-4 bg-muted/30 rounded-lg border border-border">
+                                <h4 className="text-sm font-medium text-muted-foreground mb-3">Cliënt Informatie</h4>
                                 <div className="grid grid-cols-2 gap-4 text-sm">
                                     <div className="flex items-center gap-2">
-                                        <User className="h-4 w-4 text-slate-500" />
-                                        <span className="text-slate-400">Naam:</span>
-                                        <span className="text-white font-medium">{client.firstName} {client.lastName}</span>
+                                        <User className="h-4 w-4 text-muted-foreground" />
+                                        <span className="text-muted-foreground">Naam:</span>
+                                        <span className="text-foreground font-medium">{client.firstName} {client.lastName}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <Calendar className="h-4 w-4 text-slate-500" />
-                                        <span className="text-slate-400">Uitstroomdatum:</span>
-                                        <span className="text-white">{formatDate(client.dischargeDate)}</span>
+                                        <Calendar className="h-4 w-4 text-muted-foreground" />
+                                        <span className="text-muted-foreground">Uitstroomdatum:</span>
+                                        <span className="text-foreground">{formatDate(client.dischargeDate)}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <MapPin className="h-4 w-4 text-slate-500" />
-                                        <span className="text-slate-400">Locatie:</span>
-                                        <span className="text-white">{client.locationName}</span>
+                                        <MapPin className="h-4 w-4 text-muted-foreground" />
+                                        <span className="text-muted-foreground">Locatie:</span>
+                                        <span className="text-foreground">{client.locationName}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <FileText className="h-4 w-4 text-slate-500" />
-                                        <span className="text-slate-400">Reden:</span>
+                                        <FileText className="h-4 w-4 text-muted-foreground" />
+                                        <span className="text-muted-foreground">Reden:</span>
                                         <Badge variant="outline" className="text-xs">
                                             {DischargeReasonLabels[client.reasonForDischarge] || client.reasonForDischarge}
                                         </Badge>
                                     </div>
                                     <div className="flex items-center gap-2 col-span-2">
-                                        <span className="text-slate-400">Zorgtype:</span>
-                                        <span className="text-white">{CareTypeLabels[client.careType] || client.careType}</span>
+                                        <span className="text-muted-foreground">Zorgtype:</span>
+                                        <span className="text-foreground">{CareTypeLabels[client.careType] || client.careType}</span>
                                     </div>
                                 </div>
                             </div>
@@ -244,7 +244,7 @@ export function CompleteDischargeDialog({
                                         name="closingReport"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="text-sm font-medium text-slate-300">
+                                                <FormLabel className="text-sm font-medium text-muted-foreground">
                                                     <div className="flex items-center gap-2">
                                                         <FileText className="h-4 w-4 text-blue-400" />
                                                         Afsluitrapport *
@@ -253,12 +253,12 @@ export function CompleteDischargeDialog({
                                                 <FormControl>
                                                     <Textarea
                                                         placeholder="Samenvatting van het zorgtraject, bereikte doelen, aanbevelingen voor nazorg..."
-                                                        className="min-h-[120px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
+                                                        className="min-h-[120px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground resize-none"
                                                         {...field}
                                                         disabled={isSaving}
                                                     />
                                                 </FormControl>
-                                                <FormDescription className="text-slate-500 text-xs">
+                                                <FormDescription className="text-muted-foreground text-xs">
                                                     Dit rapport wordt toegevoegd aan het cliëntdossier
                                                 </FormDescription>
                                                 <FormMessage />
@@ -272,7 +272,7 @@ export function CompleteDischargeDialog({
                                         name="evaluationReport"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="text-sm font-medium text-slate-300">
+                                                <FormLabel className="text-sm font-medium text-muted-foreground">
                                                     <div className="flex items-center gap-2">
                                                         <FileText className="h-4 w-4 text-green-400" />
                                                         Evaluatierapport *
@@ -281,12 +281,12 @@ export function CompleteDischargeDialog({
                                                 <FormControl>
                                                     <Textarea
                                                         placeholder="Evaluatie van het zorgtraject, leerpunten, aanbevelingen voor de organisatie..."
-                                                        className="min-h-[120px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
+                                                        className="min-h-[120px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground resize-none"
                                                         {...field}
                                                         disabled={isSaving}
                                                     />
                                                 </FormControl>
-                                                <FormDescription className="text-slate-500 text-xs">
+                                                <FormDescription className="text-muted-foreground text-xs">
                                                     Dit rapport wordt gebruikt voor kwaliteitsbewaking
                                                 </FormDescription>
                                                 <FormMessage />
@@ -298,14 +298,14 @@ export function CompleteDischargeDialog({
                                     <div className="space-y-3">
                                         <div className="flex items-center gap-2">
                                             <Upload className="h-4 w-4 text-blue-400" />
-                                            <FormLabel className="text-sm font-medium text-slate-300">
+                                            <FormLabel className="text-sm font-medium text-muted-foreground">
                                                 Bijlagen (optioneel)
                                             </FormLabel>
                                         </div>
 
-                                        <div className="border-2 border-dashed border-slate-700 rounded-xl p-4 text-center hover:border-blue-500/50 transition-colors group">
-                                            <Upload className="w-6 h-6 mx-auto mb-2 text-slate-500 group-hover:text-blue-400 transition-colors" />
-                                            <p className="text-sm text-slate-400 mb-2">
+                                        <div className="border-2 border-dashed border-border rounded-xl p-4 text-center hover:border-blue-500/50 transition-colors group">
+                                            <Upload className="w-6 h-6 mx-auto mb-2 text-muted-foreground group-hover:text-blue-400 transition-colors" />
+                                            <p className="text-sm text-muted-foreground mb-2">
                                                 Sleep hier bestanden of klik om te uploaden
                                             </p>
                                             <Button
@@ -335,14 +335,14 @@ export function CompleteDischargeDialog({
                                                 {uploadedFiles.map((file, index) => (
                                                     <div
                                                         key={index}
-                                                        className="flex items-center justify-between p-2 bg-slate-800/50 rounded-lg border border-slate-700"
+                                                        className="flex items-center justify-between p-2 bg-muted/50 rounded-lg border border-border"
                                                     >
                                                         <div className="flex items-center gap-2">
                                                             <FileText className="h-4 w-4 text-blue-400" />
-                                                            <span className="text-sm text-white truncate max-w-[300px]">
+                                                            <span className="text-sm text-foreground truncate max-w-[300px]">
                                                                 {file.name}
                                                             </span>
-                                                            <span className="text-xs text-slate-500">
+                                                            <span className="text-xs text-muted-foreground">
                                                                 ({(file.size / 1024).toFixed(1)} KB)
                                                             </span>
                                                         </div>
@@ -351,7 +351,7 @@ export function CompleteDischargeDialog({
                                                             variant="ghost"
                                                             size="sm"
                                                             onClick={() => removeFile(index)}
-                                                            className="text-slate-400 hover:text-red-400"
+                                                            className="text-muted-foreground hover:text-red-400"
                                                             disabled={isSaving}
                                                         >
                                                             <X className="h-4 w-4" />
@@ -366,7 +366,7 @@ export function CompleteDischargeDialog({
                                     <div className="p-4 bg-gradient-to-r from-amber-500/10 to-orange-500/10 rounded-lg border border-amber-500/20">
                                         <div className="flex items-start gap-2">
                                             <AlertTriangle className="h-4 w-4 text-amber-400 mt-0.5 flex-shrink-0" />
-                                            <p className="text-sm text-slate-400">
+                                            <p className="text-sm text-muted-foreground">
                                                 Na het afronden van de uitstroom wordt de status van de cliënt gewijzigd naar{" "}
                                                 <span className="text-green-400 font-medium">afgerond</span>.
                                                 Deze actie kan niet ongedaan worden gemaakt.
@@ -380,7 +380,7 @@ export function CompleteDischargeDialog({
                                             type="button"
                                             variant="outline"
                                             onClick={() => onOpenChange(false)}
-                                            className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800"
+                                            className="border-input text-muted-foreground hover:text-foreground hover:bg-accent"
                                             disabled={isSaving}
                                         >
                                             Annuleren

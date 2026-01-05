@@ -194,24 +194,24 @@ export function CoordinatorFormDrawer({
                         animate={{ x: 0 }}
                         exit={{ x: "100%" }}
                         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                        className="fixed right-0 top-0 h-full w-full max-w-lg bg-gradient-to-b from-slate-900 to-slate-950 border-l border-slate-800 z-50 flex flex-col"
+                        className="fixed right-0 top-0 h-full w-full max-w-lg bg-background border-l border-border z-50 flex flex-col"
                     >
                         {/* Header */}
-                        <div className="flex items-center justify-between p-5 border-b border-slate-800">
+                        <div className="flex items-center justify-between p-5 border-b border-border">
                             <div className="flex items-center gap-3">
-                                <div className="p-2 bg-gradient-to-r from-purple-600/20 to-pink-600/20 rounded-lg">
-                                    <UserCircle className="h-5 w-5 text-purple-400" />
+                                <div className="p-2 bg-purple-500/10 rounded-lg">
+                                    <UserCircle className="h-5 w-5 text-purple-600" />
                                 </div>
                                 <div>
-                                    <h2 className="text-lg font-semibold text-white">
+                                    <h2 className="text-lg font-semibold text-foreground">
                                         {isEditing ? "Coördinator Bewerken" : "Nieuwe Coördinator"}
                                     </h2>
-                                    <p className="text-xs text-slate-400">
+                                    <p className="text-xs text-muted-foreground">
                                         {isEditing ? "Wijzig de gegevens" : "Voeg een nieuwe coördinator toe"}
                                     </p>
                                 </div>
                             </div>
-                            <Button variant="ghost" size="icon" onClick={onClose} className="text-slate-400 hover:text-white hover:bg-slate-800">
+                            <Button variant="ghost" size="icon" onClick={onClose} className="text-muted-foreground hover:text-foreground hover:bg-accent">
                                 <X className="h-5 w-5" />
                             </Button>
                         </div>
@@ -221,17 +221,17 @@ export function CoordinatorFormDrawer({
                             {isLoadingEmployee ? (
                                 <div className="flex items-center justify-center py-12">
                                     <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
-                                    <span className="ml-3 text-slate-400">Laden...</span>
+                                    <span className="ml-3 text-muted-foreground">Laden...</span>
                                 </div>
                             ) : error && isEditing && !employeeData ? (
                                 <div className="flex flex-col items-center justify-center py-12">
-                                    <AlertCircle className="h-12 w-12 text-red-400 mb-4" />
-                                    <h3 className="text-lg font-medium text-slate-300">Fout bij laden</h3>
-                                    <p className="text-slate-500 mt-1 text-center">{error}</p>
+                                    <AlertCircle className="h-12 w-12 text-red-500 mb-4" />
+                                    <h3 className="text-lg font-medium text-foreground">Fout bij laden</h3>
+                                    <p className="text-muted-foreground mt-1 text-center">{error}</p>
                                     <Button
                                         onClick={() => coordinator?.id && fetchEmployeeDetails(coordinator.id)}
                                         variant="outline"
-                                        className="mt-4 border-slate-700 text-slate-300 hover:text-white"
+                                        className="mt-4 border-input text-foreground hover:text-foreground hover:bg-accent"
                                     >
                                         Opnieuw proberen
                                     </Button>
@@ -239,127 +239,127 @@ export function CoordinatorFormDrawer({
                             ) : (
                                 <div className="space-y-4">
                                     {/* Personal Information */}
-                                    <div className="rounded-lg border border-slate-700/50 bg-slate-800/30 p-4">
-                                        <h3 className="text-xs font-semibold text-purple-400 uppercase tracking-wider mb-3">Persoonlijke gegevens</h3>
+                                    <div className="rounded-lg border border-border bg-card p-4">
+                                        <h3 className="text-xs font-semibold text-purple-600 uppercase tracking-wider mb-3">Persoonlijke gegevens</h3>
                                         <div className="grid grid-cols-2 gap-3">
                                             <div className="space-y-1">
-                                                <Label className="text-slate-300 text-xs">Voornaam <span className="text-red-400">*</span></Label>
+                                                <Label className="text-muted-foreground text-xs">Voornaam <span className="text-red-500">*</span></Label>
                                                 <Input
                                                     value={formData.firstName}
                                                     onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                                                     placeholder="Sophie"
-                                                    className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-9 text-sm"
+                                                    className="bg-background border-input text-foreground placeholder:text-muted-foreground h-9 text-sm"
                                                 />
                                             </div>
                                             <div className="space-y-1">
-                                                <Label className="text-slate-300 text-xs">Achternaam <span className="text-red-400">*</span></Label>
+                                                <Label className="text-muted-foreground text-xs">Achternaam <span className="text-red-500">*</span></Label>
                                                 <Input
                                                     value={formData.lastName}
                                                     onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                                                     placeholder="van der Berg"
-                                                    className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-9 text-sm"
+                                                    className="bg-background border-input text-foreground placeholder:text-muted-foreground h-9 text-sm"
                                                 />
                                             </div>
                                             <div className="space-y-1">
-                                                <Label className="text-slate-300 text-xs">Geslacht</Label>
+                                                <Label className="text-muted-foreground text-xs">Geslacht</Label>
                                                 <Select value={formData.gender} onValueChange={(value: "" | "male" | "female" | "other") => setFormData({ ...formData, gender: value })}>
-                                                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-9 text-sm">
+                                                    <SelectTrigger className="bg-background border-input text-foreground h-9 text-sm">
                                                         <SelectValue placeholder="Selecteer" />
                                                     </SelectTrigger>
-                                                    <SelectContent className="bg-slate-900 border-slate-700">
-                                                        <SelectItem value="male" className="text-white">Man</SelectItem>
-                                                        <SelectItem value="female" className="text-white">Vrouw</SelectItem>
-                                                        <SelectItem value="other" className="text-white">Anders</SelectItem>
+                                                    <SelectContent className="bg-popover border-border">
+                                                        <SelectItem value="male" className="text-foreground hover:bg-accent">Man</SelectItem>
+                                                        <SelectItem value="female" className="text-foreground hover:bg-accent">Vrouw</SelectItem>
+                                                        <SelectItem value="other" className="text-foreground hover:bg-accent">Anders</SelectItem>
                                                     </SelectContent>
                                                 </Select>
                                             </div>
                                             <div className="space-y-1">
-                                                <Label className="text-slate-300 text-xs">Geboortedatum</Label>
+                                                <Label className="text-muted-foreground text-xs">Geboortedatum</Label>
                                                 <Input
                                                     type="date"
                                                     value={formData.dateOfBirth}
                                                     onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                                                    className="bg-slate-800/50 border-slate-700 text-white h-9 text-sm"
+                                                    className="bg-background border-input text-foreground h-9 text-sm"
                                                 />
                                             </div>
                                             <div className="col-span-2 space-y-1">
-                                                <Label className="text-slate-300 text-xs">BSN</Label>
+                                                <Label className="text-muted-foreground text-xs">BSN</Label>
                                                 <Input
                                                     value={formData.bsn}
                                                     onChange={(e) => setFormData({ ...formData, bsn: e.target.value })}
                                                     placeholder="123456789"
-                                                    className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-9 text-sm"
+                                                    className="bg-background border-input text-foreground placeholder:text-muted-foreground h-9 text-sm"
                                                 />
                                             </div>
                                         </div>
                                     </div>
 
                                     {/* Contact Information */}
-                                    <div className="rounded-lg border border-slate-700/50 bg-slate-800/30 p-4">
-                                        <h3 className="text-xs font-semibold text-blue-400 uppercase tracking-wider mb-3">Contactgegevens</h3>
+                                    <div className="rounded-lg border border-border bg-card p-4">
+                                        <h3 className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-3">Contactgegevens</h3>
                                         <div className="space-y-3">
                                             <div className="space-y-1">
-                                                <Label className="text-slate-300 text-xs">E-mailadres <span className="text-red-400">*</span></Label>
+                                                <Label className="text-muted-foreground text-xs">E-mailadres <span className="text-red-500">*</span></Label>
                                                 <Input
                                                     type="email"
                                                     value={formData.email}
                                                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                                     placeholder="naam@zorg.nl"
-                                                    className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-9 text-sm"
+                                                    className="bg-background border-input text-foreground placeholder:text-muted-foreground h-9 text-sm"
                                                 />
                                             </div>
                                             <div className="space-y-1">
-                                                <Label className="text-slate-300 text-xs">Telefoonnummer</Label>
+                                                <Label className="text-muted-foreground text-xs">Telefoonnummer</Label>
                                                 <Input
                                                     type="tel"
                                                     value={formData.phoneNumber}
                                                     onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
                                                     placeholder="+31 6 1234 5678"
-                                                    className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-9 text-sm"
+                                                    className="bg-background border-input text-foreground placeholder:text-muted-foreground h-9 text-sm"
                                                 />
                                             </div>
                                         </div>
                                     </div>
 
                                     {/* Contract Information */}
-                                    <div className="rounded-lg border border-slate-700/50 bg-slate-800/30 p-4">
-                                        <h3 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-3">Contract & Werk</h3>
+                                    <div className="rounded-lg border border-border bg-card p-4">
+                                        <h3 className="text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-3">Contract & Werk</h3>
                                         <div className="space-y-3">
                                             <div className="space-y-1">
-                                                <Label className="text-slate-300 text-xs">Locatie</Label>
+                                                <Label className="text-muted-foreground text-xs">Locatie</Label>
                                                 <Select value={formData.locationId} onValueChange={(value) => setFormData({ ...formData, locationId: value })} disabled={isLoadingLocations}>
-                                                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-9 text-sm">
-                                                        {isLoadingLocations ? <span className="text-slate-500">Laden...</span> : <SelectValue placeholder="Selecteer locatie" />}
+                                                    <SelectTrigger className="bg-background border-input text-foreground h-9 text-sm">
+                                                        {isLoadingLocations ? <span className="text-muted-foreground">Laden...</span> : <SelectValue placeholder="Selecteer locatie" />}
                                                     </SelectTrigger>
-                                                    <SelectContent className="bg-slate-900 border-slate-700">
+                                                    <SelectContent className="bg-popover border-border h-[200px]">
                                                         {locations.map((location) => (
-                                                            <SelectItem key={location.id} value={location.id} className="text-white">{location.name}</SelectItem>
+                                                            <SelectItem key={location.id} value={location.id} className="text-foreground hover:bg-accent">{location.name}</SelectItem>
                                                         ))}
                                                     </SelectContent>
                                                 </Select>
                                             </div>
                                             <div className="grid grid-cols-2 gap-3">
                                                 <div className="space-y-1">
-                                                    <Label className="text-slate-300 text-xs">Contracttype</Label>
+                                                    <Label className="text-muted-foreground text-xs">Contracttype</Label>
                                                     <Select value={formData.contractType} onValueChange={(value) => setFormData({ ...formData, contractType: value })}>
-                                                        <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-9 text-sm">
+                                                        <SelectTrigger className="bg-background border-input text-foreground h-9 text-sm">
                                                             <SelectValue />
                                                         </SelectTrigger>
-                                                        <SelectContent className="bg-slate-900 border-slate-700">
-                                                            <SelectItem value="self_employed" className="text-white">Loondienst</SelectItem>
-                                                            <SelectItem value="payroll_service" className="text-white">ZZP</SelectItem>
+                                                        <SelectContent className="bg-popover border-border">
+                                                            <SelectItem value="self_employed" className="text-foreground hover:bg-accent">Loondienst</SelectItem>
+                                                            <SelectItem value="payroll_service" className="text-foreground hover:bg-accent">ZZP</SelectItem>
                                                         </SelectContent>
                                                     </Select>
                                                 </div>
                                                 <div className="space-y-1">
-                                                    <Label className="text-slate-300 text-xs">Uren/week</Label>
+                                                    <Label className="text-muted-foreground text-xs">Uren/week</Label>
                                                     <Input
                                                         type="number"
                                                         min="1"
                                                         max="40"
                                                         value={formData.contractHours}
                                                         onChange={(e) => setFormData({ ...formData, contractHours: parseInt(e.target.value) || 0 })}
-                                                        className="bg-slate-800/50 border-slate-700 text-white h-9 text-sm"
+                                                        className="bg-background border-input text-foreground h-9 text-sm"
                                                     />
                                                 </div>
                                             </div>
@@ -367,17 +367,17 @@ export function CoordinatorFormDrawer({
                                     </div>
 
                                     {/* Security */}
-                                    <div className="rounded-lg border border-slate-700/50 bg-slate-800/30 p-4">
-                                        <h3 className="text-xs font-semibold text-amber-400 uppercase tracking-wider mb-3">Beveiliging</h3>
+                                    <div className="rounded-lg border border-border bg-card p-4">
+                                        <h3 className="text-xs font-semibold text-amber-600 uppercase tracking-wider mb-3">Beveiliging</h3>
                                         <div className="space-y-1">
-                                            <Label className="text-slate-300 text-xs">Nieuw wachtwoord</Label>
+                                            <Label className="text-muted-foreground text-xs">Nieuw wachtwoord</Label>
                                             <div className="flex gap-2">
                                                 <Input
                                                     type="text"
                                                     value={formData.password}
                                                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                                                     placeholder="Laat leeg om niet te wijzigen"
-                                                    className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-9 text-sm flex-1"
+                                                    className="bg-background border-input text-foreground placeholder:text-muted-foreground h-9 text-sm flex-1"
                                                 />
                                                 <Button
                                                     type="button"
@@ -390,13 +390,13 @@ export function CoordinatorFormDrawer({
                                                         }
                                                         setFormData({ ...formData, password: newPassword });
                                                     }}
-                                                    className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 h-9"
+                                                    className="border-input text-muted-foreground hover:text-foreground hover:bg-accent h-9"
                                                     title="Genereer wachtwoord"
                                                 >
                                                     <span className="text-xs">Genereer</span>
                                                 </Button>
                                             </div>
-                                            <p className="text-[10px] text-slate-500 mt-1">Laat leeg om het huidige wachtwoord te behouden</p>
+                                            <p className="text-[10px] text-muted-foreground mt-1">Laat leeg om het huidige wachtwoord te behouden</p>
                                         </div>
                                     </div>
 
@@ -410,8 +410,8 @@ export function CoordinatorFormDrawer({
                         </div>
 
                         {/* Footer */}
-                        <div className="p-4 border-t border-slate-800 flex items-center gap-3">
-                            <Button variant="outline" onClick={onClose} className="flex-1 border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 h-10">
+                        <div className="p-4 border-t border-border flex items-center gap-3">
+                            <Button variant="outline" onClick={onClose} className="flex-1 border-input text-muted-foreground hover:text-foreground hover:bg-accent h-10">
                                 Annuleren
                             </Button>
                             <Button

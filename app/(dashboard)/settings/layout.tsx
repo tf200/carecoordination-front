@@ -27,8 +27,8 @@ export default function SettingsLayout({
                 animate={{ opacity: 1, x: 0 }}
                 className="lg:w-64 flex-shrink-0"
             >
-                <div className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border border-slate-800 rounded-xl p-4">
-                    <h2 className="text-lg font-semibold text-white mb-4 px-2">
+                <div className="bg-card backdrop-blur-sm border border-border rounded-xl p-4 shadow-sm">
+                    <h2 className="text-lg font-semibold text-foreground mb-4 px-2">
                         Instellingen
                     </h2>
                     <nav className="space-y-1">
@@ -39,8 +39,8 @@ export default function SettingsLayout({
                                     <Button
                                         variant={isActive ? "secondary" : "ghost"}
                                         className={`w-full justify-start h-10 ${isActive
-                                                ? "bg-gradient-to-r from-purple-600/20 to-pink-600/20 border border-purple-500/30 text-white"
-                                                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+                                            ? "bg-purple-500/10 border border-purple-500/20 text-purple-700 dark:text-purple-300"
+                                            : "text-muted-foreground hover:text-foreground hover:bg-accent"
                                             }`}
                                     >
                                         <item.icon className="h-4 w-4 mr-3" />

@@ -41,65 +41,65 @@ export function CreateLocationDialog({
 }: CreateLocationDialogProps) {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[600px] bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+            <DialogContent className="sm:max-w-[600px] bg-background border-border">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3 }}
                 >
                     <DialogHeader>
-                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-purple-400/50 bg-clip-text text-transparent">
                             Nieuwe Locatie Toevoegen
                         </DialogTitle>
-                        <DialogDescription className="text-slate-400">
+                        <DialogDescription className="text-muted-foreground">
                             Voeg een nieuwe locatie toe aan het systeem
                         </DialogDescription>
                     </DialogHeader>
 
                     <div className="space-y-6 mt-4">
                         <div className="space-y-2">
-                            <Label className="text-slate-300">Locatienaam *</Label>
+                            <Label className="text-muted-foreground">Locatienaam *</Label>
                             <Input
                                 placeholder="Bijv. De Haven"
                                 value={newLocation.name}
                                 onChange={(e) => onNewLocationChange({ ...newLocation, name: e.target.value })}
-                                className="bg-slate-800/50 border-slate-700 text-white"
+                                className="bg-muted/50 border-input text-foreground"
                             />
                         </div>
 
                         <div className="space-y-2">
-                            <Label className="text-slate-300">Postcode *</Label>
+                            <Label className="text-muted-foreground">Postcode *</Label>
                             <Input
                                 placeholder="1234 AB"
                                 value={newLocation.postalCode}
                                 onChange={(e) => onNewLocationChange({ ...newLocation, postalCode: e.target.value })}
-                                className="bg-slate-800/50 border-slate-700 text-white"
+                                className="bg-muted/50 border-input text-foreground"
                             />
                         </div>
 
                         <div className="space-y-2">
-                            <Label className="text-slate-300">Adres *</Label>
+                            <Label className="text-muted-foreground">Adres *</Label>
                             <Input
                                 placeholder="Straatnaam 123, Plaats"
                                 value={newLocation.address}
                                 onChange={(e) => onNewLocationChange({ ...newLocation, address: e.target.value })}
-                                className="bg-slate-800/50 border-slate-700 text-white"
+                                className="bg-muted/50 border-input text-foreground"
                             />
                         </div>
 
                         <div className="space-y-2">
-                            <Label className="text-slate-300">Capaciteit *</Label>
+                            <Label className="text-muted-foreground">Capaciteit *</Label>
                             <Input
                                 type="number"
                                 placeholder="Aantal plaatsen"
                                 value={newLocation.capacity}
                                 onChange={(e) => onNewLocationChange({ ...newLocation, capacity: e.target.value })}
-                                className="bg-slate-800/50 border-slate-700 text-white"
+                                className="bg-muted/50 border-input text-foreground"
                                 min="1"
                             />
                         </div>
 
-                        <Separator className="bg-slate-800" />
+                        <Separator className="bg-border" />
 
                         <div className="flex justify-end gap-3">
                             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
@@ -107,7 +107,7 @@ export function CreateLocationDialog({
                                     type="button"
                                     variant="outline"
                                     onClick={() => onOpenChange(false)}
-                                    className="border-slate-700 text-slate-300 hover:text-white"
+                                    className="border-input text-muted-foreground hover:text-foreground hover:bg-accent"
                                 >
                                     <XCircle className="h-4 w-4 mr-2" />
                                     Annuleren

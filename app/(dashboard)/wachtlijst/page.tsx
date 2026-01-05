@@ -243,10 +243,10 @@ function WachtlijstPage() {
         className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
       >
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold text-foreground">
             Wachtlijst Beheer
           </h1>
-          <p className="text-slate-400 mt-2">
+          <p className="text-muted-foreground mt-2">
             Overzicht van alle cliënten op de wachtlijst
           </p>
         </div>
@@ -255,24 +255,24 @@ function WachtlijstPage() {
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="border-slate-700 text-slate-300 hover:text-white"
+                className="border-border text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <Download className="h-4 w-4 mr-2" />
                 Exporteren
                 <ChevronDown className="h-4 w-4 ml-2" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="bg-slate-900 border-slate-700">
+            <DropdownMenuContent className="bg-card border-border">
               <DropdownMenuItem
                 onClick={() => handleExport("excel")}
-                className="text-slate-300 hover:text-white hover:bg-slate-800"
+                className="text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <FileSpreadsheet className="h-4 w-4 mr-2" />
                 Export naar Excel
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => handleExport("pdf")}
-                className="text-slate-300 hover:text-white hover:bg-slate-800"
+                className="text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <FileText className="h-4 w-4 mr-2" />
                 Export naar PDF
@@ -289,35 +289,35 @@ function WachtlijstPage() {
         transition={{ delay: 0.1 }}
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
       >
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Totaal op Wachtlijst</p>
-                <p className="text-3xl font-bold text-white mt-2">
+                <p className="text-sm text-muted-foreground">Totaal op Wachtlijst</p>
+                <p className="text-3xl font-bold text-foreground mt-2">
                   {stats.total}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {clients.length} weergegeven
                 </p>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
-                <Users className="h-6 w-6 text-blue-400" />
+              <div className="p-3 rounded-xl bg-gradient-to-r from-blue-100 to-cyan-100 dark:from-blue-500/20 dark:to-cyan-500/20">
+                <Users className="h-6 w-6 text-blue-500 dark:text-blue-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Gemiddelde Wachttijd</p>
-                <p className="text-3xl font-bold text-white mt-2">
+                <p className="text-sm text-muted-foreground">Gemiddelde Wachttijd</p>
+                <p className="text-3xl font-bold text-foreground mt-2">
                   {stats.avgWaitDays}d
                 </p>
                 <div className="flex items-center gap-2 mt-1">
-                  <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-1.5 flex-1 bg-muted/50 rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{
@@ -327,28 +327,28 @@ function WachtlijstPage() {
                       className="h-full bg-gradient-to-r from-amber-500 to-orange-500"
                     />
                   </div>
-                  <span className="text-xs text-amber-400">
+                  <span className="text-xs text-amber-500 dark:text-amber-400">
                     {(stats.avgWaitDays / 30).toFixed(1)} maand
                   </span>
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20">
-                <Clock className="h-6 w-6 text-amber-400" />
+              <div className="p-3 rounded-xl bg-gradient-to-r from-amber-100 to-orange-100 dark:from-amber-500/20 dark:to-orange-500/20">
+                <Clock className="h-6 w-6 text-amber-500 dark:text-amber-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Hoge Prioriteit</p>
-                <p className="text-3xl font-bold text-white mt-2">
+                <p className="text-sm text-muted-foreground">Hoge Prioriteit</p>
+                <p className="text-3xl font-bold text-foreground mt-2">
                   {stats.high}
                 </p>
                 <div className="flex items-center gap-2 mt-1">
-                  <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-1.5 flex-1 bg-muted/50 rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${stats.highPercentage}%` }}
@@ -356,46 +356,46 @@ function WachtlijstPage() {
                       className="h-full bg-gradient-to-r from-red-500 to-pink-500"
                     />
                   </div>
-                  <span className="text-xs text-red-400">
+                  <span className="text-xs text-red-500 dark:text-red-400">
                     {stats.highPercentage}%
                   </span>
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-red-500/20 to-pink-500/20">
-                <AlertCircle className="h-6 w-6 text-red-400" />
+              <div className="p-3 rounded-xl bg-gradient-to-r from-red-100 to-pink-100 dark:from-red-500/20 dark:to-pink-500/20">
+                <AlertCircle className="h-6 w-6 text-red-500 dark:text-red-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Per Prioriteit</p>
+                <p className="text-sm text-muted-foreground">Per Prioriteit</p>
                 <div className="flex items-center gap-3 mt-3">
                   <div className="text-center">
-                    <p className="text-lg font-bold text-red-400">
+                    <p className="text-lg font-bold text-red-500 dark:text-red-400">
                       {stats.high}
                     </p>
-                    <p className="text-xs text-slate-500">Hoog</p>
+                    <p className="text-xs text-muted-foreground">Hoog</p>
                   </div>
                   <div className="text-center">
-                    <p className="text-lg font-bold text-blue-400">
+                    <p className="text-lg font-bold text-blue-500 dark:text-blue-400">
                       {stats.normal}
                     </p>
-                    <p className="text-xs text-slate-500">Normaal</p>
+                    <p className="text-xs text-muted-foreground">Normaal</p>
                   </div>
                   <div className="text-center">
-                    <p className="text-lg font-bold text-slate-400">
+                    <p className="text-lg font-bold text-muted-foreground">
                       {stats.low}
                     </p>
-                    <p className="text-xs text-slate-500">Laag</p>
+                    <p className="text-xs text-muted-foreground">Laag</p>
                   </div>
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-purple-500/20 to-pink-500/20">
-                <Heart className="h-6 w-6 text-purple-400" />
+              <div className="p-3 rounded-xl bg-gradient-to-r from-purple-100 to-pink-100 dark:from-purple-500/20 dark:to-pink-500/20">
+                <Heart className="h-6 w-6 text-purple-500 dark:text-purple-400" />
               </div>
             </div>
           </CardContent>
@@ -411,43 +411,43 @@ function WachtlijstPage() {
       >
         <div className="flex-1 flex flex-col md:flex-row gap-4">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Zoek op naam, BSN, locatie of verwijzer..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+              className="pl-10 bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
           <div className="flex gap-3">
             <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-              <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
+              <SelectTrigger className="w-full md:w-[180px] bg-muted/50 border-input text-foreground">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Prioriteit" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
+              <SelectContent className="bg-card border-border">
                 <SelectItem
                   value="all"
-                  className="text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent"
                 >
                   Alle prioriteiten
                 </SelectItem>
                 <SelectItem
                   value="high"
-                  className="text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent"
                 >
                   Hoog
                 </SelectItem>
                 <SelectItem
                   value="normal"
-                  className="text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent"
                 >
                   Normaal
                 </SelectItem>
                 <SelectItem
                   value="low"
-                  className="text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent"
                 >
                   Laag
                 </SelectItem>
@@ -455,38 +455,38 @@ function WachtlijstPage() {
             </Select>
 
             <Select value={careTypeFilter} onValueChange={setCareTypeFilter}>
-              <SelectTrigger className="w-full md:w-[220px] bg-slate-800/50 border-slate-700 text-white">
+              <SelectTrigger className="w-full md:w-[220px] bg-muted/50 border-input text-foreground">
                 <Heart className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Zorgtype" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
+              <SelectContent className="bg-card border-border">
                 <SelectItem
                   value="all"
-                  className="text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent"
                 >
                   Alle zorgtypes
                 </SelectItem>
                 <SelectItem
                   value="protected_living"
-                  className="text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent"
                 >
                   Beschermd Wonen
                 </SelectItem>
                 <SelectItem
                   value="semi_independent_living"
-                  className="text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent"
                 >
                   Semi-zelfstandig Wonen
                 </SelectItem>
                 <SelectItem
                   value="independent_assisted_living"
-                  className="text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent"
                 >
                   Begeleid Zelfstandig Wonen
                 </SelectItem>
                 <SelectItem
                   value="ambulatory_care"
-                  className="text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent"
                 >
                   Ambulante Zorg
                 </SelectItem>
@@ -539,7 +539,7 @@ function WachtlijstPage() {
                   whileHover={{ y: -3 }}
                   className="group"
                 >
-                  <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 overflow-hidden hover:border-purple-500/30 transition-all duration-300">
+                  <Card className="bg-card border-border overflow-hidden hover:border-sidebar-primary/50 transition-all duration-300">
                     <CardContent className="p-0">
                       <div className="flex">
                         {/* Priority Sidebar */}
@@ -562,7 +562,7 @@ function WachtlijstPage() {
                                     </Avatar>
                                     <div>
                                       <div className="flex items-center gap-2 flex-wrap">
-                                        <h3 className="text-lg font-semibold text-white group-hover:text-purple-300 transition-colors leading-none">
+                                        <h3 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors leading-none">
                                           {getFullName(item)}
                                         </h3>
                                         <Badge
@@ -574,29 +574,29 @@ function WachtlijstPage() {
                                         </Badge>
                                         <Badge
                                           variant="outline"
-                                          className="border-slate-700 text-slate-400 text-xs px-2 py-0.5 h-5"
+                                          className="border-border text-muted-foreground text-xs px-2 py-0.5 h-5"
                                         >
                                           {genderConfig[item.gender].label}
                                         </Badge>
                                       </div>
 
                                       <div className="flex items-center gap-3 mt-1.5 flex-wrap">
-                                        <div className="flex items-center gap-1 text-xs text-slate-400">
+                                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                           <FileUser className="h-3 w-3" />
                                           <span className="tabular-nums">{item.bsn}</span>
                                         </div>
-                                        <div className="flex items-center gap-1 text-xs text-slate-400">
+                                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                           <Calendar className="h-3 w-3" />
                                           {formatDate(item.dateOfBirth)}
                                         </div>
-                                        <div className="w-px h-3 bg-slate-700 mx-1" />
+                                        <div className="w-px h-3 bg-border mx-1" />
                                         <Badge
                                           className={`${careTypeConf.bgColor} ${careTypeConf.color} gap-1 px-2 py-0 text-[10px] h-5`}
                                         >
                                           <CareTypeIcon className="h-3 w-3" />
                                           {careTypeConf.label}
                                         </Badge>
-                                        <div className="flex items-center gap-1 text-xs text-slate-400">
+                                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                           <MapPin className="h-3 w-3" />
                                           {item.locationName}
                                         </div>
@@ -609,38 +609,38 @@ function WachtlijstPage() {
                               {/* Details Grid */}
                               <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-2 pt-2">
                                 <div className="space-y-0.5">
-                                  <p className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1.5">
+                                  <p className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1.5">
                                     <Phone className="h-3 w-3" />
                                     Telefoon
                                   </p>
-                                  <p className="text-sm font-medium text-slate-300">
+                                  <p className="text-sm font-medium text-foreground">
                                     {item.phoneNumber || "-"}
                                   </p>
                                 </div>
                                 <div className="space-y-0.5">
-                                  <p className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1.5">
+                                  <p className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1.5">
                                     <User className="h-3 w-3" />
                                     Coördinator
                                   </p>
-                                  <p className="text-sm font-medium text-slate-300">
+                                  <p className="text-sm font-medium text-foreground">
                                     {getCoordinatorFullName(item)}
                                   </p>
                                 </div>
                                 <div className="space-y-0.5">
-                                  <p className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1.5">
+                                  <p className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1.5">
                                     <ExternalLink className="h-3 w-3" />
                                     Verwijzer
                                   </p>
-                                  <p className="text-sm font-medium text-slate-300">
+                                  <p className="text-sm font-medium text-foreground">
                                     {item.referringOrgName || "-"}
                                   </p>
                                 </div>
                                 <div className="space-y-0.5">
-                                  <p className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1.5">
+                                  <p className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1.5">
                                     <Clock className="h-3 w-3" />
                                     Aangemeld
                                   </p>
-                                  <p className="text-sm font-medium text-slate-300">
+                                  <p className="text-sm font-medium text-foreground">
                                     {formatDate(item.createdAt)}
                                   </p>
                                 </div>
@@ -648,10 +648,10 @@ function WachtlijstPage() {
 
                               {/* Focus Areas and Notes Blocks */}
                               {(item.focusAreas || item.notes) && (
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-800/50">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-border">
                                   {item.focusAreas && (
                                     <div>
-                                      <p className="text-[10px] uppercase font-bold text-slate-500 mb-0.5">
+                                      <p className="text-[10px] uppercase font-bold text-muted-foreground mb-0.5">
                                         Aandachtsgebieden
                                       </p>
                                       <p className="text-xs text-purple-300 line-clamp-1">
@@ -661,7 +661,7 @@ function WachtlijstPage() {
                                   )}
                                   {item.notes && (
                                     <div>
-                                      <p className="text-[10px] uppercase font-bold text-slate-500 mb-0.5">
+                                      <p className="text-[10px] uppercase font-bold text-muted-foreground mb-0.5">
                                         Opmerkingen
                                       </p>
                                       <p className="text-xs text-amber-300 line-clamp-1">
@@ -674,7 +674,7 @@ function WachtlijstPage() {
                             </div>
 
                             {/* Right Column: Compact Actions and Wait Time */}
-                            <div className="flex flex-col gap-3 lg:w-[200px] lg:shrink-0 lg:border-l lg:border-slate-800 lg:pl-4 justify-center">
+                            <div className="flex flex-col gap-3 lg:w-[200px] lg:shrink-0 lg:border-l lg:border-border lg:pl-4 justify-center">
                               <Button
                                 size="sm"
                                 className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-sm shadow-purple-500/20 h-9"
@@ -684,16 +684,16 @@ function WachtlijstPage() {
                                 Naar Zorg
                               </Button>
 
-                              <div className="bg-slate-900/40 rounded-lg p-2 border border-slate-800">
+                              <div className="bg-muted/30 rounded-lg p-2 border border-border">
                                 <div className="flex items-center justify-between mb-1">
-                                  <span className="text-[10px] uppercase font-bold text-slate-500 flex items-center gap-1">
+                                  <span className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1">
                                     <Clock className="h-3 w-3" /> Wachttijd
                                   </span>
                                   <span className={`text-sm font-bold ${getWaitTimeColor(waitDays)}`}>
                                     {waitDays} dgn
                                   </span>
                                 </div>
-                                <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                <div className="w-full bg-muted h-1.5 rounded-full overflow-hidden">
                                   <div
                                     className={`h-full ${waitDays > 60 ? 'bg-red-500' : waitDays > 30 ? 'bg-amber-500' : 'bg-blue-500'}`}
                                     style={{ width: `${Math.min(waitDays, 100)}%` }}

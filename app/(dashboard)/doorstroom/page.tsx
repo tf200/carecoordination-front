@@ -263,10 +263,10 @@ function DoorstroomPage() {
         className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
       >
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold text-foreground">
             Doorstroom Overzicht
           </h1>
-          <p className="text-slate-400 mt-2">
+          <p className="text-muted-foreground mt-2">
             Overzicht van locatieoverdrachten
           </p>
         </div>
@@ -275,24 +275,24 @@ function DoorstroomPage() {
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="border-slate-700 text-slate-300 hover:text-white"
+                className="border-border text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <Download className="h-4 w-4 mr-2" />
                 Exporteren
                 <ChevronDown className="h-4 w-4 ml-2" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="bg-slate-900 border-slate-700">
+            <DropdownMenuContent className="bg-card border-border">
               <DropdownMenuItem
                 onClick={() => handleExport("excel")}
-                className="text-slate-300 hover:text-white hover:bg-slate-800"
+                className="text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <FileSpreadsheet className="h-4 w-4 mr-2" />
                 Export naar Excel
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => handleExport("pdf")}
-                className="text-slate-300 hover:text-white hover:bg-slate-800"
+                className="text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <FileText className="h-4 w-4 mr-2" />
                 Export naar PDF
@@ -319,36 +319,36 @@ function DoorstroomPage() {
         transition={{ delay: 0.1 }}
         className="grid grid-cols-1 md:grid-cols-3 gap-4"
       >
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-sm text-slate-400 truncate">Totaal Doorstromen</p>
-                <p className="text-4xl font-bold text-white mt-1">
+                <p className="text-sm text-muted-foreground truncate">Totaal Doorstromen</p>
+                <p className="text-4xl font-bold text-foreground mt-1">
                   {stats.total}
                 </p>
-                <p className="text-[10px] text-slate-500 truncate">
+                <p className="text-[10px] text-muted-foreground truncate">
                   Alle registraties
                 </p>
               </div>
-              <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20 flex-shrink-0">
+              <div className="p-2 rounded-lg bg-blue-500/20 flex-shrink-0">
                 <ArrowRight className="h-4 w-4 text-blue-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-sm text-slate-400 truncate">Goedkeuringspercentage</p>
+                <p className="text-sm text-muted-foreground truncate">Goedkeuringspercentage</p>
                 <div className="flex items-baseline gap-2 mt-1">
-                  <p className="text-4xl font-bold text-white">
+                  <p className="text-4xl font-bold text-foreground">
                     {stats.approvalRate}%
                   </p>
                 </div>
-                <div className="h-1.5 w-full bg-gray-300 rounded-full overflow-hidden mt-2">
+                <div className="h-1.5 w-full bg-muted/50 rounded-full overflow-hidden mt-2">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${stats.approvalRate}%` }}
@@ -357,43 +357,43 @@ function DoorstroomPage() {
                   />
                 </div>
               </div>
-              <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-pink-500/20 flex-shrink-0 place-self-start">
+              <div className="p-2 rounded-lg bg-purple-500/20 flex-shrink-0 place-self-start">
                 <Sparkles className="h-4 w-4 text-purple-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-4">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-slate-400 font-medium">Status Verdeling</p>
-                <Badge variant="outline" className="text-[10px] h-5 border-slate-700 text-slate-400">
+                <p className="text-xs text-muted-foreground font-medium">Status Verdeling</p>
+                <Badge variant="outline" className="text-[10px] h-5 border-border text-muted-foreground">
                   {stats.total} totaal
                 </Badge>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                <div className="flex items-center justify-between bg-accent p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <Clock className="h-3 w-3 text-amber-400" />
-                    <span className="text-xs text-slate-300">Lopend</span>
+                    <span className="text-xs text-muted-foreground">Lopend</span>
                   </div>
-                  <span className="text-lg font-bold text-white">{stats.pending}</span>
+                  <span className="text-lg font-bold text-foreground">{stats.pending}</span>
                 </div>
-                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                <div className="flex items-center justify-between bg-accent p-2 rounded-md">
                   <div className="flex items-center gap-2">
                     <CheckCircle className="h-3 w-3 text-green-400" />
-                    <span className="text-xs text-slate-300">Voltooid</span>
+                    <span className="text-xs text-muted-foreground">Voltooid</span>
                   </div>
-                  <span className="text-lg font-bold text-white">{stats.completed}</span>
+                  <span className="text-lg font-bold text-foreground">{stats.completed}</span>
                 </div>
-                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                <div className="flex items-center justify-between bg-accent p-2 rounded-md">
                   <div className="flex items-center gap-2">
-                    <XCircle className="h-3 w-3 text-red-400" />
-                    <span className="text-xs text-slate-300">Afgewezen</span>
+                    <XCircle className="h-3 w-3 text-red-500" />
+                    <span className="text-xs text-muted-foreground">Afgewezen</span>
                   </div>
-                  <span className="text-lg font-bold text-white">{stats.rejected}</span>
+                  <span className="text-lg font-bold text-foreground">{stats.rejected}</span>
                 </div>
               </div>
             </div>
@@ -410,12 +410,12 @@ function DoorstroomPage() {
       >
         <div className="flex-1 flex flex-col md:flex-row gap-4">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Zoek op cliëntnaam..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+              className="pl-10 bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
             />
           </div>
         </div>
@@ -465,7 +465,7 @@ function DoorstroomPage() {
                   whileHover={{ y: -3 }}
                   className="group"
                 >
-                  <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 overflow-hidden hover:border-blue-500/30 transition-all duration-300">
+                  <Card className="bg-card border-border overflow-hidden hover:border-sidebar-primary/50 transition-all duration-300">
                     <CardContent className="p-0">
                       <div className="flex">
                         {/* Status Sidebar */}
@@ -488,7 +488,7 @@ function DoorstroomPage() {
                                     </Avatar>
                                     <div>
                                       <div className="flex items-center gap-3 flex-wrap">
-                                        <h3 className="text-xl font-semibold text-white group-hover:text-blue-300 transition-colors">
+                                        <h3 className="text-xl font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-300 transition-colors">
                                           {getClientFullName(transfer)}
                                         </h3>
                                         <Badge
@@ -503,7 +503,7 @@ function DoorstroomPage() {
                                           {transferStatus.label}
                                         </Badge>
                                       </div>
-                                      <div className="flex items-center gap-4 mt-2 text-sm text-slate-400">
+                                      <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                                         <div className="flex items-center gap-1">
                                           <Calendar className="h-3.5 w-3.5" />
                                           Transfer: {formatDate(transfer.transferDate)}
@@ -522,14 +522,14 @@ function DoorstroomPage() {
                                   </div>
 
                                   {/* Location Transfer Section */}
-                                  <div className="p-4 bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-lg border border-slate-700">
+                                  <div className="p-4 bg-muted/30 rounded-lg border border-border">
                                     <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                                       {/* From Location */}
                                       <div className="flex-1 text-center space-y-3">
                                         <div className="space-y-2">
                                           <div className="flex items-center justify-center gap-2">
                                             <MapPin className="h-4 w-4 text-amber-400" />
-                                            <p className="text-sm font-medium text-slate-400">
+                                            <p className="text-sm font-medium text-muted-foreground">
                                               Van Locatie
                                             </p>
                                           </div>
@@ -538,10 +538,10 @@ function DoorstroomPage() {
                                           </p>
                                         </div>
                                         <div className="space-y-1">
-                                          <p className="text-xs text-slate-500">
+                                          <p className="text-xs text-muted-foreground">
                                             Huidige Coördinator
                                           </p>
-                                          <p className="text-sm font-medium text-slate-300">
+                                          <p className="text-sm font-medium text-foreground">
                                             {getCurrentCoordinatorFullName(transfer)}
                                           </p>
                                         </div>
@@ -563,7 +563,7 @@ function DoorstroomPage() {
                                         <div className="space-y-2">
                                           <div className="flex items-center justify-center gap-2">
                                             <MapPin className="h-4 w-4 text-green-400" />
-                                            <p className="text-sm font-medium text-slate-400">
+                                            <p className="text-sm font-medium text-muted-foreground">
                                               Naar Locatie
                                             </p>
                                           </div>
@@ -572,10 +572,10 @@ function DoorstroomPage() {
                                           </p>
                                         </div>
                                         <div className="space-y-1">
-                                          <p className="text-xs text-slate-500">
+                                          <p className="text-xs text-muted-foreground">
                                             Nieuwe Coördinator
                                           </p>
-                                          <p className="text-sm font-medium text-slate-300">
+                                          <p className="text-sm font-medium text-foreground">
                                             {getNewCoordinatorFullName(transfer)}
                                           </p>
                                         </div>
@@ -588,12 +588,12 @@ function DoorstroomPage() {
                                     <div className="space-y-2">
                                       <div className="flex items-center gap-2">
                                         <FileText className="h-4 w-4 text-blue-400" />
-                                        <p className="text-sm font-medium text-slate-400">
+                                        <p className="text-sm font-medium text-muted-foreground">
                                           Reden van doorstroom
                                         </p>
                                       </div>
-                                      <div className="p-4 bg-slate-800/30 rounded-lg border border-slate-700">
-                                        <p className="text-slate-300 leading-relaxed">
+                                      <div className="p-4 bg-muted/30 rounded-lg border border-border">
+                                        <p className="text-foreground leading-relaxed">
                                           {transfer.reason}
                                         </p>
                                       </div>
@@ -609,7 +609,7 @@ function DoorstroomPage() {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => handleViewDetails(transfer)}
-                                className="flex-1 lg:flex-none bg-slate-800/50 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-300"
+                                className="flex-1 lg:flex-none border-blue-500/30 text-blue-400 hover:bg-blue-500/10 hover:text-blue-300"
                               >
                                 <Eye className="h-3.5 w-3.5 mr-2" />
                                 Details
@@ -620,7 +620,7 @@ function DoorstroomPage() {
                                     variant="outline"
                                     size="sm"
                                     onClick={() => handleEdit(transfer)}
-                                    className="flex-1 lg:flex-none bg-slate-800/50 text-amber-400 border-amber-500/30 hover:bg-amber-500/10 hover:text-amber-300"
+                                    className="flex-1 lg:flex-none border-amber-500/30 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300"
                                   >
                                     <Edit2 className="h-3.5 w-3.5 mr-2" />
                                     Bewerken
@@ -629,7 +629,7 @@ function DoorstroomPage() {
                                     variant="outline"
                                     size="sm"
                                     onClick={() => handleConfirmClick(transfer)}
-                                    className="flex-1 lg:flex-none bg-slate-800/50 text-green-400 border-green-500/30 hover:bg-green-500/10 hover:text-green-300"
+                                    className="flex-1 lg:flex-none border-green-500/30 text-green-400 hover:bg-green-500/10 hover:text-green-300"
                                   >
                                     <CheckCircle className="h-3.5 w-3.5 mr-2" />
                                     Accepteren
@@ -638,7 +638,7 @@ function DoorstroomPage() {
                                     variant="outline"
                                     size="sm"
                                     onClick={() => handleRefuseClick(transfer)}
-                                    className="flex-1 lg:flex-none bg-slate-800/50 text-red-400 border-red-500/30 hover:bg-red-500/10 hover:text-red-300"
+                                    className="flex-1 lg:flex-none border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300"
                                   >
                                     <XCircle className="h-3.5 w-3.5 mr-2" />
                                     Weigeren
@@ -714,12 +714,12 @@ function DoorstroomPage() {
 
       {/* Confirm Dialog */}
       <Dialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
-        <DialogContent className="sm:max-w-[450px] bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+        <DialogContent className="sm:max-w-[450px] bg-card border-border">
           <DialogHeader>
-            <DialogTitle className="text-white">Doorstroom Bevestigen</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogTitle className="text-foreground">Doorstroom Bevestigen</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
               Weet u zeker dat u deze doorstroom wilt bevestigen voor{" "}
-              <span className="text-white font-medium">
+              <span className="text-foreground font-medium">
                 {selectedTransfer && getClientFullName(selectedTransfer)}
               </span>
               ? De cliënt wordt overgedragen naar de nieuwe locatie.
@@ -730,7 +730,7 @@ function DoorstroomPage() {
               variant="outline"
               onClick={() => setConfirmDialogOpen(false)}
               disabled={isConfirming}
-              className="border-slate-700 text-slate-300"
+              className="border-border text-foreground hover:bg-muted"
             >
               Annuleren
             </Button>
@@ -757,12 +757,12 @@ function DoorstroomPage() {
 
       {/* Refuse Dialog */}
       <Dialog open={refuseDialogOpen} onOpenChange={setRefuseDialogOpen}>
-        <DialogContent className="sm:max-w-[450px] bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+        <DialogContent className="sm:max-w-[450px] bg-card border-border">
           <DialogHeader>
-            <DialogTitle className="text-white">Doorstroom Weigeren</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogTitle className="text-foreground">Doorstroom Weigeren</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
               Voer een reden in voor het weigeren van de doorstroom voor{" "}
-              <span className="text-white font-medium">
+              <span className="text-foreground font-medium">
                 {selectedTransfer && getClientFullName(selectedTransfer)}
               </span>
               .
@@ -771,7 +771,7 @@ function DoorstroomPage() {
           <div className="space-y-4 py-4">
             <Textarea
               placeholder="Reden van weigering..."
-              className="min-h-[100px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+              className="min-h-[100px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
               value={refuseReason}
               onChange={(e) => setRefuseReason(e.target.value)}
             />
@@ -781,7 +781,7 @@ function DoorstroomPage() {
               variant="outline"
               onClick={() => setRefuseDialogOpen(false)}
               disabled={isRefusing}
-              className="border-slate-700 text-slate-300"
+              className="border-border text-foreground"
             >
               Annuleren
             </Button>

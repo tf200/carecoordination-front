@@ -220,19 +220,19 @@ export default function PermissionsPage() {
                 className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
             >
                 <div>
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+                    <h1 className="text-3xl font-bold text-foreground">
                         Systeempermissies
                     </h1>
-                    <p className="text-slate-400 mt-2">
+                    <p className="text-muted-foreground mt-2">
                         Overzicht van alle beschikbare permissies in het systeem
                     </p>
                 </div>
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <div className="flex items-center gap-2 px-4 py-2 bg-slate-800/50 rounded-lg border border-slate-700">
-                                <Info className="h-4 w-4 text-slate-400" />
-                                <span className="text-sm text-slate-300">
+                            <div className="flex items-center gap-2 px-4 py-2 bg-muted/50 rounded-lg border border-border">
+                                <Info className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-sm text-foreground">
                                     {totalPermissions} permissies
                                 </span>
                             </div>
@@ -256,13 +256,13 @@ export default function PermissionsPage() {
                         <Info className="h-4 w-4 text-blue-400" />
                     </div>
                     <div>
-                        <h3 className="text-sm font-medium text-white">
+                        <h3 className="text-sm font-medium text-foreground">
                             Alleen-lezen overzicht
                         </h3>
-                        <p className="text-sm text-slate-400 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                             Permissies zijn systeem-presets en kunnen niet worden aangepast.
                             Gebruik het{" "}
-                            <a href="/settings/roles" className="text-purple-400 hover:underline">
+                            <a href="/settings/roles" className="text-purple-600 hover:underline">
                                 rollenbeheer
                             </a>{" "}
                             om permissies aan rollen toe te wijzen.
@@ -278,12 +278,12 @@ export default function PermissionsPage() {
                 transition={{ delay: 0.2 }}
             >
                 <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                         placeholder="Zoek permissies..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                        className="pl-10 bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
                     />
                 </div>
             </motion.div>
@@ -296,11 +296,11 @@ export default function PermissionsPage() {
                         animate={{ opacity: 1 }}
                         className="col-span-full text-center py-12"
                     >
-                        <Key className="h-12 w-12 text-slate-600 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-slate-300">
+                        <Key className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                        <h3 className="text-lg font-medium text-foreground">
                             Geen permissies gevonden
                         </h3>
-                        <p className="text-slate-500 mt-1">
+                        <p className="text-muted-foreground mt-1">
                             Probeer een andere zoekopdracht
                         </p>
                     </motion.div>
@@ -312,16 +312,16 @@ export default function PermissionsPage() {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.1 + categoryIndex * 0.05 }}
                         >
-                            <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 h-full">
+                            <Card className="bg-card border-border h-full shadow-sm">
                                 <CardHeader className="pb-3">
-                                    <CardTitle className="flex items-center gap-3 text-white">
+                                    <CardTitle className="flex items-center gap-3 text-foreground">
                                         <div className={`p-2 rounded-lg ${category.bgColor}`}>
                                             <category.icon className={`h-5 w-5 ${category.color}`} />
                                         </div>
                                         <span>{category.name}</span>
                                         <Badge
                                             variant="outline"
-                                            className="ml-auto border-slate-700 text-slate-400"
+                                            className="ml-auto border-border text-muted-foreground"
                                         >
                                             {category.permissions.length}
                                         </Badge>
@@ -334,16 +334,16 @@ export default function PermissionsPage() {
                                             initial={{ opacity: 0, x: -10 }}
                                             animate={{ opacity: 1, x: 0 }}
                                             transition={{ delay: 0.2 + permIndex * 0.03 }}
-                                            className="flex items-start gap-3 p-3 rounded-lg bg-slate-800/30 hover:bg-slate-800/50 transition-colors"
+                                            className="flex items-start gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
                                         >
-                                            <div className="p-1.5 rounded bg-slate-700/50">
-                                                <Key className="h-3 w-3 text-slate-400" />
+                                            <div className="p-1.5 rounded bg-background border border-border">
+                                                <Key className="h-3 w-3 text-muted-foreground" />
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <code className="text-sm font-mono text-purple-300">
+                                                <code className="text-sm font-mono text-purple-600 dark:text-purple-400">
                                                     {permission.name}
                                                 </code>
-                                                <p className="text-xs text-slate-500 mt-1">
+                                                <p className="text-xs text-muted-foreground mt-1">
                                                     {permission.description}
                                                 </p>
                                             </div>

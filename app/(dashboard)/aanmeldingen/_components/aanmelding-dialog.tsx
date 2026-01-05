@@ -435,17 +435,17 @@ export function AanmeldingDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-background border-border">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
         >
           <DialogHeader className="space-y-3">
-            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-purple-400/50 bg-clip-text text-transparent">
               {aanmelding ? "Aanmelding Bewerken" : "Nieuwe Aanmelding"}
             </DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-muted-foreground">
               {aanmelding
                 ? "Bewerk de gegevens van de aanmelding"
                 : "Voeg een nieuwe cliënt aanmelding toe aan het systeem"}
@@ -490,18 +490,18 @@ export function AanmeldingDialog({
                   className="flex items-center justify-center py-8"
                 >
                   <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
-                  <span className="ml-2 text-slate-400">Gegevens laden...</span>
+                  <span className="ml-2 text-muted-foreground">Gegevens laden...</span>
                 </motion.div>
               )}
 
               {/* Client Information Section */}
-              <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
+              <Card className="bg-muted/30 border-border">
                 <div className="p-4">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-pink-500/20">
                       <User className="h-5 w-5 text-purple-400" />
                     </div>
-                    <h3 className="text-lg font-semibold text-white">Cliëntgegevens</h3>
+                    <h3 className="text-lg font-semibold text-foreground">Cliëntgegevens</h3>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -510,11 +510,11 @@ export function AanmeldingDialog({
                       name="firstName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-300">Voornaam *</FormLabel>
+                          <FormLabel className="text-muted-foreground">Voornaam *</FormLabel>
                           <FormControl>
                             <Input
                               placeholder="Voornaam"
-                              className="bg-slate-800/50 border-slate-700 text-white"
+                              className="bg-muted/50 border-input text-foreground"
                               {...field}
                               value={field.value as string || ""}
                             />
@@ -529,11 +529,11 @@ export function AanmeldingDialog({
                       name="lastName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-300">Achternaam *</FormLabel>
+                          <FormLabel className="text-muted-foreground">Achternaam *</FormLabel>
                           <FormControl>
                             <Input
                               placeholder="Achternaam"
-                              className="bg-slate-800/50 border-slate-700 text-white"
+                              className="bg-muted/50 border-input text-foreground"
                               {...field}
                               value={field.value as string || ""}
                             />
@@ -548,7 +548,7 @@ export function AanmeldingDialog({
                       name="dateOfBirth"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-300">Geboortedatum *</FormLabel>
+                          <FormLabel className="text-muted-foreground">Geboortedatum *</FormLabel>
                           <FormControl>
                             <DatePickerInput
                               value={field.value ? new Date(field.value) : undefined}
@@ -575,17 +575,17 @@ export function AanmeldingDialog({
                       name="gender"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-300">Geslacht *</FormLabel>
+                          <FormLabel className="text-muted-foreground">Geslacht *</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
-                              <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                              <SelectTrigger className="bg-muted/50 border-input text-foreground">
                                 <SelectValue placeholder="Selecteer geslacht" />
                               </SelectTrigger>
                             </FormControl>
-                            <SelectContent className="bg-slate-900 border-slate-700">
-                              <SelectItem value="male" className="text-white hover:bg-slate-800">Man</SelectItem>
-                              <SelectItem value="female" className="text-white hover:bg-slate-800">Vrouw</SelectItem>
-                              <SelectItem value="other" className="text-white hover:bg-slate-800">Anders</SelectItem>
+                            <SelectContent className="bg-popover border-border">
+                              <SelectItem value="male" className="text-foreground hover:bg-accent">Man</SelectItem>
+                              <SelectItem value="female" className="text-foreground hover:bg-accent">Vrouw</SelectItem>
+                              <SelectItem value="other" className="text-foreground hover:bg-accent">Anders</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage className="text-red-400" />
@@ -599,14 +599,14 @@ export function AanmeldingDialog({
                     name="bsn"
                     render={({ field }) => (
                       <FormItem className="mt-4">
-                        <FormLabel className="text-slate-300">BSN *</FormLabel>
+                        <FormLabel className="text-muted-foreground">BSN *</FormLabel>
                         <FormControl>
                           <div className="relative">
-                            <Shield className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                            <Shield className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
                               placeholder="123456789"
                               maxLength={9}
-                              className="bg-slate-800/50 border-slate-700 text-white pl-10"
+                              className="bg-muted/50 border-input text-foreground pl-10"
                               {...field}
                               value={field.value as string || ""}
                             />
@@ -620,25 +620,25 @@ export function AanmeldingDialog({
               </Card>
 
               {/* Referrer Information Section */}
-              <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
+              <Card className="bg-muted/30 border-border">
                 <div className="p-4">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
                       <Building className="h-5 w-5 text-blue-400" />
                     </div>
-                    <h3 className="text-lg font-semibold text-white">Verwijzende Instantie</h3>
+                    <h3 className="text-lg font-semibold text-foreground">Verwijzende Instantie</h3>
                   </div>
 
                   {/* Organization Selection */}
                   <div className="space-y-3">
-                    <Label className="text-slate-300">Verwijzende Organisatie *</Label>
+                    <Label className="text-muted-foreground">Verwijzende Organisatie *</Label>
                     <Popover open={orgOpen} onOpenChange={setOrgOpen}>
                       <PopoverTrigger asChild>
                         <Button
                           variant="outline"
                           role="combobox"
                           aria-expanded={orgOpen}
-                          className="w-full justify-between bg-slate-800/50 border-slate-700 text-white hover:bg-slate-700"
+                          className="w-full justify-between bg-muted/50 border-input text-foreground hover:bg-accent"
                         >
                           {selectedOrg
                             ? selectedOrg.name
@@ -646,13 +646,13 @@ export function AanmeldingDialog({
                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                         </Button>
                       </PopoverTrigger>
-                      <PopoverContent className="w-[400px] p-0 bg-slate-900 border-slate-700">
+                      <PopoverContent className="w-[400px] p-0 bg-popover border-border">
                         <Command className="bg-transparent">
                           <CommandInput
                             placeholder="Zoek organisatie..."
                             value={orgSearch}
                             onValueChange={setOrgSearch}
-                            className="text-white"
+                            className="text-foreground"
                           />
                           <CommandList>
                             {orgsLoading && organizations.length === 0 ? (
@@ -661,7 +661,7 @@ export function AanmeldingDialog({
                               </div>
                             ) : (
                               <>
-                                <CommandEmpty className="text-slate-400 py-6 text-center">
+                                <CommandEmpty className="text-muted-foreground py-6 text-center">
                                   Geen organisaties gevonden
                                 </CommandEmpty>
                                 <CommandGroup>
@@ -670,7 +670,7 @@ export function AanmeldingDialog({
                                       key={org.id}
                                       value={org.name}
                                       onSelect={() => selectOrganization(org)}
-                                      className="text-white hover:bg-slate-800"
+                                      className="text-foreground hover:bg-accent aria-selected:bg-accent"
                                     >
                                       <Check
                                         className={cn(
@@ -680,7 +680,7 @@ export function AanmeldingDialog({
                                       />
                                       <div className="flex flex-col">
                                         <span className="font-medium">{org.name}</span>
-                                        <span className="text-xs text-slate-400">
+                                        <span className="text-xs text-muted-foreground">
                                           {org.contactPerson} • {org.email}
                                         </span>
                                       </div>
@@ -713,10 +713,10 @@ export function AanmeldingDialog({
 
                     {/* Selected Organization Display */}
                     {selectedOrg && (
-                      <div className="p-3 bg-slate-800/30 rounded-lg border border-slate-700/50 flex items-center justify-between">
+                      <div className="p-3 bg-muted/30 rounded-lg border border-border flex items-center justify-between">
                         <div>
-                          <p className="text-white font-medium">{selectedOrg.name}</p>
-                          <p className="text-sm text-slate-400">
+                          <p className="text-foreground font-medium">{selectedOrg.name}</p>
+                          <p className="text-sm text-muted-foreground">
                             {selectedOrg.contactPerson} • {selectedOrg.phoneNumber}
                           </p>
                         </div>
@@ -745,19 +745,19 @@ export function AanmeldingDialog({
                         exit={{ opacity: 0, height: 0 }}
                         className="space-y-4 mt-4 overflow-hidden"
                       >
-                        <div className="p-4 rounded-lg bg-slate-800/30 border border-slate-700/50 space-y-4">
-                          <h4 className="text-sm font-medium text-purple-300 mb-2">Nieuwe Organisatie Gegevens</h4>
+                        <div className="p-4 rounded-lg bg-muted/30 border border-border space-y-4">
+                          <h4 className="text-sm font-medium text-purple-400 mb-2">Nieuwe Organisatie Gegevens</h4>
 
                           <FormField
                             control={form.control}
                             name="newOrganization.name"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel className="text-slate-300">Naam Organisatie *</FormLabel>
+                                <FormLabel className="text-muted-foreground">Naam Organisatie *</FormLabel>
                                 <FormControl>
                                   <Input
                                     placeholder="Naam organisatie"
-                                    className="bg-slate-800/50 border-slate-700 text-white"
+                                    className="bg-muted/50 border-input text-foreground"
                                     {...field}
                                     value={field.value as string || ""}
                                   />
@@ -773,13 +773,13 @@ export function AanmeldingDialog({
                               name="newOrganization.contactPerson"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel className="text-slate-300">Contactpersoon *</FormLabel>
+                                  <FormLabel className="text-muted-foreground">Contactpersoon *</FormLabel>
                                   <FormControl>
                                     <div className="relative">
-                                      <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                                      <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                       <Input
                                         placeholder="Naam contactpersoon"
-                                        className="bg-slate-800/50 border-slate-700 text-white pl-10"
+                                        className="bg-muted/50 border-input text-foreground pl-10"
                                         {...field}
                                         value={field.value as string || ""}
                                       />
@@ -795,13 +795,13 @@ export function AanmeldingDialog({
                               name="newOrganization.phoneNumber"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel className="text-slate-300">Telefoonnummer *</FormLabel>
+                                  <FormLabel className="text-muted-foreground">Telefoonnummer *</FormLabel>
                                   <FormControl>
                                     <div className="relative">
-                                      <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                                      <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                       <Input
                                         placeholder="06-12345678"
-                                        className="bg-slate-800/50 border-slate-700 text-white pl-10"
+                                        className="bg-muted/50 border-input text-foreground pl-10"
                                         {...field}
                                         value={field.value as string || ""}
                                       />
@@ -817,14 +817,14 @@ export function AanmeldingDialog({
                               name="newOrganization.email"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel className="text-slate-300">E-mailadres *</FormLabel>
+                                  <FormLabel className="text-muted-foreground">E-mailadres *</FormLabel>
                                   <FormControl>
                                     <div className="relative">
-                                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                       <Input
                                         type="email"
                                         placeholder="email@organisatie.nl"
-                                        className="bg-slate-800/50 border-slate-700 text-white pl-10"
+                                        className="bg-muted/50 border-input text-foreground pl-10"
                                         {...field}
                                         value={field.value as string || ""}
                                       />
@@ -843,13 +843,13 @@ export function AanmeldingDialog({
               </Card>
 
               {/* Registration Details Section */}
-              <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
+              <Card className="bg-muted/30 border-border">
                 <div className="p-4">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="p-2 rounded-lg bg-gradient-to-r from-emerald-500/20 to-green-500/20">
                       <Calendar className="h-5 w-5 text-emerald-400" />
                     </div>
-                    <h3 className="text-lg font-semibold text-white">Aanmelding Voor</h3>
+                    <h3 className="text-lg font-semibold text-foreground">Aanmelding Voor</h3>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -858,21 +858,21 @@ export function AanmeldingDialog({
                       name="careType"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-300">Zorgvorm *</FormLabel>
+                          <FormLabel className="text-muted-foreground">Zorgvorm *</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
-                              <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                              <SelectTrigger className="bg-muted/50 border-input text-foreground">
                                 <SelectValue placeholder="Selecteer zorgvorm" />
                               </SelectTrigger>
                             </FormControl>
-                            <SelectContent className="bg-slate-900 border-slate-700">
+                            <SelectContent className="bg-popover border-border">
                               {zorgvormen.map((zorg) => {
                                 const Icon = zorg.icon;
                                 return (
                                   <SelectItem
                                     key={zorg.value}
                                     value={zorg.value}
-                                    className="text-white hover:bg-slate-800"
+                                    className="text-foreground hover:bg-accent"
                                   >
                                     <div className="flex items-center gap-2">
                                       <Icon className={`h-4 w-4 ${zorg.color}`} />
@@ -893,7 +893,7 @@ export function AanmeldingDialog({
                       name="registrationDate"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-300">Aanmelddatum *</FormLabel>
+                          <FormLabel className="text-muted-foreground">Aanmelddatum *</FormLabel>
                           <FormControl>
                             <DatePickerInput
                               value={field.value ? new Date(field.value) : undefined}
@@ -920,13 +920,13 @@ export function AanmeldingDialog({
 
               {/* Reason and Notes Section */}
               <div className="grid grid-cols-1 gap-6">
-                <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-muted/30 border-border">
                   <div className="p-4">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2 rounded-lg bg-gradient-to-r from-amber-500/20 to-yellow-500/20">
                         <AlertCircle className="h-5 w-5 text-amber-400" />
                       </div>
-                      <h3 className="text-lg font-semibold text-white">Reden van Aanmelding *</h3>
+                      <h3 className="text-lg font-semibold text-foreground">Reden van Aanmelding *</h3>
                     </div>
 
                     <FormField
@@ -937,7 +937,7 @@ export function AanmeldingDialog({
                           <FormControl>
                             <Textarea
                               placeholder="Beschrijf de reden van aanmelding..."
-                              className="min-h-[120px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                              className="min-h-[120px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
                               {...field}
                               value={field.value as string || ""}
                             />
@@ -949,13 +949,13 @@ export function AanmeldingDialog({
                   </div>
                 </Card>
 
-                <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-muted/30 border-border">
                   <div className="p-4">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2 rounded-lg bg-gradient-to-r from-slate-500/20 to-gray-500/20">
-                        <FileText className="h-5 w-5 text-slate-400" />
+                        <FileText className="h-5 w-5 text-muted-foreground" />
                       </div>
-                      <h3 className="text-lg font-semibold text-white">Bijzonderheden</h3>
+                      <h3 className="text-lg font-semibold text-foreground">Bijzonderheden</h3>
                     </div>
 
                     <FormField
@@ -966,7 +966,7 @@ export function AanmeldingDialog({
                           <FormControl>
                             <Textarea
                               placeholder="Eventuele bijzonderheden..."
-                              className="min-h-[120px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                              className="min-h-[120px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
                               {...field}
                               value={field.value as string || ""}
                             />
@@ -980,13 +980,13 @@ export function AanmeldingDialog({
               </div>
 
               {/* Documents Section - Single Upload */}
-              <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
+              <Card className="bg-muted/30 border-border">
                 <div className="p-4">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
                       <FileCheck className="h-5 w-5 text-blue-400" />
                     </div>
-                    <h3 className="text-lg font-semibold text-white">Documenten</h3>
+                    <h3 className="text-lg font-semibold text-foreground">Documenten</h3>
                   </div>
 
                   <div className="space-y-4">
@@ -1002,7 +1002,7 @@ export function AanmeldingDialog({
                       type="button"
                       variant="outline"
                       onClick={() => document.getElementById('documents-upload')?.click()}
-                      className="w-full border-slate-700 text-slate-300 hover:text-white hover:border-blue-500"
+                      className="w-full border-input text-muted-foreground hover:text-foreground hover:border-blue-500 hover:bg-accent"
                     >
                       <Upload className="h-4 w-4 mr-2" />
                       Documenten uploaden
@@ -1022,7 +1022,7 @@ export function AanmeldingDialog({
                               initial={{ opacity: 0, x: -20 }}
                               animate={{ opacity: 1, x: 0 }}
                               exit={{ opacity: 0, x: 20 }}
-                              className="flex items-center justify-between p-3 bg-slate-800/30 rounded-lg border border-slate-700"
+                              className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border border-border"
                             >
                               <div className="flex items-center gap-3">
                                 <div className={`p-2 rounded-md ${fileItem.error ? 'bg-red-500/10' : fileItem.id ? 'bg-green-500/10' : 'bg-blue-500/10'}`}>
@@ -1035,10 +1035,10 @@ export function AanmeldingDialog({
                                   )}
                                 </div>
                                 <div>
-                                  <p className="text-sm font-medium text-white truncate max-w-[200px]">
+                                  <p className="text-sm font-medium text-foreground truncate max-w-[200px]">
                                     {fileItem.file.name}
                                   </p>
-                                  <p className="text-xs text-slate-400">
+                                  <p className="text-xs text-muted-foreground">
                                     {fileItem.error || (fileItem.uploading ? 'Uploaden...' : `${(fileItem.file.size / 1024).toFixed(1)} KB`)}
                                   </p>
                                 </div>
@@ -1062,14 +1062,14 @@ export function AanmeldingDialog({
               </Card>
 
               {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row justify-end gap-3 pt-6 border-t border-slate-800">
+              <div className="flex flex-col sm:flex-row justify-end gap-3 pt-6 border-t border-border">
                 <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => onOpenChange(false)}
                     disabled={isSubmitting}
-                    className="border-slate-700 text-slate-300 hover:text-white hover:border-red-500"
+                    className="border-input text-muted-foreground hover:text-foreground hover:border-red-500 hover:bg-accent"
                   >
                     <XCircle className="h-4 w-4 mr-2" />
                     Annuleren

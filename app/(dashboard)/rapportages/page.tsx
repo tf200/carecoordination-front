@@ -454,10 +454,10 @@ function RapportagesTab() {
         className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
       >
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-foreground to-blue-400/50 bg-clip-text text-transparent">
             Rapportages
           </h1>
-          <p className="text-slate-400 mt-2">
+          <p className="text-muted-foreground mt-2">
             Overzicht van alle rapporten en templates
           </p>
         </div>
@@ -466,13 +466,13 @@ function RapportagesTab() {
             <>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" className="border-slate-700 text-slate-300 hover:text-white">
+                  <Button variant="outline" className="border-input text-muted-foreground hover:text-foreground">
                     <FileText className="h-4 w-4 mr-2" />
                     Bulk Acties ({selectedIds.length})
                     <ChevronDown className="h-4 w-4 ml-2" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="bg-slate-900 border-slate-700">
+                <DropdownMenuContent className="bg-popover border-border">
                   <DropdownMenuItem
                     onClick={() => handleBulkAction("Download rapporten")}
                     className="text-slate-300 hover:text-white hover:bg-slate-800"
@@ -499,7 +499,7 @@ function RapportagesTab() {
               <Button
                 variant="outline"
                 onClick={() => setSelectedIds([])}
-                className="border-slate-700 text-slate-300 hover:text-white"
+                className="border-input text-muted-foreground hover:text-foreground"
               >
                 Deselecteer
               </Button>
@@ -507,13 +507,13 @@ function RapportagesTab() {
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="border-slate-700 text-slate-300 hover:text-white">
+              <Button variant="outline" className="border-input text-muted-foreground hover:text-foreground">
                 <Download className="h-4 w-4 mr-2" />
                 Exporteren
                 <ChevronDown className="h-4 w-4 ml-2" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="bg-slate-900 border-slate-700">
+            <DropdownMenuContent className="bg-popover border-border">
               <DropdownMenuItem
                 onClick={() => handleExport("excel")}
                 className="text-slate-300 hover:text-white hover:bg-slate-800"
@@ -547,14 +547,14 @@ function RapportagesTab() {
         transition={{ delay: 0.1 }}
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
       >
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-muted/50 backdrop-blur-sm border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Totaal Rapportages</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.total}</p>
+                <p className="text-sm text-muted-foreground">Totaal Rapportages</p>
+                <p className="text-3xl font-bold text-foreground mt-2">{stats.total}</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-1.5 flex-1 bg-muted rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${stats.definitiefPercentage}%` }}
@@ -572,17 +572,17 @@ function RapportagesTab() {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-muted/50 backdrop-blur-sm border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Gemiddelde Rating</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.gemiddeldeRating}/5</p>
+                <p className="text-sm text-muted-foreground">Gemiddelde Rating</p>
+                <p className="text-3xl font-bold text-foreground mt-2">{stats.gemiddeldeRating}/5</p>
                 <div className="flex items-center gap-1 mt-1">
                   {[...Array(5)].map((_, i) => (
                     <Sparkles
                       key={i}
-                      className={`h-3 w-3 ${i < Math.floor(stats.gemiddeldeRating) ? 'text-yellow-400 fill-yellow-400' : 'text-slate-600'}`}
+                      className={`h-3 w-3 ${i < Math.floor(stats.gemiddeldeRating) ? 'text-yellow-400 fill-yellow-400' : 'text-muted-foreground'}`}
                     />
                   ))}
                 </div>
@@ -594,14 +594,14 @@ function RapportagesTab() {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-muted/50 backdrop-blur-sm border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Hoog Prioriteit</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.hoog}</p>
+                <p className="text-sm text-muted-foreground">Hoog Prioriteit</p>
+                <p className="text-3xl font-bold text-foreground mt-2">{stats.hoog}</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-1.5 flex-1 bg-muted rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${stats.hoogPercentage}%` }}
@@ -619,13 +619,13 @@ function RapportagesTab() {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-muted/50 backdrop-blur-sm border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Totaal Downloads</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.totaleDownloads}</p>
-                <p className="text-xs text-slate-500 mt-1">Totaal gedownload</p>
+                <p className="text-sm text-muted-foreground">Totaal Downloads</p>
+                <p className="text-3xl font-bold text-foreground mt-2">{stats.totaleDownloads}</p>
+                <p className="text-xs text-muted-foreground mt-1">Totaal gedownload</p>
               </div>
               <div className="p-3 rounded-xl bg-gradient-to-r from-purple-500/20 to-indigo-500/20">
                 <Download className="h-6 w-6 text-purple-400" />
@@ -644,27 +644,27 @@ function RapportagesTab() {
       >
         <div className="flex-1 flex flex-col md:flex-row gap-4">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Zoek op titel, client of medewerker..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+              className="pl-10 bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
           <div className="flex gap-3">
             <Select value={categorieFilter} onValueChange={setCategorieFilter}>
-              <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
+              <SelectTrigger className="w-full md:w-[180px] bg-muted/50 border-input text-foreground">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Categorie" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
-                <SelectItem value="alle" className="text-white hover:bg-slate-800">
+              <SelectContent className="bg-popover border-border">
+                <SelectItem value="alle" className="text-foreground hover:bg-accent">
                   Alle categorieën
                 </SelectItem>
                 {categories.map((cat) => (
-                  <SelectItem key={cat} value={cat} className="text-white hover:bg-slate-800">
+                  <SelectItem key={cat} value={cat} className="text-foreground hover:bg-accent">
                     {cat}
                   </SelectItem>
                 ))}
@@ -672,42 +672,42 @@ function RapportagesTab() {
             </Select>
 
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
+              <SelectTrigger className="w-full md:w-[180px] bg-muted/50 border-input text-foreground">
                 <CheckCircle className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
-                <SelectItem value="alle" className="text-white hover:bg-slate-800">
+              <SelectContent className="bg-popover border-border">
+                <SelectItem value="alle" className="text-foreground hover:bg-accent">
                   Alle statussen
                 </SelectItem>
-                <SelectItem value="definitief" className="text-white hover:bg-slate-800">
+                <SelectItem value="definitief" className="text-foreground hover:bg-accent">
                   Definitief
                 </SelectItem>
-                <SelectItem value="in_behandeling" className="text-white hover:bg-slate-800">
+                <SelectItem value="in_behandeling" className="text-foreground hover:bg-accent">
                   In Behandeling
                 </SelectItem>
-                <SelectItem value="concept" className="text-white hover:bg-slate-800">
+                <SelectItem value="concept" className="text-foreground hover:bg-accent">
                   Concept
                 </SelectItem>
               </SelectContent>
             </Select>
 
             <Select value={periodeFilter} onValueChange={setPeriodeFilter}>
-              <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
+              <SelectTrigger className="w-full md:w-[180px] bg-muted/50 border-input text-foreground">
                 <Calendar className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Periode" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
-                <SelectItem value="week" className="text-white hover:bg-slate-800">
+              <SelectContent className="bg-popover border-border">
+                <SelectItem value="week" className="text-foreground hover:bg-accent">
                   Deze Week
                 </SelectItem>
-                <SelectItem value="maand" className="text-white hover:bg-slate-800">
+                <SelectItem value="maand" className="text-foreground hover:bg-accent">
                   Deze Maand
                 </SelectItem>
-                <SelectItem value="kwartaal" className="text-white hover:bg-slate-800">
+                <SelectItem value="kwartaal" className="text-foreground hover:bg-accent">
                   Dit Kwartaal
                 </SelectItem>
-                <SelectItem value="jaar" className="text-white hover:bg-slate-800">
+                <SelectItem value="jaar" className="text-foreground hover:bg-accent">
                   Dit Jaar
                 </SelectItem>
               </SelectContent>
@@ -723,10 +723,10 @@ function RapportagesTab() {
         transition={{ delay: 0.25 }}
       >
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="bg-slate-800/50 border border-slate-700">
+          <TabsList className="bg-muted/50 border border-border">
             <TabsTrigger
               value="alle"
-              className="data-[state=active]:bg-slate-900 data-[state=active]:text-white"
+              className="data-[state=active]:bg-background data-[state=active]:text-foreground"
             >
               Alle ({stats.total})
             </TabsTrigger>
@@ -761,11 +761,11 @@ function RapportagesTab() {
               animate={{ opacity: 1, scale: 1 }}
               className="text-center py-20"
             >
-              <div className="mx-auto w-24 h-24 bg-slate-800/50 rounded-full flex items-center justify-center mb-4">
-                <FileText className="h-12 w-12 text-slate-600" />
+              <div className="mx-auto w-24 h-24 bg-muted/50 rounded-full flex items-center justify-center mb-4">
+                <FileText className="h-12 w-12 text-muted-foreground" />
               </div>
-              <h3 className="text-xl font-semibold text-white mb-2">Geen rapporten gevonden</h3>
-              <p className="text-slate-400 mb-6">Probeer andere zoektermen of filters</p>
+              <h3 className="text-xl font-semibold text-foreground mb-2">Geen rapporten gevonden</h3>
+              <p className="text-muted-foreground mb-6">Probeer andere zoektermen of filters</p>
             </motion.div>
           ) : (
             filteredReports.map((report, index) => {
@@ -790,7 +790,7 @@ function RapportagesTab() {
                   whileHover={{ y: -5 }}
                   className="group"
                 >
-                  <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 overflow-hidden hover:border-blue-500/30 transition-all duration-300">
+                  <Card className="bg-muted/50 backdrop-blur-sm border-border overflow-hidden hover:border-blue-500/30 transition-all duration-300">
                     <CardContent className="p-0">
                       <div className="flex">
                         {/* Priority Sidebar */}

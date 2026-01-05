@@ -90,8 +90,8 @@ const typeConfig: Record<IncidentType, {
   other: {
     label: IncidentTypeLabels.other,
     icon: HelpCircle,
-    color: "text-slate-400",
-    bgColor: "bg-slate-500/10"
+    color: "text-muted-foreground",
+    bgColor: "bg-muted/10"
   },
 };
 
@@ -396,7 +396,7 @@ export function IncidentDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-card border-border">
         <AnimatePresence mode="wait">
           {success ? (
             <motion.div
@@ -415,10 +415,10 @@ export function IncidentDialog({
                 <CheckCircle className="h-10 w-10 text-emerald-400" />
               </motion.div>
               <div className="space-y-2">
-                <h3 className="text-2xl font-bold text-white">
+                <h3 className="text-2xl font-bold text-foreground">
                   {incident ? "Incident bijgewerkt!" : "Incident geregistreerd!"}
                 </h3>
-                <p className="text-slate-400">
+                <p className="text-muted-foreground">
                   Het incident is succesvol opgeslagen.
                 </p>
               </div>
@@ -439,26 +439,24 @@ export function IncidentDialog({
                   <div className="p-2.5 rounded-xl bg-gradient-to-r from-orange-500/20 to-amber-500/20">
                     <AlertTriangle className="w-6 h-6 text-orange-400" />
                   </div>
-                  <div>
-                    <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-orange-200 bg-clip-text text-transparent">
+                    <DialogTitle className="text-2xl font-bold text-foreground">
                       {incident ? "Incident bewerken" : "Nieuw incident registreren"}
                     </DialogTitle>
-                    <DialogDescription className="text-slate-400 mt-1">
+                    <DialogDescription className="text-muted-foreground mt-1">
                       {incident
                         ? "Bewerk de incidentgegevens"
                         : "Registreer een nieuw incident voor een cliënt in zorg"
                       }
                     </DialogDescription>
                   </div>
-                </div>
               </DialogHeader>
 
-              <Separator className="bg-slate-800" />
+              <Separator className="bg-border" />
 
               {loadingData || fetchingDetails ? (
                 <div className="py-12 text-center">
                   <Loader2 className="h-8 w-8 text-orange-400 animate-spin mx-auto mb-4" />
-                  <p className="text-slate-400">Gegevens laden...</p>
+                  <p className="text-muted-foreground">Gegevens laden...</p>
                 </div>
               ) : (
                 <Form {...form}>
@@ -473,7 +471,7 @@ export function IncidentDialog({
                       <div className="space-y-3">
                         <div className="flex items-center gap-2">
                           <User className="h-4 w-4 text-blue-400" />
-                          <FormLabel className="text-sm font-medium text-slate-300">
+                          <FormLabel className="text-sm font-medium text-foreground">
                             Selecteer Cliënt *
                           </FormLabel>
                         </div>
@@ -484,25 +482,25 @@ export function IncidentDialog({
                             value={clientSearch}
                             onChange={(e) => setClientSearch(e.target.value)}
                             onFocus={() => setShowClientList(true)}
-                            className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11 pl-10"
+                            className="bg-muted/50 border-input text-foreground placeholder:text-muted-foreground h-11 pl-10"
                             disabled={isSubmitting}
                           />
-                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
 
                           {showClientList && filteredClients.length > 0 && (
-                            <div className="absolute z-10 w-full mt-1 bg-slate-900 border border-slate-800 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                            <div className="absolute z-10 w-full mt-1 bg-popover border border-border rounded-lg shadow-lg max-h-60 overflow-y-auto">
                               {filteredClients.slice(0, 10).map((client) => (
                                 <button
                                   key={client.id}
                                   type="button"
-                                  className="w-full text-left p-3 hover:bg-slate-800 border-b border-slate-800 last:border-b-0 transition-colors"
+                                  className="w-full text-left p-3 hover:bg-accent hover:text-accent-foreground border-b border-border last:border-b-0 transition-colors"
                                   onClick={() => handleClientSelect(client)}
                                 >
                                   <div className="flex items-center justify-between">
-                                    <span className="text-white font-medium">
+                                    <span className="text-foreground font-medium">
                                       {getFullName(client)}
                                     </span>
-                                    <span className="text-xs text-slate-400">
+                                    <span className="text-xs text-muted-foreground">
                                       {client.locationName}
                                     </span>
                                   </div>
@@ -533,7 +531,7 @@ export function IncidentDialog({
                           name="incidentDate"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-sm font-medium text-slate-300">
+                              <FormLabel className="text-sm font-medium text-foreground">
                                 <div className="flex items-center gap-2">
                                   <Calendar className="h-4 w-4 text-blue-400" />
                                   Datum *
@@ -543,7 +541,7 @@ export function IncidentDialog({
                                 <Input
                                   type="date"
                                   {...field}
-                                  className="bg-slate-800/50 border-slate-700 text-white h-11 [color-scheme:dark]"
+                                  className="bg-muted/50 border-input text-foreground h-11"
                                   disabled={isSubmitting}
                                 />
                               </FormControl>
@@ -557,7 +555,7 @@ export function IncidentDialog({
                           name="incidentTime"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-sm font-medium text-slate-300">
+                              <FormLabel className="text-sm font-medium text-foreground">
                                 <div className="flex items-center gap-2">
                                   <Clock className="h-4 w-4 text-blue-400" />
                                   Tijd *
@@ -567,7 +565,7 @@ export function IncidentDialog({
                                 <Input
                                   type="time"
                                   {...field}
-                                  className="bg-slate-800/50 border-slate-700 text-white h-11 [color-scheme:dark]"
+                                  className="bg-muted/50 border-input text-foreground h-11"
                                   disabled={isSubmitting}
                                 />
                               </FormControl>
@@ -584,7 +582,7 @@ export function IncidentDialog({
                           name="incidentType"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-sm font-medium text-slate-300">
+                              <FormLabel className="text-sm font-medium text-foreground">
                                 Type Incident *
                               </FormLabel>
                               <Select
@@ -593,18 +591,18 @@ export function IncidentDialog({
                                 disabled={isSubmitting}
                               >
                                 <FormControl>
-                                  <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                  <SelectTrigger className="bg-muted/50 border-input text-foreground h-11">
                                     <SelectValue placeholder="Selecteer type" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent className="bg-slate-900 border-slate-800">
+                                <SelectContent className="bg-popover border-border">
                                   {Object.entries(typeConfig).map(([key, config]) => {
                                     const Icon = config.icon;
                                     return (
                                       <SelectItem
                                         key={key}
                                         value={key}
-                                        className="text-white hover:bg-slate-800"
+                                        className="text-foreground hover:bg-accent hover:text-accent-foreground"
                                       >
                                         <div className="flex items-center gap-2">
                                           <div className={`p-1.5 rounded-lg ${config.bgColor}`}>
@@ -627,7 +625,7 @@ export function IncidentDialog({
                           name="incidentSeverity"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-sm font-medium text-slate-300">
+                              <FormLabel className="text-sm font-medium text-foreground">
                                 Ernst *
                               </FormLabel>
                               <Select
@@ -636,16 +634,16 @@ export function IncidentDialog({
                                 disabled={isSubmitting}
                               >
                                 <FormControl>
-                                  <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                  <SelectTrigger className="bg-muted/50 border-input text-foreground h-11">
                                     <SelectValue placeholder="Selecteer ernst" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent className="bg-slate-900 border-slate-800">
+                                <SelectContent className="bg-popover border-border">
                                   {Object.entries(severityConfig).map(([key, config]) => (
                                     <SelectItem
                                       key={key}
                                       value={key}
-                                      className="text-white hover:bg-slate-800"
+                                      className="text-foreground hover:bg-accent hover:text-accent-foreground"
                                     >
                                       <div className="flex items-center gap-2">
                                         <div className={`w-2 h-2 rounded-full ${config.bgColor.replace('/10', '')}`} />
@@ -668,7 +666,7 @@ export function IncidentDialog({
                           name="locationId"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-sm font-medium text-slate-300">
+                              <FormLabel className="text-sm font-medium text-foreground">
                                 <div className="flex items-center gap-2">
                                   <MapPin className="h-4 w-4 text-blue-400" />
                                   Locatie *
@@ -680,16 +678,16 @@ export function IncidentDialog({
                                 disabled={isSubmitting}
                               >
                                 <FormControl>
-                                  <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                  <SelectTrigger className="bg-muted/50 border-input text-foreground h-11">
                                     <SelectValue placeholder="Selecteer locatie" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent className="bg-slate-900 border-slate-800">
+                                <SelectContent className="bg-popover border-border">
                                   {locations.map((location) => (
                                     <SelectItem
                                       key={location.id}
                                       value={location.id}
-                                      className="text-white hover:bg-slate-800"
+                                      className="text-foreground hover:bg-accent hover:text-accent-foreground"
                                     >
                                       {location.name}
                                     </SelectItem>
@@ -706,7 +704,7 @@ export function IncidentDialog({
                           name="coordinatorId"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-sm font-medium text-slate-300">
+                              <FormLabel className="text-sm font-medium text-foreground">
                                 <div className="flex items-center gap-2">
                                   <User className="h-4 w-4 text-blue-400" />
                                   Coördinator *
@@ -718,16 +716,16 @@ export function IncidentDialog({
                                 disabled={isSubmitting}
                               >
                                 <FormControl>
-                                  <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                  <SelectTrigger className="bg-muted/50 border-input text-foreground h-11">
                                     <SelectValue placeholder="Selecteer coördinator" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent className="bg-slate-900 border-slate-800">
+                                <SelectContent className="bg-popover border-border">
                                   {employees.map((employee) => (
                                     <SelectItem
                                       key={employee.id}
                                       value={employee.id}
-                                      className="text-white hover:bg-slate-800"
+                                      className="text-foreground hover:bg-accent hover:text-accent-foreground"
                                     >
                                       {employee.firstName} {employee.lastName}
                                     </SelectItem>
@@ -746,7 +744,7 @@ export function IncidentDialog({
                         name="incidentDescription"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-foreground">
                               <div className="flex items-center gap-2">
                                 <FileText className="h-4 w-4 text-blue-400" />
                                 Beschrijving Incident *
@@ -755,12 +753,12 @@ export function IncidentDialog({
                             <FormControl>
                               <Textarea
                                 placeholder="Gedetailleerde beschrijving van het incident..."
-                                className="min-h-[100px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
+                                className="min-h-[100px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground resize-none"
                                 {...field}
                                 disabled={isSubmitting}
                               />
                             </FormControl>
-                            <FormDescription className="text-slate-500 text-xs">
+                            <FormDescription className="text-muted-foreground text-xs">
                               Minimaal 20 karakters
                             </FormDescription>
                             <FormMessage />
@@ -774,7 +772,7 @@ export function IncidentDialog({
                         name="actionTaken"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-foreground">
                               <div className="flex items-center gap-2">
                                 <Shield className="h-4 w-4 text-green-400" />
                                 Genomen Actie *
@@ -783,7 +781,7 @@ export function IncidentDialog({
                             <FormControl>
                               <Textarea
                                 placeholder="Beschrijf de direct genomen actie..."
-                                className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
+                                className="min-h-[80px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground resize-none"
                                 {...field}
                                 disabled={isSubmitting}
                               />
@@ -799,14 +797,14 @@ export function IncidentDialog({
                         name="otherParties"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-foreground">
                               Andere Betrokkenen
                             </FormLabel>
                             <FormControl>
                               <Input
                                 placeholder="Namen andere betrokkenen (optioneel)"
                                 {...field}
-                                className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11"
+                                className="bg-muted/50 border-input text-foreground placeholder:text-muted-foreground h-11"
                                 disabled={isSubmitting}
                               />
                             </FormControl>
@@ -821,7 +819,7 @@ export function IncidentDialog({
                         name="status"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-foreground">
                               Status *
                             </FormLabel>
                             <Select
@@ -830,16 +828,16 @@ export function IncidentDialog({
                               disabled={isSubmitting}
                             >
                               <FormControl>
-                                <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                <SelectTrigger className="bg-muted/50 border-input text-foreground h-11">
                                   <SelectValue />
                                 </SelectTrigger>
                               </FormControl>
-                              <SelectContent className="bg-slate-900 border-slate-800">
+                              <SelectContent className="bg-popover border-border">
                                 {Object.entries(statusConfig).map(([key, config]) => (
                                   <SelectItem
                                     key={key}
                                     value={key}
-                                    className="text-white hover:bg-slate-800"
+                                    className="text-foreground hover:bg-accent hover:text-accent-foreground"
                                   >
                                     <div className="flex items-center gap-2">
                                       <div className={`w-2 h-2 rounded-full ${config.bgColor.replace('/10', '')}`} />
@@ -861,7 +859,7 @@ export function IncidentDialog({
                         type="button"
                         variant="outline"
                         onClick={() => onOpenChange(false)}
-                        className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800"
+                        className="border-border text-foreground hover:text-foreground hover:bg-accent"
                         disabled={isSubmitting}
                       >
                         Annuleren

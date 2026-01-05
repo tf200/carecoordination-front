@@ -119,7 +119,7 @@ export function ReferringOrgDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[500px] bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+            <DialogContent className="sm:max-w-[500px] bg-background border-border">
                 <AnimatePresence mode="wait">
                     {success ? (
                         <motion.div
@@ -138,10 +138,10 @@ export function ReferringOrgDialog({
                                 <CheckCircle className="h-10 w-10 text-emerald-400" />
                             </motion.div>
                             <div className="space-y-2">
-                                <h3 className="text-2xl font-bold text-white">
+                                <h3 className="text-2xl font-bold text-foreground">
                                     {isEditMode ? "Organisatie bijgewerkt!" : "Organisatie toegevoegd!"}
                                 </h3>
-                                <p className="text-slate-400">
+                                <p className="text-muted-foreground">
                                     {isEditMode
                                         ? `${formData.name} is bijgewerkt.`
                                         : `${formData.name} is toegevoegd aan het systeem.`
@@ -166,22 +166,22 @@ export function ReferringOrgDialog({
                                         <Building2 className="w-6 h-6 text-indigo-400" />
                                     </div>
                                     <div>
-                                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-indigo-200 bg-clip-text text-transparent">
+                                        <DialogTitle className="text-2xl font-bold text-foreground">
                                             {isEditMode ? "Organisatie bewerken" : "Nieuwe organisatie"}
                                         </DialogTitle>
-                                        <DialogDescription className="text-slate-400 mt-1">
+                                        <DialogDescription className="text-muted-foreground mt-1">
                                             {isEditMode ? "Wijzig de gegevens van de organisatie" : "Vul de gegevens van de nieuwe organisatie in"}
                                         </DialogDescription>
                                     </div>
                                 </div>
                             </DialogHeader>
 
-                            <Separator className="bg-slate-800" />
+                            <Separator className="bg-border" />
 
                             <div className="space-y-4">
                                 {/* Organization Name */}
                                 <div className="space-y-2">
-                                    <Label className="text-sm font-medium text-slate-300">
+                                    <Label className="text-sm font-medium text-foreground">
                                         <div className="flex items-center gap-2">
                                             <Building2 className="h-4 w-4 text-indigo-400" />
                                             Naam Organisatie <span className="text-red-400">*</span>
@@ -191,14 +191,14 @@ export function ReferringOrgDialog({
                                         value={formData.name}
                                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                         placeholder="Naam van de organisatie..."
-                                        className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11"
+                                        className="bg-muted border-input text-foreground h-11"
                                         disabled={isSubmitting}
                                     />
                                 </div>
 
                                 {/* Contact Person */}
                                 <div className="space-y-2">
-                                    <Label className="text-sm font-medium text-slate-300">
+                                    <Label className="text-sm font-medium text-foreground">
                                         <div className="flex items-center gap-2">
                                             <User className="h-4 w-4 text-purple-400" />
                                             Contactpersoon
@@ -208,7 +208,7 @@ export function ReferringOrgDialog({
                                         value={formData.contactPerson}
                                         onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
                                         placeholder="Naam contactpersoon"
-                                        className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11"
+                                        className="bg-muted border-input text-foreground h-11"
                                         disabled={isSubmitting}
                                     />
                                 </div>
@@ -216,7 +216,7 @@ export function ReferringOrgDialog({
                                 {/* Phone and Email Row */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-medium text-slate-300">
+                                        <Label className="text-sm font-medium text-foreground">
                                             <div className="flex items-center gap-2">
                                                 <Phone className="h-4 w-4 text-blue-400" />
                                                 Telefoonnummer
@@ -227,13 +227,13 @@ export function ReferringOrgDialog({
                                             value={formData.phoneNumber}
                                             onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
                                             placeholder="06-12345678"
-                                            className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11"
+                                            className="bg-muted border-input text-foreground h-11"
                                             disabled={isSubmitting}
                                         />
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-medium text-slate-300">
+                                        <Label className="text-sm font-medium text-foreground">
                                             <div className="flex items-center gap-2">
                                                 <Mail className="h-4 w-4 text-green-400" />
                                                 E-mailadres <span className="text-red-400">*</span>
@@ -244,7 +244,7 @@ export function ReferringOrgDialog({
                                             value={formData.email}
                                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                             placeholder="contact@voorbeeld.nl"
-                                            className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11"
+                                            className="bg-muted border-input text-foreground h-11"
                                             disabled={isSubmitting}
                                         />
                                     </div>
@@ -258,7 +258,7 @@ export function ReferringOrgDialog({
                                     onClick={() => onOpenChange(false)}
                                     variant="outline"
                                     disabled={isSubmitting}
-                                    className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 px-6 h-11"
+                                    className="border-border text-foreground hover:bg-accent px-6 h-11"
                                 >
                                     <XCircle className="h-4 w-4 mr-2" />
                                     Annuleren

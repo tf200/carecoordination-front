@@ -217,7 +217,7 @@ export function StartDischargeDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+            <DialogContent className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto bg-background border-border">
                 <AnimatePresence mode="wait">
                     {success ? (
                         <motion.div
@@ -261,17 +261,17 @@ export function StartDischargeDialog({
                                         <FileText className="w-6 h-6 text-red-400" />
                                     </div>
                                     <div>
-                                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-red-200 bg-clip-text text-transparent">
+                                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-red-400/50 bg-clip-text text-transparent">
                                             Nieuwe Uitstroom
                                         </DialogTitle>
-                                        <DialogDescription className="text-slate-400 mt-1">
+                                        <DialogDescription className="text-muted-foreground mt-1">
                                             Start het uitstroomproces voor een cliënt in zorg
                                         </DialogDescription>
                                     </div>
                                 </div>
                             </DialogHeader>
 
-                            <Separator className="bg-slate-800" />
+                            <Separator className="bg-border" />
 
                             <Form {...form}>
                                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -285,7 +285,7 @@ export function StartDischargeDialog({
                                         <div className="space-y-3">
                                             <div className="flex items-center gap-2">
                                                 <User className="h-4 w-4 text-blue-400" />
-                                                <FormLabel className="text-sm font-medium text-slate-300">
+                                                <FormLabel className="text-sm font-medium text-muted-foreground">
                                                     Selecteer Cliënt *
                                                 </FormLabel>
                                             </div>
@@ -296,38 +296,38 @@ export function StartDischargeDialog({
                                                     value={clientSearchQuery}
                                                     onChange={(e) => setClientSearchQuery(e.target.value)}
                                                     onFocus={() => setShowClientList(true)}
-                                                    className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11 pl-10"
+                                                    className="bg-muted/50 border-input text-foreground placeholder:text-muted-foreground h-11 pl-10"
                                                     disabled={isSaving}
                                                 />
-                                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
 
                                                 {loadingClients && (
-                                                    <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 animate-spin" />
+                                                    <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground animate-spin" />
                                                 )}
 
                                                 {showClientList && filteredClients.length > 0 && !loadingClients && (
-                                                    <div className="absolute z-10 w-full mt-1 bg-slate-900 border border-slate-800 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                                                    <div className="absolute z-10 w-full mt-1 bg-popover border border-border rounded-lg shadow-lg max-h-60 overflow-y-auto">
                                                         {filteredClients.map((client) => {
                                                             const careConfig = careTypeConfig[client.careType];
                                                             return (
                                                                 <button
                                                                     key={client.id}
                                                                     type="button"
-                                                                    className="w-full text-left p-3 hover:bg-slate-800 border-b border-slate-800 last:border-b-0 transition-colors"
+                                                                    className="w-full text-left p-3 hover:bg-accent border-b border-border last:border-b-0 transition-colors"
                                                                     onClick={() => handleClientSelect(client)}
                                                                 >
                                                                     <div className="flex items-center justify-between">
-                                                                        <span className="text-white font-medium">
+                                                                        <span className="text-foreground font-medium">
                                                                             {getFullName(client)}
                                                                         </span>
                                                                         <Badge
                                                                             variant="outline"
-                                                                            className={`${careConfig?.color || 'text-slate-400'} ${careConfig?.bgColor || ''} border-current/30 text-xs`}
+                                                                            className={`${careConfig?.color || 'text-muted-foreground'} ${careConfig?.bgColor || ''} border-current/30 text-xs`}
                                                                         >
                                                                             {careConfig?.label || client.careType}
                                                                         </Badge>
                                                                     </div>
-                                                                    <div className="flex items-center gap-3 text-xs text-slate-400 mt-1">
+                                                                    <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
                                                                         <span className="flex items-center gap-1">
                                                                             <MapPin className="h-3 w-3" />
                                                                             {client.locationName}
@@ -344,8 +344,8 @@ export function StartDischargeDialog({
                                                 )}
 
                                                 {showClientList && filteredClients.length === 0 && !loadingClients && clientSearchQuery && (
-                                                    <div className="absolute z-10 w-full mt-1 bg-slate-900 border border-slate-800 rounded-lg shadow-lg p-4 text-center">
-                                                        <p className="text-slate-400 text-sm">Geen cliënten gevonden</p>
+                                                    <div className="absolute z-10 w-full mt-1 bg-popover border border-border rounded-lg shadow-lg p-4 text-center">
+                                                        <p className="text-muted-foreground text-sm">Geen cliënten gevonden</p>
                                                     </div>
                                                 )}
                                             </div>
@@ -358,20 +358,20 @@ export function StartDischargeDialog({
                                                     </div>
                                                     <div className="grid grid-cols-2 gap-2 text-sm">
                                                         <div>
-                                                            <span className="text-slate-400">Naam: </span>
-                                                            <span className="text-white">{getFullName(selectedClient)}</span>
+                                                            <span className="text-muted-foreground">Naam: </span>
+                                                            <span className="text-foreground">{getFullName(selectedClient)}</span>
                                                         </div>
                                                         <div>
-                                                            <span className="text-slate-400">BSN: </span>
-                                                            <span className="text-white">{selectedClient.bsn}</span>
+                                                            <span className="text-muted-foreground">BSN: </span>
+                                                            <span className="text-foreground">{selectedClient.bsn}</span>
                                                         </div>
                                                         <div>
-                                                            <span className="text-slate-400">Locatie: </span>
-                                                            <span className="text-white">{selectedClient.locationName}</span>
+                                                            <span className="text-muted-foreground">Locatie: </span>
+                                                            <span className="text-foreground">{selectedClient.locationName}</span>
                                                         </div>
                                                         <div>
-                                                            <span className="text-slate-400">Coördinator: </span>
-                                                            <span className="text-white">{selectedClient.coordinatorFirstName} {selectedClient.coordinatorLastName}</span>
+                                                            <span className="text-muted-foreground">Coördinator: </span>
+                                                            <span className="text-foreground">{selectedClient.coordinatorFirstName} {selectedClient.coordinatorLastName}</span>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -389,7 +389,7 @@ export function StartDischargeDialog({
                                                 name="dischargeDate"
                                                 render={({ field }) => (
                                                     <FormItem>
-                                                        <FormLabel className="text-sm font-medium text-slate-300">
+                                                        <FormLabel className="text-sm font-medium text-muted-foreground">
                                                             <div className="flex items-center gap-2">
                                                                 <Calendar className="h-4 w-4 text-blue-400" />
                                                                 Uitstroomdatum *
@@ -399,7 +399,7 @@ export function StartDischargeDialog({
                                                             <Input
                                                                 type="date"
                                                                 {...field}
-                                                                className="bg-slate-800/50 border-slate-700 text-white h-11 [color-scheme:dark]"
+                                                                className="bg-muted/50 border-input text-foreground h-11 [color-scheme:dark]"
                                                                 disabled={isSaving}
                                                             />
                                                         </FormControl>
@@ -413,7 +413,7 @@ export function StartDischargeDialog({
                                                 name="reasonForDischarge"
                                                 render={({ field }) => (
                                                     <FormItem>
-                                                        <FormLabel className="text-sm font-medium text-slate-300">
+                                                        <FormLabel className="text-sm font-medium text-muted-foreground">
                                                             Reden *
                                                         </FormLabel>
                                                         <Select
@@ -422,18 +422,18 @@ export function StartDischargeDialog({
                                                             disabled={isSaving}
                                                         >
                                                             <FormControl>
-                                                                <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                                                <SelectTrigger className="bg-muted/50 border-input text-foreground h-11">
                                                                     <SelectValue />
                                                                 </SelectTrigger>
                                                             </FormControl>
-                                                            <SelectContent className="bg-slate-900 border-slate-800 max-h-60">
+                                                            <SelectContent className="bg-popover border-border max-h-60">
                                                                 {Object.entries(redenConfig).map(([key, config]) => {
                                                                     const Icon = config.icon;
                                                                     return (
                                                                         <SelectItem
                                                                             key={key}
                                                                             value={key}
-                                                                            className="text-white hover:bg-slate-800"
+                                                                            className="text-foreground hover:bg-accent"
                                                                         >
                                                                             <div className="flex items-center gap-2">
                                                                                 <div className={`p-1 rounded-lg ${config.bgColor}`}>
@@ -457,7 +457,7 @@ export function StartDischargeDialog({
                                     <div className="p-4 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 rounded-lg border border-blue-500/20">
                                         <div className="flex items-start gap-2">
                                             <AlertTriangle className="h-4 w-4 text-blue-400 mt-0.5 flex-shrink-0" />
-                                            <p className="text-sm text-slate-400">
+                                            <p className="text-sm text-muted-foreground">
                                                 De cliënt blijft in zorg met status <span className="text-blue-400 font-medium">in behandeling</span>.
                                                 Het uitstroomproces kan later worden afgerond via het uitstroom overzicht.
                                             </p>
@@ -470,7 +470,7 @@ export function StartDischargeDialog({
                                             type="button"
                                             variant="outline"
                                             onClick={() => onOpenChange(false)}
-                                            className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800"
+                                            className="border-input text-muted-foreground hover:text-foreground hover:bg-accent"
                                             disabled={isSaving}
                                         >
                                             Annuleren

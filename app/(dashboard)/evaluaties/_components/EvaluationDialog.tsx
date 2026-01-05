@@ -253,7 +253,7 @@ export function EvaluationDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+            <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-background border-border">
                 <AnimatePresence mode="wait">
                     {success ? (
                         <motion.div
@@ -272,8 +272,8 @@ export function EvaluationDialog({
                                 <CheckCircle className="h-10 w-10 text-emerald-400" />
                             </motion.div>
                             <div className="space-y-2">
-                                <h3 className="text-2xl font-bold text-white">Evaluatie opgeslagen!</h3>
-                                <p className="text-slate-400">De evaluatie is succesvol verwerkt.</p>
+                                <h3 className="text-2xl font-bold text-foreground">Evaluatie opgeslagen!</h3>
+                                <p className="text-muted-foreground">De evaluatie is succesvol verwerkt.</p>
                             </div>
                             <Sparkles className="h-6 w-6 text-amber-400 mx-auto" />
                         </motion.div>
@@ -291,22 +291,22 @@ export function EvaluationDialog({
                                         <ClipboardCheck className="w-6 h-6 text-purple-400" />
                                     </div>
                                     <div>
-                                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+                                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-purple-400/50 bg-clip-text text-transparent">
                                             Nieuwe Evaluatie
                                         </DialogTitle>
-                                        <DialogDescription className="text-slate-400 mt-1">
+                                        <DialogDescription className="text-muted-foreground mt-1">
                                             Evalueer de voortgang van cliëntdoelen
                                         </DialogDescription>
                                     </div>
                                 </div>
                             </DialogHeader>
 
-                            <Separator className="bg-slate-800" />
+                            <Separator className="bg-border" />
 
                             {loadingData ? (
                                 <div className="py-12 text-center">
                                     <Loader2 className="h-8 w-8 text-purple-400 animate-spin mx-auto mb-4" />
-                                    <p className="text-slate-400">Gegevens laden...</p>
+                                    <p className="text-muted-foreground">Gegevens laden...</p>
                                 </div>
                             ) : (
                                 <div className="space-y-6">
@@ -314,7 +314,7 @@ export function EvaluationDialog({
                                     <div className="space-y-3">
                                         <div className="flex items-center gap-2">
                                             <User className="h-4 w-4 text-blue-400" />
-                                            <Label className="text-sm font-medium text-slate-300">
+                                            <Label className="text-sm font-medium text-muted-foreground">
                                                 Selecteer Cliënt *
                                             </Label>
                                         </div>
@@ -325,25 +325,25 @@ export function EvaluationDialog({
                                                 value={clientSearch}
                                                 onChange={(e) => setClientSearch(e.target.value)}
                                                 onFocus={() => setShowClientList(true)}
-                                                className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11 pl-10"
+                                                className="bg-muted/50 border-input text-foreground placeholder:text-muted-foreground h-11 pl-10"
                                                 disabled={isSubmitting}
                                             />
-                                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
 
                                             {showClientList && filteredClients.length > 0 && (
-                                                <div className="absolute z-10 w-full mt-1 bg-slate-900 border border-slate-800 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                                                <div className="absolute z-10 w-full mt-1 bg-popover border border-border rounded-lg shadow-lg max-h-60 overflow-y-auto">
                                                     {filteredClients.slice(0, 10).map((client) => (
                                                         <button
                                                             key={client.id}
                                                             type="button"
-                                                            className="w-full text-left p-3 hover:bg-slate-800 border-b border-slate-800 last:border-b-0 transition-colors"
+                                                            className="w-full text-left p-3 hover:bg-accent border-b border-border last:border-b-0 transition-colors"
                                                             onClick={() => handleClientSelect(client)}
                                                         >
                                                             <div className="flex items-center justify-between">
-                                                                <span className="text-white font-medium">
+                                                                <span className="text-foreground font-medium">
                                                                     {getFullName(client)}
                                                                 </span>
-                                                                <span className="text-xs text-slate-400">
+                                                                <span className="text-xs text-muted-foreground">
                                                                     {client.locationName}
                                                                 </span>
                                                             </div>
@@ -370,7 +370,7 @@ export function EvaluationDialog({
 
                                     {/* Evaluation Date */}
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-medium text-slate-300">
+                                        <Label className="text-sm font-medium text-muted-foreground">
                                             <div className="flex items-center gap-2">
                                                 <Calendar className="h-4 w-4 text-blue-400" />
                                                 Evaluatiedatum *
@@ -380,7 +380,7 @@ export function EvaluationDialog({
                                             type="date"
                                             value={evaluationDate}
                                             onChange={(e) => setEvaluationDate(e.target.value)}
-                                            className="bg-slate-800/50 border-slate-700 text-white h-11 [color-scheme:dark]"
+                                            className="bg-muted/50 border-input text-foreground h-11 [color-scheme:dark]"
                                             disabled={isSubmitting}
                                         />
                                     </div>
@@ -390,7 +390,7 @@ export function EvaluationDialog({
                                         <div className="space-y-4">
                                             <div className="flex items-center gap-2">
                                                 <Target className="h-4 w-4 text-purple-400" />
-                                                <Label className="text-sm font-medium text-slate-300">
+                                                <Label className="text-sm font-medium text-muted-foreground">
                                                     Doelen Voortgang ({goalProgress.length})
                                                 </Label>
                                             </div>
@@ -399,28 +399,28 @@ export function EvaluationDialog({
                                                 {goalProgress.map((goal, index) => {
                                                     const statusColors = GoalProgressStatusColors[goal.status];
                                                     return (
-                                                        <Card key={goal.goalId} className="bg-slate-800/30 border-slate-700">
+                                                        <Card key={goal.goalId} className="bg-muted/30 border-border">
                                                             <CardContent className="p-4 space-y-3">
                                                                 <div className="flex items-start justify-between gap-4">
                                                                     <div className="flex-1">
-                                                                        <p className="font-medium text-white">{goal.goalTitle}</p>
+                                                                        <p className="font-medium text-foreground">{goal.goalTitle}</p>
                                                                     </div>
                                                                     <Select
                                                                         value={goal.status}
                                                                         onValueChange={(value) => handleGoalStatusChange(goal.goalId, value as GoalProgressStatus)}
                                                                         disabled={isSubmitting}
                                                                     >
-                                                                        <SelectTrigger className={`w-[140px] border ${statusColors.borderColor} ${statusColors.bgColor} text-white h-9`}>
+                                                                        <SelectTrigger className={`w-[140px] border ${statusColors.borderColor} ${statusColors.bgColor} text-foreground h-9`}>
                                                                             <SelectValue />
                                                                         </SelectTrigger>
-                                                                        <SelectContent className="bg-slate-900 border-slate-800">
+                                                                        <SelectContent className="bg-popover border-border">
                                                                             {(Object.keys(GoalProgressStatusLabels) as GoalProgressStatus[]).map((status) => {
                                                                                 const colors = GoalProgressStatusColors[status];
                                                                                 return (
                                                                                     <SelectItem
                                                                                         key={status}
                                                                                         value={status}
-                                                                                        className="text-white hover:bg-slate-800"
+                                                                                        className="text-foreground hover:bg-accent"
                                                                                     >
                                                                                         <span className={colors.color}>
                                                                                             {GoalProgressStatusLabels[status]}
@@ -436,7 +436,7 @@ export function EvaluationDialog({
                                                                     placeholder="Notities over voortgang..."
                                                                     value={goal.progressNotes}
                                                                     onChange={(e) => handleGoalNotesChange(goal.goalId, e.target.value)}
-                                                                    className="min-h-[60px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none text-sm"
+                                                                    className="min-h-[60px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground resize-none text-sm"
                                                                     disabled={isSubmitting}
                                                                 />
                                                             </CardContent>
@@ -450,7 +450,7 @@ export function EvaluationDialog({
                                     {selectedClient && loadingGoals && (
                                         <div className="p-4 text-center">
                                             <Loader2 className="h-6 w-6 text-purple-400 animate-spin mx-auto mb-2" />
-                                            <p className="text-sm text-slate-400">Doelen laden...</p>
+                                            <p className="text-sm text-muted-foreground">Doelen laden...</p>
                                         </div>
                                     )}
 
@@ -464,14 +464,14 @@ export function EvaluationDialog({
 
                                     {/* Overall Notes */}
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-medium text-slate-300">
+                                        <Label className="text-sm font-medium text-muted-foreground">
                                             Algemene Opmerkingen
                                         </Label>
                                         <Textarea
                                             placeholder="Algemene observaties en opmerkingen..."
                                             value={overallNotes}
                                             onChange={(e) => setOverallNotes(e.target.value)}
-                                            className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
+                                            className="min-h-[80px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground resize-none"
                                             disabled={isSubmitting}
                                         />
                                     </div>
@@ -483,7 +483,7 @@ export function EvaluationDialog({
                                             onClick={() => onOpenChange(false)}
                                             variant="outline"
                                             disabled={isSubmitting}
-                                            className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800"
+                                            className="border-input text-muted-foreground hover:text-foreground hover:bg-accent"
                                         >
                                             <XCircle className="h-4 w-4 mr-2" />
                                             Annuleren

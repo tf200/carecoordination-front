@@ -260,33 +260,33 @@ function IntakesPage() {
           className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
         >
           <div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+            <h1 className="text-3xl font-bold text-foreground">
               Intake Beheer
             </h1>
-            <p className="text-slate-400 mt-2">
+            <p className="text-muted-foreground mt-2">
               Overzicht van alle geplande en afgeronde intakes
             </p>
           </div>
           <div className="flex items-center gap-3">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="border-slate-700 text-slate-300 hover:text-white">
+                <Button variant="outline" className="border-border text-muted-foreground hover:text-foreground hover:bg-accent">
                   <Download className="h-4 w-4 mr-2" />
                   Exporteren
                   <ChevronDown className="h-4 w-4 ml-2" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-slate-900 border-slate-700">
+              <DropdownMenuContent className="bg-popover border-border">
                 <DropdownMenuItem
                   onClick={() => handleExport("excel")}
-                  className="text-slate-300 hover:text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent hover:text-accent-foreground"
                 >
                   <FileSpreadsheet className="h-4 w-4 mr-2" />
                   Export naar Excel
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => handleExport("pdf")}
-                  className="text-slate-300 hover:text-white hover:bg-slate-800"
+                  className="text-foreground hover:bg-accent hover:text-accent-foreground"
                 >
                   <FileText className="h-4 w-4 mr-2" />
                   Export naar PDF
@@ -312,29 +312,29 @@ function IntakesPage() {
           transition={{ delay: 0.1 }}
           className="grid grid-cols-1 md:grid-cols-3 gap-6"
         >
-          <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+          <Card className="bg-card border-border">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-400">Totaal Intakes</p>
-                  <p className="text-3xl font-bold text-white mt-2">{stats.total}</p>
-                  <p className="text-xs text-slate-500 mt-1">In systeem</p>
+                  <p className="text-sm text-muted-foreground">Totaal Intakes</p>
+                  <p className="text-3xl font-bold text-foreground mt-2">{stats.total}</p>
+                  <p className="text-xs text-muted-foreground mt-1">In systeem</p>
                 </div>
-                <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
+                <div className="p-3 rounded-xl bg-blue-500/20">
                   <Users className="h-6 w-6 text-blue-400" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+          <Card className="bg-card border-border">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-400">Conversie naar Zorg</p>
-                  <p className="text-3xl font-bold text-white mt-2">{stats.conversionRate}%</p>
+                  <p className="text-sm text-muted-foreground">Conversie naar Zorg</p>
+                  <p className="text-3xl font-bold text-foreground mt-2">{stats.conversionRate}%</p>
                   <div className="flex items-center gap-2 mt-1">
-                    <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
+                    <div className="h-1.5 flex-1 bg-muted rounded-full overflow-hidden">
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${stats.conversionRate}%` }}
@@ -344,22 +344,22 @@ function IntakesPage() {
                     </div>
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20">
+                <div className="p-3 rounded-xl bg-green-500/20">
                   <TrendingUp className="h-6 w-6 text-green-400" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+          <Card className="bg-card border-border">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-400">In Afwachting</p>
-                  <p className="text-3xl font-bold text-white mt-2">{stats.pending}</p>
-                  <p className="text-xs text-slate-500 mt-1">Vereist actie</p>
+                  <p className="text-sm text-muted-foreground">In Afwachting</p>
+                  <p className="text-3xl font-bold text-foreground mt-2">{stats.pending}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Vereist actie</p>
                 </div>
-                <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20">
+                <div className="p-3 rounded-xl bg-amber-500/20">
                   <Clock className="h-6 w-6 text-amber-400" />
                 </div>
               </div>
@@ -376,29 +376,29 @@ function IntakesPage() {
         >
           <div className="flex-1 flex flex-col md:flex-row gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Zoek op naam, locatie of coördinator..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                className="pl-10 bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
               />
             </div>
 
             <div className="flex gap-3">
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
+                <SelectTrigger className="w-full md:w-[180px] bg-muted/50 border-input text-foreground">
                   <Filter className="h-4 w-4 mr-2" />
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-700">
-                  <SelectItem value="alle" className="text-white hover:bg-slate-800">
+                <SelectContent className="bg-popover border-border">
+                  <SelectItem value="alle" className="text-foreground hover:bg-accent hover:text-accent-foreground">
                     Alle statussen
                   </SelectItem>
-                  <SelectItem value="pending" className="text-white hover:bg-slate-800">
+                  <SelectItem value="pending" className="text-foreground hover:bg-accent hover:text-accent-foreground">
                     In Afwachting
                   </SelectItem>
-                  <SelectItem value="completed" className="text-white hover:bg-slate-800">
+                  <SelectItem value="completed" className="text-foreground hover:bg-accent hover:text-accent-foreground">
                     Afgerond
                   </SelectItem>
                 </SelectContent>
@@ -445,7 +445,7 @@ function IntakesPage() {
                     whileHover={{ y: -5 }}
                     className="group"
                   >
-                    <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 overflow-hidden hover:border-purple-500/30 transition-all duration-300">
+                    <Card className="bg-card border-border overflow-hidden hover:border-purple-500/30 transition-all duration-300">
                       <CardContent className="p-0">
                         <div className="flex">
                           {/* Status Sidebar */}
@@ -466,7 +466,7 @@ function IntakesPage() {
                                       </Avatar>
                                       <div>
                                         <div className="flex items-center gap-3 flex-wrap">
-                                          <h3 className="text-xl font-semibold text-white group-hover:text-purple-300 transition-colors">
+                                          <h3 className="text-xl font-semibold text-foreground group-hover:text-primary transition-colors">
                                             {intake.clientFirstName} {intake.clientLastName}
                                           </h3>
                                           <Badge
@@ -477,14 +477,14 @@ function IntakesPage() {
                                             {statusConf.label}
                                           </Badge>
                                         </div>
-                                        <div className="flex items-center gap-4 mt-2 text-sm text-slate-400">
+                                        <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                                           <div className="flex items-center gap-1">
                                             <Calendar className="h-3.5 w-3.5" />
                                             {formatDate(intake.intakeDate)} om {intake.intakeTime}
                                           </div>
                                         </div>
                                         <div className="flex items-center gap-2 mt-1">
-                                          <Badge variant="outline" className="border-slate-700 text-slate-400 gap-1.5">
+                                          <Badge variant="outline" className="border-border text-muted-foreground gap-1.5">
                                             <MapPin className="h-3.5 w-3.5" />
                                             {intake.locationName}
                                           </Badge>
@@ -495,29 +495,29 @@ function IntakesPage() {
                                     {/* Contact & Location Info */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-3">
                                       <div className="space-y-1">
-                                        <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
+                                        <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                                           <User className="h-3.5 w-3.5" />
                                           Coördinator
                                         </p>
-                                        <p className="font-semibold text-white">
+                                        <p className="font-semibold text-foreground">
                                           {intake.coordinatorFirstName} {intake.coordinatorLastName}
                                         </p>
                                       </div>
                                       <div className="space-y-1">
-                                        <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
+                                        <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                                           <Building className="h-3.5 w-3.5" />
                                           Organisatie
                                         </p>
-                                        <p className="font-semibold text-white">
+                                        <p className="font-semibold text-foreground">
                                           {intake.organizationName || "-"}
                                         </p>
                                       </div>
                                       <div className="space-y-1">
-                                        <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
+                                        <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                                           <MapPin className="h-3.5 w-3.5" />
                                           Locatie
                                         </p>
-                                        <p className="font-semibold text-white">
+                                        <p className="font-semibold text-foreground">
                                           {intake.locationName}
                                         </p>
                                       </div>
@@ -537,7 +537,7 @@ function IntakesPage() {
                                       setIntakeForWaitingList(intake);
                                       setWaitingListDialogOpen(true);
                                     }}
-                                    className="flex-1 lg:flex-none bg-slate-800/50 text-purple-400 border-purple-500/30 hover:bg-purple-500/10 hover:text-purple-300"
+                                    className="flex-1 lg:flex-none border-purple-500/30 text-purple-400 hover:bg-purple-500/10 hover:text-purple-300"
                                   >
                                     <UserPlus className="h-3.5 w-3.5 mr-2" />
                                     Naar Wachtlijst
@@ -546,7 +546,7 @@ function IntakesPage() {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className="flex-1 lg:flex-none bg-slate-800/50 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-300"
+                                  className="flex-1 lg:flex-none border-blue-500/30 text-blue-400 hover:bg-blue-500/10 hover:text-blue-300"
                                 >
                                   <Eye className="h-3.5 w-3.5 mr-2" />
                                   Details
@@ -555,7 +555,7 @@ function IntakesPage() {
                                   variant="outline"
                                   size="sm"
                                   onClick={() => handleEdit(intake)}
-                                  className="flex-1 lg:flex-none bg-slate-800/50 text-slate-300 border-slate-700 hover:bg-slate-700 hover:text-white"
+                                  className="flex-1 lg:flex-none border-border text-muted-foreground hover:bg-accent hover:text-foreground"
                                 >
                                   <Edit className="h-3.5 w-3.5 mr-2" />
                                   Bewerken
@@ -564,7 +564,7 @@ function IntakesPage() {
                                   variant="outline"
                                   size="sm"
                                   onClick={() => handleDeleteIntake(intake.id)}
-                                  className="flex-1 lg:flex-none bg-slate-800/50 text-red-400 border-red-500/30 hover:bg-red-500/10 hover:text-red-300"
+                                  className="flex-1 lg:flex-none border-red-500/30 text-red-500 hover:bg-red-500/10 hover:text-red-400"
                                 >
                                   <AlertCircle className="h-3.5 w-3.5 mr-2" />
                                   Annuleren

@@ -253,10 +253,10 @@ export default function RolesPage() {
                 className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
             >
                 <div>
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+                    <h1 className="text-3xl font-bold text-foreground">
                         Rollenbeheer
                     </h1>
-                    <p className="text-slate-400 mt-2">
+                    <p className="text-muted-foreground mt-2">
                         Beheer rollen en wijs permissies toe aan gebruikersgroepen
                     </p>
                 </div>
@@ -276,12 +276,12 @@ export default function RolesPage() {
                 transition={{ delay: 0.1 }}
                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
             >
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-card border-border">
                     <CardContent className="p-5">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-slate-400">Totaal Rollen</p>
-                                <p className="text-2xl font-bold text-white mt-1">
+                                <p className="text-sm text-muted-foreground">Totaal Rollen</p>
+                                <p className="text-2xl font-bold text-foreground mt-1">
                                     {stats.total}
                                 </p>
                             </div>
@@ -292,12 +292,12 @@ export default function RolesPage() {
                     </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-card border-border">
                     <CardContent className="p-5">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-slate-400">Systeemrollen</p>
-                                <p className="text-2xl font-bold text-white mt-1">
+                                <p className="text-sm text-muted-foreground">Systeemrollen</p>
+                                <p className="text-2xl font-bold text-foreground mt-1">
                                     {stats.systemRoles}
                                 </p>
                             </div>
@@ -308,12 +308,12 @@ export default function RolesPage() {
                     </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-card border-border">
                     <CardContent className="p-5">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-slate-400">Aangepaste Rollen</p>
-                                <p className="text-2xl font-bold text-white mt-1">
+                                <p className="text-sm text-muted-foreground">Aangepaste Rollen</p>
+                                <p className="text-2xl font-bold text-foreground mt-1">
                                     {stats.customRoles}
                                 </p>
                             </div>
@@ -324,12 +324,12 @@ export default function RolesPage() {
                     </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-card border-border">
                     <CardContent className="p-5">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-slate-400">Gebruikers</p>
-                                <p className="text-2xl font-bold text-white mt-1">
+                                <p className="text-sm text-muted-foreground">Gebruikers</p>
+                                <p className="text-2xl font-bold text-foreground mt-1">
                                     {stats.totalUsers}
                                 </p>
                             </div>
@@ -345,8 +345,8 @@ export default function RolesPage() {
             <div className="space-y-4">
                 {isLoading ? (
                     <div className="flex items-center justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
-                        <span className="ml-2 text-slate-400">Rollen laden...</span>
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                        <span className="ml-2 text-muted-foreground">Rollen laden...</span>
                     </div>
                 ) : uiRoles.length === 0 ? (
                     <motion.div
@@ -354,11 +354,10 @@ export default function RolesPage() {
                         animate={{ opacity: 1 }}
                         className="text-center py-12"
                     >
-                        <Shield className="h-12 w-12 text-slate-600 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-slate-300">
+                        <h3 className="text-lg font-medium text-muted-foreground">
                             Geen rollen gevonden
                         </h3>
-                        <p className="text-slate-500 mt-1">
+                        <p className="text-muted-foreground/80 mt-1">
                             Probeer een andere zoekopdracht of filter
                         </p>
                     </motion.div>
@@ -390,14 +389,14 @@ export default function RolesPage() {
                 open={!!deleteConfirmRole}
                 onOpenChange={() => setDeleteConfirmRole(null)}
             >
-                <DialogContent className="bg-slate-900 border-slate-800">
+                <DialogContent className="bg-card border-border">
                     <DialogHeader>
-                        <DialogTitle className="text-white">Rol Verwijderen</DialogTitle>
-                        <DialogDescription className="text-slate-400">
+                        <DialogTitle className="text-foreground">Rol Verwijderen</DialogTitle>
+                        <DialogDescription className="text-muted-foreground">
                             Weet je zeker dat je de rol &quot;{deleteConfirmRole?.name}&quot;
                             wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.
                             {deleteConfirmRole && deleteConfirmRole.userCount > 0 && (
-                                <span className="block mt-2 text-amber-400">
+                                <span className="block mt-2 text-amber-600 dark:text-amber-400">
                                     Let op: {deleteConfirmRole.userCount} gebruiker(s) hebben deze
                                     rol toegewezen.
                                 </span>
@@ -408,7 +407,7 @@ export default function RolesPage() {
                         <Button
                             variant="outline"
                             onClick={() => setDeleteConfirmRole(null)}
-                            className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800"
+                            className="border-border text-foreground hover:bg-accent"
                         >
                             Annuleren
                         </Button>

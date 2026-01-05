@@ -74,10 +74,10 @@ export function MoveToCareDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="bg-slate-900 border-slate-800 text-slate-200">
+            <DialogContent className="bg-background border-border text-foreground">
                 <DialogHeader>
                     <DialogTitle>Naar Zorg Verplaatsen</DialogTitle>
-                    <DialogDescription className="text-slate-400">
+                    <DialogDescription className="text-muted-foreground">
                         Verplaats {client.firstName} {client.lastName} van de wachtlijst naar
                         in zorg.
                     </DialogDescription>
@@ -94,7 +94,7 @@ export function MoveToCareDialog({
                             onChange={(e) =>
                                 setFormData({ ...formData, careStartDate: e.target.value })
                             }
-                            className="bg-slate-950 border-slate-800"
+                            className="bg-muted/50 border-input"
                         />
                     </div>
 
@@ -108,7 +108,7 @@ export function MoveToCareDialog({
                             onChange={(e) =>
                                 setFormData({ ...formData, careEndDate: e.target.value })
                             }
-                            className="bg-slate-950 border-slate-800"
+                            className="bg-muted/50 border-input"
                         />
                     </div>
 
@@ -129,7 +129,7 @@ export function MoveToCareDialog({
                                         ambulatoryWeeklyHours: parseFloat(e.target.value),
                                     })
                                 }
-                                className="bg-slate-950 border-slate-800"
+                                className="bg-muted/50 border-input"
                             />
                         </div>
                     )}
@@ -140,7 +140,7 @@ export function MoveToCareDialog({
                             variant="ghost"
                             onClick={() => onOpenChange(false)}
                             disabled={loading}
-                            className="hover:bg-slate-800"
+                            className="hover:bg-accent"
                         >
                             Annuleren
                         </Button>

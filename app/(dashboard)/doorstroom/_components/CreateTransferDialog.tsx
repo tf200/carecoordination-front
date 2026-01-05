@@ -164,17 +164,17 @@ export function CreateTransferDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-background border-border">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3 }}
                 >
                     <DialogHeader className="space-y-3">
-                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-blue-400/50 bg-clip-text text-transparent">
                             Nieuwe Doorstroom Aanvraag
                         </DialogTitle>
-                        <DialogDescription className="text-slate-400">
+                        <DialogDescription className="text-muted-foreground">
                             Maak een verzoek aan voor een locatie-overdracht
                         </DialogDescription>
                     </DialogHeader>
@@ -182,7 +182,7 @@ export function CreateTransferDialog({
                     {isLoadingData ? (
                         <div className="flex flex-col items-center justify-center py-12">
                             <Loader2 className="h-8 w-8 text-blue-400 animate-spin mb-4" />
-                            <p className="text-slate-400">Gegevens laden...</p>
+                            <p className="text-muted-foreground">Gegevens laden...</p>
                         </div>
                     ) : (
                         <div className="space-y-6 mt-4">
@@ -201,23 +201,23 @@ export function CreateTransferDialog({
                                     <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
                                         <Users className="h-5 w-5 text-blue-400" />
                                     </div>
-                                    <h3 className="text-lg font-semibold text-white">
+                                    <h3 className="text-lg font-semibold text-foreground">
                                         Selecteer Cliënt
                                     </h3>
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label className="text-slate-300">Cliënt *</Label>
+                                    <Label className="text-muted-foreground">Cliënt *</Label>
                                     <Select
                                         value={selectedClientId}
                                         onValueChange={setSelectedClientId}
                                     >
-                                        <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                                        <SelectTrigger className="bg-muted/50 border-input text-foreground">
                                             <SelectValue placeholder="Selecteer een cliënt" />
                                         </SelectTrigger>
-                                        <SelectContent className="bg-slate-900 border-slate-700 max-h-[200px]">
+                                        <SelectContent className="bg-popover border-border max-h-[200px]">
                                             {clients.length === 0 ? (
-                                                <div className="p-2 text-slate-400 text-center">
+                                                <div className="p-2 text-muted-foreground text-center">
                                                     Geen cliënten beschikbaar
                                                 </div>
                                             ) : (
@@ -225,11 +225,11 @@ export function CreateTransferDialog({
                                                     <SelectItem
                                                         key={client.id}
                                                         value={client.id}
-                                                        className="text-white hover:bg-slate-800"
+                                                        className="text-foreground hover:bg-accent"
                                                     >
                                                         <div className="flex flex-col">
                                                             <span>{getClientFullName(client)}</span>
-                                                            <span className="text-xs text-slate-400">
+                                                            <span className="text-xs text-muted-foreground">
                                                                 {client.locationName}
                                                             </span>
                                                         </div>
@@ -242,20 +242,20 @@ export function CreateTransferDialog({
 
                                 {/* Current Info Display */}
                                 {selectedClient && (
-                                    <div className="p-4 bg-slate-800/30 rounded-lg border border-slate-700 space-y-3">
-                                        <p className="text-sm font-medium text-slate-400">
+                                    <div className="p-4 bg-muted/30 rounded-lg border border-border space-y-3">
+                                        <p className="text-sm font-medium text-muted-foreground">
                                             Huidige situatie
                                         </p>
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="space-y-1">
-                                                <p className="text-xs text-slate-500">Locatie</p>
+                                                <p className="text-xs text-muted-foreground">Locatie</p>
                                                 <p className="text-sm font-medium text-amber-400 flex items-center gap-1">
                                                     <MapPin className="h-3.5 w-3.5" />
                                                     {selectedClient.locationName}
                                                 </p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-xs text-slate-500">Coördinator</p>
+                                                <p className="text-xs text-muted-foreground">Coördinator</p>
                                                 <p className="text-sm font-medium text-amber-400 flex items-center gap-1">
                                                     <User className="h-3.5 w-3.5" />
                                                     {selectedClient.coordinatorFirstName}{" "}
@@ -267,7 +267,7 @@ export function CreateTransferDialog({
                                 )}
                             </div>
 
-                            <Separator className="bg-slate-800" />
+                            <Separator className="bg-border" />
 
                             {/* Transfer Details */}
                             <div className="space-y-4">
@@ -275,25 +275,25 @@ export function CreateTransferDialog({
                                     <div className="p-2 rounded-lg bg-gradient-to-r from-green-500/20 to-emerald-500/20">
                                         <ArrowRight className="h-5 w-5 text-green-400" />
                                     </div>
-                                    <h3 className="text-lg font-semibold text-white">
+                                    <h3 className="text-lg font-semibold text-foreground">
                                         Nieuwe Situatie
                                     </h3>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-2">
-                                        <Label className="text-slate-300">Nieuwe Locatie *</Label>
+                                        <Label className="text-muted-foreground">Nieuwe Locatie *</Label>
                                         <Select
                                             value={selectedLocationId}
                                             onValueChange={setSelectedLocationId}
                                             disabled={!selectedClientId}
                                         >
-                                            <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                                            <SelectTrigger className="bg-muted/50 border-input text-foreground">
                                                 <SelectValue placeholder="Selecteer locatie" />
                                             </SelectTrigger>
-                                            <SelectContent className="bg-slate-900 border-slate-700 max-h-[200px]">
+                                            <SelectContent className="bg-popover border-border max-h-[200px]">
                                                 {availableLocations.length === 0 ? (
-                                                    <div className="p-2 text-slate-400 text-center">
+                                                    <div className="p-2 text-muted-foreground text-center">
                                                         Geen andere locaties beschikbaar
                                                     </div>
                                                 ) : (
@@ -301,11 +301,11 @@ export function CreateTransferDialog({
                                                         <SelectItem
                                                             key={location.id}
                                                             value={location.id}
-                                                            className="text-white hover:bg-slate-800"
+                                                            className="text-foreground hover:bg-accent"
                                                         >
                                                             <div className="flex flex-col">
                                                                 <span>{location.name}</span>
-                                                                <span className="text-xs text-slate-400">
+                                                                <span className="text-xs text-muted-foreground">
                                                                     {location.address}
                                                                 </span>
                                                             </div>
@@ -317,7 +317,7 @@ export function CreateTransferDialog({
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label className="text-slate-300">
+                                        <Label className="text-muted-foreground">
                                             Nieuwe Coördinator *
                                         </Label>
                                         <Select
@@ -325,12 +325,12 @@ export function CreateTransferDialog({
                                             onValueChange={setSelectedCoordinatorId}
                                             disabled={!selectedClientId}
                                         >
-                                            <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                                            <SelectTrigger className="bg-muted/50 border-input text-foreground">
                                                 <SelectValue placeholder="Selecteer coördinator" />
                                             </SelectTrigger>
-                                            <SelectContent className="bg-slate-900 border-slate-700 max-h-[200px]">
+                                            <SelectContent className="bg-popover border-border max-h-[200px]">
                                                 {availableCoordinators.length === 0 ? (
-                                                    <div className="p-2 text-slate-400 text-center">
+                                                    <div className="p-2 text-muted-foreground text-center">
                                                         Geen andere coördinatoren beschikbaar
                                                     </div>
                                                 ) : (
@@ -338,7 +338,7 @@ export function CreateTransferDialog({
                                                         <SelectItem
                                                             key={employee.id}
                                                             value={employee.id}
-                                                            className="text-white hover:bg-slate-800"
+                                                            className="text-foreground hover:bg-accent"
                                                         >
                                                             {getEmployeeFullName(employee)}
                                                         </SelectItem>
@@ -354,22 +354,22 @@ export function CreateTransferDialog({
                                     <motion.div
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
-                                        className="p-4 bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-lg border border-green-500/30"
+                                        className="p-4 bg-muted/30 rounded-lg border border-green-500/30"
                                     >
                                         <p className="text-sm font-medium text-green-400 mb-3">
                                             Overdracht overzicht
                                         </p>
                                         <div className="flex items-center justify-center gap-4">
                                             <div className="text-center">
-                                                <p className="text-xs text-slate-500">Van</p>
-                                                <p className="text-sm font-medium text-white">
+                                                <p className="text-xs text-muted-foreground">Van</p>
+                                                <p className="text-sm font-medium text-foreground">
                                                     {selectedClient.locationName}
                                                 </p>
                                             </div>
                                             <ArrowRight className="h-5 w-5 text-green-400" />
                                             <div className="text-center">
-                                                <p className="text-xs text-slate-500">Naar</p>
-                                                <p className="text-sm font-medium text-white">
+                                                <p className="text-xs text-muted-foreground">Naar</p>
+                                                <p className="text-sm font-medium text-foreground">
                                                     {
                                                         locations.find((l) => l.id === selectedLocationId)
                                                             ?.name
@@ -381,7 +381,7 @@ export function CreateTransferDialog({
                                 )}
                             </div>
 
-                            <Separator className="bg-slate-800" />
+                            <Separator className="bg-border" />
 
                             {/* Action Buttons */}
                             <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4">
@@ -390,7 +390,7 @@ export function CreateTransferDialog({
                                     variant="outline"
                                     onClick={() => onOpenChange(false)}
                                     disabled={isSubmitting}
-                                    className="border-slate-700 text-slate-300 hover:text-white hover:border-red-500"
+                                    className="border-input text-muted-foreground hover:text-foreground hover:bg-accent hover:border-red-500"
                                 >
                                     <XCircle className="h-4 w-4 mr-2" />
                                     Annuleren

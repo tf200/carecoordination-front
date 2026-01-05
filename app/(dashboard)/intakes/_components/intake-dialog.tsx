@@ -287,17 +287,17 @@ export function IntakeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-background border-border">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
         >
           <DialogHeader className="space-y-3">
-            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+            <DialogTitle className="text-2xl font-bold text-foreground">
               {intake ? "Intake Bewerken" : "Nieuwe Intake"}
             </DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-muted-foreground">
               {intake
                 ? "Bewerk de gegevens van de intake"
                 : "Plan een nieuwe intake gesprek"}
@@ -311,18 +311,18 @@ export function IntakeDialog({
                 <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-pink-500/20">
                   <FileText className="h-5 w-5 text-purple-400" />
                 </div>
-                <h3 className="text-lg font-semibold text-white">Aanmelding Selecteren</h3>
+                <h3 className="text-lg font-semibold text-foreground">Aanmelding Selecteren</h3>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-300">Aanmelding (Cliënt) *</Label>
+                <Label className="text-foreground">Aanmelding (Cliënt) *</Label>
                 <Popover open={registrationOpen} onOpenChange={setRegistrationOpen}>
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
                       role="combobox"
                       aria-expanded={registrationOpen}
-                      className="w-full justify-between bg-slate-800/50 border-slate-700 text-white hover:bg-slate-700"
+                      className="w-full justify-between bg-muted border-input text-foreground hover:bg-accent hover:text-accent-foreground"
                     >
                       {selectedRegistration
                         ? `${selectedRegistration.firstName} ${selectedRegistration.lastName}`
@@ -330,13 +330,13 @@ export function IntakeDialog({
                       <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-[400px] p-0 bg-slate-900 border-slate-700">
+                  <PopoverContent className="w-[400px] p-0 bg-popover border-border">
                     <Command className="bg-transparent">
                       <CommandInput
                         placeholder="Zoek op naam..."
                         value={registrationSearch}
                         onValueChange={setRegistrationSearch}
-                        className="text-white"
+                        className="text-foreground"
                       />
                       <CommandList>
                         {registrationsLoading && registrations.length === 0 ? (
@@ -345,7 +345,7 @@ export function IntakeDialog({
                           </div>
                         ) : (
                           <>
-                            <CommandEmpty className="text-slate-400 py-6 text-center">
+                            <CommandEmpty className="text-muted-foreground py-6 text-center">
                               Geen aanmeldingen gevonden
                             </CommandEmpty>
                             <CommandGroup>
@@ -358,7 +358,7 @@ export function IntakeDialog({
                                     setFormData(prev => ({ ...prev, registrationFormId: registration.id }));
                                     setRegistrationOpen(false);
                                   }}
-                                  className="text-white hover:bg-slate-800"
+                                  className="text-foreground hover:bg-accent hover:text-accent-foreground"
                                 >
                                   <Check
                                     className={cn(
@@ -368,7 +368,7 @@ export function IntakeDialog({
                                   />
                                   <div className="flex flex-col">
                                     <span className="font-medium">{registration.firstName} {registration.lastName}</span>
-                                    <span className="text-xs text-slate-400">BSN: {registration.bsn}</span>
+                                    <span className="text-xs text-muted-foreground">BSN: {registration.bsn}</span>
                                   </div>
                                 </CommandItem>
                               ))}
@@ -382,20 +382,20 @@ export function IntakeDialog({
               </div>
             </div>
 
-            <Separator className="bg-slate-800" />
+            <Separator className="bg-border" />
 
             {/* Intake Details */}
             <div className="space-y-4">
               <div className="flex items-center gap-2 mb-4">
-                <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
+                <div className="p-2 rounded-lg bg-blue-500/20">
                   <Calendar className="h-5 w-5 text-blue-400" />
                 </div>
-                <h3 className="text-lg font-semibold text-white">Intake Details</h3>
+                <h3 className="text-lg font-semibold text-foreground">Intake Details</h3>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Datum *</Label>
+                  <Label className="text-foreground">Datum *</Label>
                   <DatePickerInput
                     value={formData.intakeDate ? new Date(formData.intakeDate) : undefined}
                     onChange={(date) => {
@@ -412,7 +412,7 @@ export function IntakeDialog({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Tijd *</Label>
+                  <Label className="text-foreground">Tijd *</Label>
                   <TimeInput
                     value={formData.intakeTime}
                     onChange={(time) => setFormData(prev => ({ ...prev, intakeTime: time }))}
@@ -422,14 +422,14 @@ export function IntakeDialog({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Locatie *</Label>
+                  <Label className="text-foreground">Locatie *</Label>
                   <Popover open={locationOpen} onOpenChange={setLocationOpen}>
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
                         role="combobox"
                         aria-expanded={locationOpen}
-                        className="w-full justify-between bg-slate-800/50 border-slate-700 text-white hover:bg-slate-700"
+                        className="w-full justify-between bg-muted border-input text-foreground hover:bg-accent hover:text-accent-foreground"
                       >
                         {selectedLocation
                           ? selectedLocation.name
@@ -437,13 +437,13 @@ export function IntakeDialog({
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[300px] p-0 bg-slate-900 border-slate-700">
+                    <PopoverContent className="w-[300px] p-0 bg-popover border-border">
                       <Command className="bg-transparent">
                         <CommandInput
                           placeholder="Zoek locatie..."
                           value={locationSearch}
                           onValueChange={setLocationSearch}
-                          className="text-white"
+                          className="text-foreground"
                         />
                         <CommandList>
                           {locationsLoading && locations.length === 0 ? (
@@ -452,7 +452,7 @@ export function IntakeDialog({
                             </div>
                           ) : (
                             <>
-                              <CommandEmpty className="text-slate-400 py-6 text-center">
+                              <CommandEmpty className="text-muted-foreground py-6 text-center">
                                 Geen locaties gevonden
                               </CommandEmpty>
                               <CommandGroup>
@@ -465,7 +465,7 @@ export function IntakeDialog({
                                       setFormData(prev => ({ ...prev, locationId: location.id }));
                                       setLocationOpen(false);
                                     }}
-                                    className="text-white hover:bg-slate-800"
+                                    className="text-foreground hover:bg-accent hover:text-accent-foreground"
                                   >
                                     <Check
                                       className={cn(
@@ -475,7 +475,7 @@ export function IntakeDialog({
                                     />
                                     <div className="flex flex-col">
                                       <span>{location.name}</span>
-                                      <span className="text-xs text-slate-400">{location.address}</span>
+                                      <span className="text-xs text-muted-foreground">{location.address}</span>
                                     </div>
                                   </CommandItem>
                                 ))}
@@ -489,14 +489,14 @@ export function IntakeDialog({
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Coördinator *</Label>
+                  <Label className="text-foreground">Coördinator *</Label>
                   <Popover open={coordinatorOpen} onOpenChange={setCoordinatorOpen}>
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
                         role="combobox"
                         aria-expanded={coordinatorOpen}
-                        className="w-full justify-between bg-slate-800/50 border-slate-700 text-white hover:bg-slate-700"
+                        className="w-full justify-between bg-muted border-input text-foreground hover:bg-accent hover:text-accent-foreground"
                       >
                         {selectedCoordinator
                           ? `${selectedCoordinator.firstName} ${selectedCoordinator.lastName}`
@@ -504,13 +504,13 @@ export function IntakeDialog({
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[300px] p-0 bg-slate-900 border-slate-700">
+                    <PopoverContent className="w-[300px] p-0 bg-popover border-border">
                       <Command className="bg-transparent">
                         <CommandInput
                           placeholder="Zoek coördinator..."
                           value={coordinatorSearch}
                           onValueChange={setCoordinatorSearch}
-                          className="text-white"
+                          className="text-foreground"
                         />
                         <CommandList>
                           {coordinatorsLoading && coordinators.length === 0 ? (
@@ -519,7 +519,7 @@ export function IntakeDialog({
                             </div>
                           ) : (
                             <>
-                              <CommandEmpty className="text-slate-400 py-6 text-center">
+                              <CommandEmpty className="text-muted-foreground py-6 text-center">
                                 Geen coördinatoren gevonden
                               </CommandEmpty>
                               <CommandGroup>
@@ -532,7 +532,7 @@ export function IntakeDialog({
                                       setFormData(prev => ({ ...prev, coordinatorId: coordinator.id }));
                                       setCoordinatorOpen(false);
                                     }}
-                                    className="text-white hover:bg-slate-800"
+                                    className="text-foreground hover:bg-accent hover:text-accent-foreground"
                                   >
                                     <Check
                                       className={cn(
@@ -554,42 +554,42 @@ export function IntakeDialog({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-300">verwijzer zijn</Label>
+                <Label className="text-foreground">verwijzer zijn</Label>
                 <Input
                   placeholder="Naam van de hoofdaanbieder..."
-                  className="bg-slate-800/50 border-slate-700 text-white"
+                  className="bg-muted border-input text-foreground"
                   value={formData.mainProvider}
                   onChange={(e) => setFormData(prev => ({ ...prev, mainProvider: e.target.value }))}
                 />
               </div>
             </div>
 
-            <Separator className="bg-slate-800" />
+            <Separator className="bg-border" />
 
             {/* Additional Information */}
             <div className="space-y-4">
               <div className="flex items-center gap-2 mb-4">
-                <div className="p-2 rounded-lg bg-gradient-to-r from-green-500/20 to-emerald-500/20">
+                <div className="p-2 rounded-lg bg-green-500/20">
                   <User className="h-5 w-5 text-green-400" />
                 </div>
-                <h3 className="text-lg font-semibold text-white">Aanvullende Informatie</h3>
+                <h3 className="text-lg font-semibold text-foreground">Aanvullende Informatie</h3>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Gezinssituatie</Label>
+                  <Label className="text-foreground">Gezinssituatie</Label>
                   <Textarea
                     placeholder="Beschrijf de gezinssituatie..."
-                    className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                    className="min-h-[80px] bg-muted border-input text-foreground placeholder:text-muted-foreground"
                     value={formData.familySituation}
                     onChange={(e) => setFormData(prev => ({ ...prev, familySituation: e.target.value }))}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Aandachtsgebieden</Label>
+                  <Label className="text-foreground">Aandachtsgebieden</Label>
                   <Textarea
                     placeholder="Belangrijke aandachtsgebieden..."
-                    className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                    className="min-h-[80px] bg-muted border-input text-foreground placeholder:text-muted-foreground"
                     value={formData.focusAreas}
                     onChange={(e) => setFormData(prev => ({ ...prev, focusAreas: e.target.value }))}
                   />
@@ -597,38 +597,38 @@ export function IntakeDialog({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-300">Beperkingen</Label>
+                <Label className="text-foreground">Beperkingen</Label>
                 <Textarea
                   placeholder="Eventuele beperkingen..."
-                  className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                  className="min-h-[80px] bg-muted border-input text-foreground placeholder:text-muted-foreground"
                   value={formData.limitations}
                   onChange={(e) => setFormData(prev => ({ ...prev, limitations: e.target.value }))}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-300">Notities</Label>
+                <Label className="text-foreground">Notities</Label>
                 <Textarea
                   placeholder="Optionele notities voor deze intake..."
-                  className="min-h-[100px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                  className="min-h-[100px] bg-muted border-input text-foreground placeholder:text-muted-foreground"
                   value={formData.notes}
                   onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
                 />
               </div>
             </div>
 
-            <Separator className="bg-slate-800" />
+            <Separator className="bg-border" />
 
             {/* Doelen Section - Separated and Full Width */}
             <div className="space-y-4">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-indigo-500/20">
+                  <div className="p-2 rounded-lg bg-purple-500/20">
                     <Target className="h-5 w-5 text-purple-400" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-white">Zorgdoelen</h3>
-                    <p className="text-sm text-slate-400">Definieer de doelen voor deze intake</p>
+                    <h3 className="text-lg font-semibold text-foreground">Zorgdoelen</h3>
+                    <p className="text-sm text-muted-foreground">Definieer de doelen voor deze intake</p>
                   </div>
                 </div>
                 <Badge variant="outline" className="border-purple-500/30 text-purple-400 bg-purple-500/10 hidden sm:flex">
@@ -646,7 +646,7 @@ export function IntakeDialog({
                       exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
                       transition={{ delay: index * 0.05 }}
                       layout
-                      className="group relative p-4 bg-gradient-to-br from-slate-900/80 to-slate-800/80 rounded-xl border border-slate-700/50 hover:border-purple-500/30 transition-all duration-300 shadow-sm"
+                      className="group relative p-4 bg-muted/50 rounded-xl border border-border hover:border-purple-500/30 transition-all duration-300 shadow-sm"
                     >
                       <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity z-10">
                         <Button
@@ -665,16 +665,16 @@ export function IntakeDialog({
 
                       <div className="space-y-4">
                         <div className="flex items-center gap-3">
-                          <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-slate-800 border border-slate-700 text-xs font-medium text-slate-400">
+                          <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-muted border border-border text-xs font-medium text-muted-foreground">
                             {index + 1}
                           </span>
-                          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Doelstelling</span>
+                          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Doelstelling</span>
                         </div>
 
                         <div className="grid gap-3 pl-0 sm:pl-9">
                           <Input
                             placeholder="Titel van het doel..."
-                            className="bg-slate-950/50 border-slate-800 focus:border-purple-500/50 text-white font-medium hover:bg-slate-900/50 transition-colors"
+                            className="bg-background border-border focus:border-purple-500/50 text-foreground font-medium hover:bg-muted/50 transition-colors"
                             value={goal.title || ""}
                             onChange={(e) => {
                               const newGoals = [...(formData.goals || [])];
@@ -684,7 +684,7 @@ export function IntakeDialog({
                           />
                           <Textarea
                             placeholder="Beschrijving en details van het doel..."
-                            className="min-h-[80px] bg-slate-950/50 border-slate-800 focus:border-purple-500/50 text-white placeholder:text-slate-600 resize-none hover:bg-slate-900/50 transition-colors"
+                            className="min-h-[80px] bg-background border-border focus:border-purple-500/50 text-foreground placeholder:text-muted-foreground resize-none hover:bg-muted/50 transition-colors"
                             value={goal.description || ""}
                             onChange={(e) => {
                               const newGoals = [...(formData.goals || [])];
@@ -709,9 +709,9 @@ export function IntakeDialog({
                     onClick={() => {
                       setFormData(prev => ({ ...prev, goals: [...(prev.goals || []), { title: "", description: "" }] }));
                     }}
-                    className="w-full h-12 border-dashed border-slate-700 bg-slate-900/30 text-slate-400 hover:text-purple-400 hover:border-purple-500/50 hover:bg-purple-500/5 transition-all duration-300 group"
+                    className="w-full h-12 border-dashed border-border bg-muted/30 text-muted-foreground hover:text-purple-400 hover:border-purple-500/50 hover:bg-purple-500/5 transition-all duration-300 group"
                   >
-                    <div className="p-1 rounded-full bg-slate-800 group-hover:bg-purple-500/20 mr-2 transition-colors">
+                    <div className="p-1 rounded-full bg-muted group-hover:bg-purple-500/20 mr-2 transition-colors">
                       <Plus className="h-4 w-4" />
                     </div>
                     Nieuw Doel Toevoegen
@@ -720,7 +720,7 @@ export function IntakeDialog({
               </div>
             </div>
 
-            <Separator className="bg-slate-800" />
+            <Separator className="bg-border" />
 
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4">
@@ -729,7 +729,7 @@ export function IntakeDialog({
                 variant="outline"
                 onClick={() => onOpenChange(false)}
                 disabled={isSubmitting}
-                className="border-slate-700 text-slate-300 hover:text-white hover:border-red-500"
+                className="border-border text-muted-foreground hover:text-foreground hover:border-red-500"
               >
                 <XCircle className="h-4 w-4 mr-2" />
                 Annuleren

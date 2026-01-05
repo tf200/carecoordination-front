@@ -91,33 +91,33 @@ export function MoveToWaitingListDialog({
 
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogContent className="sm:max-w-[450px] bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+            <DialogContent className="sm:max-w-[450px] bg-background border-border">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3 }}
                 >
                     <DialogHeader className="space-y-3">
-                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+                        <DialogTitle className="text-2xl font-bold text-foreground">
                             Verplaatsen naar Wachtlijst
                         </DialogTitle>
-                        <DialogDescription className="text-slate-400">
+                        <DialogDescription className="text-muted-foreground">
                             Verplaats deze cliënt van intake naar de wachtlijst
                         </DialogDescription>
                     </DialogHeader>
 
                     <div className="space-y-6 mt-6">
                         {/* Client Info */}
-                        <div className="p-4 rounded-lg bg-slate-800/30 border border-slate-700/50">
+                        <div className="p-4 rounded-lg bg-muted/50 border border-border">
                             <div className="flex items-center gap-3">
-                                <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-pink-500/20">
+                                <div className="p-2 rounded-lg bg-purple-500/20">
                                     <UserPlus className="h-5 w-5 text-purple-400" />
                                 </div>
                                 <div>
-                                    <p className="text-white font-medium">
+                                    <p className="text-foreground font-medium">
                                         {intake.clientFirstName} {intake.clientLastName}
                                     </p>
-                                    <p className="text-sm text-slate-400">
+                                    <p className="text-sm text-muted-foreground">
                                         BSN: {intake.clientBsn}
                                     </p>
                                 </div>
@@ -126,19 +126,19 @@ export function MoveToWaitingListDialog({
 
                         {/* Priority Selection */}
                         <div className="space-y-3">
-                            <Label className="text-slate-300">Prioriteit op Wachtlijst *</Label>
+                            <Label className="text-foreground">Prioriteit op Wachtlijst *</Label>
                             <Select value={priority} onValueChange={(v) => setPriority(v as WaitingListPriority)}>
-                                <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                                <SelectTrigger className="bg-muted border-input text-foreground">
                                     <SelectValue placeholder="Selecteer prioriteit" />
                                 </SelectTrigger>
-                                <SelectContent className="bg-slate-900 border-slate-700">
+                                <SelectContent className="bg-popover border-border">
                                     {(Object.keys(priorityConfig) as WaitingListPriority[]).map((p) => {
                                         const config = priorityConfig[p];
                                         return (
                                             <SelectItem
                                                 key={p}
                                                 value={p}
-                                                className="text-white hover:bg-slate-800"
+                                                className="text-foreground hover:bg-accent hover:text-accent-foreground"
                                             >
                                                 <div className="flex items-center gap-2">
                                                     <div className={`w-2 h-2 rounded-full ${config.bgColor} ${config.color}`} />
@@ -149,7 +149,7 @@ export function MoveToWaitingListDialog({
                                     })}
                                 </SelectContent>
                             </Select>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-muted-foreground">
                                 Hogere prioriteit betekent eerder aan de beurt voor plaatsing
                             </p>
                         </div>
@@ -169,13 +169,13 @@ export function MoveToWaitingListDialog({
                         )}
 
                         {/* Actions */}
-                        <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-slate-800">
+                        <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-border">
                             <Button
                                 type="button"
                                 variant="outline"
                                 onClick={() => handleOpenChange(false)}
                                 disabled={isSubmitting}
-                                className="border-slate-700 text-slate-300 hover:text-white"
+                                className="border-border text-muted-foreground hover:text-foreground"
                             >
                                 <XCircle className="h-4 w-4 mr-2" />
                                 Annuleren

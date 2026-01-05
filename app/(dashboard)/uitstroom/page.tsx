@@ -333,33 +333,33 @@ function UitstroomTab() {
         className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
       >
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-red-200 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold text-foreground">
             Uitstroom Overzicht
           </h1>
-          <p className="text-slate-400 mt-2">
+          <p className="text-muted-foreground mt-2">
             Beheer afgesloten zorgtrajecten en evaluaties
           </p>
         </div>
         <div className="flex items-center gap-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="border-slate-700 text-slate-300 hover:text-white">
+              <Button variant="outline" className="border-border text-foreground hover:bg-accent hover:text-accent-foreground">
                 <Download className="h-4 w-4 mr-2" />
                 Exporteren
                 <ChevronDown className="h-4 w-4 ml-2" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="bg-slate-900 border-slate-700">
+            <DropdownMenuContent className="bg-card border-border">
               <DropdownMenuItem
                 onClick={() => handleExport("excel")}
-                className="text-slate-300 hover:text-white hover:bg-slate-800"
+                className="text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <FileSpreadsheet className="h-4 w-4 mr-2" />
                 Export naar Excel
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => handleExport("pdf")}
-                className="text-slate-300 hover:text-white hover:bg-slate-800"
+                className="text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <FileText className="h-4 w-4 mr-2" />
                 Export naar PDF
@@ -385,93 +385,93 @@ function UitstroomTab() {
         transition={{ delay: 0.1 }}
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
       >
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-sm text-slate-400 truncate">Totaal Uitstroom</p>
-                <p className="text-4xl font-bold text-white mt-1">
+                <p className="text-sm text-muted-foreground truncate">Totaal Uitstroom</p>
+                <p className="text-4xl font-bold text-foreground mt-1">
                   {pagination.totalCount || stats.totaal}
                 </p>
-                <p className="text-[10px] text-slate-500 truncate">
+                <p className="text-[10px] text-muted-foreground truncate">
                   Afgesloten trajecten
                 </p>
               </div>
-              <div className="p-2 rounded-lg bg-gradient-to-r from-slate-500/20 to-slate-600/20 flex-shrink-0">
-                <Users className="h-4 w-4 text-slate-400" />
+              <div className="p-2 rounded-lg bg-muted/50 flex-shrink-0">
+                <Users className="h-4 w-4 text-muted-foreground" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-sm text-slate-400 truncate">Gemiddelde Zorgduur</p>
-                <p className="text-4xl font-bold text-white mt-1">
+                <p className="text-sm text-muted-foreground truncate">Gemiddelde Zorgduur</p>
+                <p className="text-4xl font-bold text-foreground mt-1">
                   {stats.averageDays}
                 </p>
-                <p className="text-[10px] text-slate-500 truncate">
+                <p className="text-[10px] text-muted-foreground truncate">
                   Dagen in zorg
                 </p>
               </div>
-              <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20 flex-shrink-0">
-                <Calendar className="h-4 w-4 text-blue-400" />
+              <div className="p-2 rounded-lg bg-gradient-to-r from-blue-100 to-cyan-100 dark:from-blue-500/20 dark:to-cyan-500/20 flex-shrink-0">
+                <Calendar className="h-4 w-4 text-blue-500 dark:text-blue-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-4">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-slate-400 font-medium">Verdeling Reden</p>
-                <Badge variant="outline" className="text-[10px] h-5 border-slate-700 text-slate-400">
+                <p className="text-xs text-muted-foreground font-medium">Verdeling Reden</p>
+                <Badge variant="outline" className="text-[10px] h-5 border-border text-muted-foreground">
                   {stats.totaal} totaal
                 </Badge>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                <div className="flex items-center justify-between bg-muted/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
-                    <CheckCircle className="h-3 w-3 text-green-400" />
-                    <span className="text-xs text-slate-300">Volgens Plan</span>
+                    <CheckCircle className="h-3 w-3 text-green-500" />
+                    <span className="text-xs text-muted-foreground">Volgens Plan</span>
                   </div>
-                  <span className="text-lg font-bold text-white">{stats.volgensPlan}</span>
+                  <span className="text-lg font-bold text-foreground">{stats.volgensPlan}</span>
                 </div>
-                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                <div className="flex items-center justify-between bg-muted/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
-                    <AlertTriangle className="h-3 w-3 text-amber-400" />
-                    <span className="text-xs text-slate-300">Voortijdig</span>
+                    <AlertTriangle className="h-3 w-3 text-amber-500" />
+                    <span className="text-xs text-muted-foreground">Voortijdig</span>
                   </div>
-                  <span className="text-lg font-bold text-white">{stats.voortijdig}</span>
+                  <span className="text-lg font-bold text-foreground">{stats.voortijdig}</span>
                 </div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-4">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-slate-400 font-medium">Status Verdeling</p>
+                <p className="text-xs text-muted-foreground font-medium">Status Verdeling</p>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                <div className="flex items-center justify-between bg-muted/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
-                    <Activity className="h-3 w-3 text-blue-400" />
-                    <span className="text-xs text-slate-300">Lopend</span>
+                    <Activity className="h-3 w-3 text-blue-500" />
+                    <span className="text-xs text-muted-foreground">Lopend</span>
                   </div>
-                  <span className="text-lg font-bold text-white">{stats.countsByStatus?.in_progress || 0}</span>
+                  <span className="text-lg font-bold text-foreground">{stats.countsByStatus?.in_progress || 0}</span>
                 </div>
-                <div className="flex items-center justify-between bg-slate-800/30 p-2 rounded-md">
+                <div className="flex items-center justify-between bg-muted/30 p-2 rounded-md">
                   <div className="flex items-center gap-2">
-                    <CheckCircle className="h-3 w-3 text-emerald-400" />
-                    <span className="text-xs text-slate-300">Afgerond</span>
+                    <CheckCircle className="h-3 w-3 text-emerald-500" />
+                    <span className="text-xs text-muted-foreground">Afgerond</span>
                   </div>
-                  <span className="text-lg font-bold text-white">{stats.countsByStatus?.completed || 0}</span>
+                  <span className="text-lg font-bold text-foreground">{stats.countsByStatus?.completed || 0}</span>
                 </div>
               </div>
             </div>
@@ -488,27 +488,27 @@ function UitstroomTab() {
       >
         <div className="flex-1 flex flex-col md:flex-row gap-4">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Zoek op cliënt naam..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+              className="pl-10 bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
           <div className="flex gap-3">
             <Select value={redenFilter} onValueChange={setRedenFilter}>
-              <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
+              <SelectTrigger className="w-full md:w-[180px] bg-muted/50 border-input text-foreground">
                 <AlertTriangle className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Reden" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
-                <SelectItem value="alle" className="text-white hover:bg-slate-800">
+              <SelectContent className="bg-card border-border">
+                <SelectItem value="alle" className="text-foreground hover:bg-accent">
                   Alle redenen
                 </SelectItem>
                 {Object.entries(redenConfig).map(([key, config]) => (
-                  <SelectItem key={key} value={key} className="text-white hover:bg-slate-800">
+                  <SelectItem key={key} value={key} className="text-foreground hover:bg-accent">
                     <div className="flex items-center gap-2">
                       <div className={`w-2 h-2 rounded-full ${config.bgColor.replace('bg-', 'bg-')}`} />
                       {config.label}
@@ -522,16 +522,16 @@ function UitstroomTab() {
               setStatusFilter(value);
               setPagination(prev => ({ ...prev, page: 1 }));
             }}>
-              <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
+              <SelectTrigger className="w-full md:w-[180px] bg-muted/50 border-input text-foreground">
                 <ChartBar className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
-                <SelectItem value="alle" className="text-white hover:bg-slate-800">
+              <SelectContent className="bg-card border-border">
+                <SelectItem value="alle" className="text-foreground hover:bg-accent">
                   Alle statussen
                 </SelectItem>
                 {Object.entries(statusConfig).map(([key, config]) => (
-                  <SelectItem key={key} value={key} className="text-white hover:bg-slate-800">
+                  <SelectItem key={key} value={key} className="text-foreground hover:bg-accent">
                     <div className="flex items-center gap-2">
                       <div className={`w-2 h-2 rounded-full ${config.bgColor.replace('bg-', 'bg-')}`} />
                       {config.label}
@@ -565,11 +565,11 @@ function UitstroomTab() {
               animate={{ opacity: 1, scale: 1 }}
               className="text-center py-20"
             >
-              <div className="mx-auto w-24 h-24 bg-slate-800/50 rounded-full flex items-center justify-center mb-4">
-                <LogOut className="h-12 w-12 text-slate-600" />
+              <div className="mx-auto w-24 h-24 bg-muted/50 rounded-full flex items-center justify-center mb-4">
+                <LogOut className="h-12 w-12 text-muted-foreground" />
               </div>
-              <h3 className="text-xl font-semibold text-white mb-2">Geen uitstroom gevonden</h3>
-              <p className="text-slate-400 mb-6">Probeer andere zoektermen of filters</p>
+              <h3 className="text-xl font-semibold text-foreground mb-2">Geen uitstroom gevonden</h3>
+              <p className="text-muted-foreground mb-6">Probeer andere zoektermen of filters</p>
             </motion.div>
           ) : (
             filteredClients.map((client, index) => {
@@ -589,7 +589,7 @@ function UitstroomTab() {
                   whileHover={{ y: -5 }}
                   className="group"
                 >
-                  <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 overflow-hidden hover:border-red-500/30 transition-all duration-300">
+                  <Card className="bg-card border-border overflow-hidden hover:border-red-300 dark:hover:border-red-500/30 transition-all duration-300">
                     <CardContent className="p-0">
                       <div className="flex">
                         {/* Status Sidebar */}
@@ -605,7 +605,7 @@ function UitstroomTab() {
                                 <div className="flex items-start justify-between flex-wrap gap-2">
                                   <div className="space-y-1">
                                     <div className="flex items-center gap-3 flex-wrap">
-                                      <h3 className="text-xl font-semibold text-white group-hover:text-red-300 transition-colors">
+                                      <h3 className="text-xl font-semibold text-foreground group-hover:text-red-500 transition-colors">
                                         {client.firstName} {client.lastName}
                                       </h3>
                                       <Badge
@@ -623,17 +623,17 @@ function UitstroomTab() {
                                         {statusConf.label}
                                       </Badge>
                                     </div>
-                                    <div className="flex items-center gap-4 text-sm text-slate-400 flex-wrap">
+                                    <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
                                       <div className="flex items-center gap-1">
                                         <Calendar className="h-3.5 w-3.5" />
                                         Uitstroom: {formatDate(client.dischargeDate)}
                                       </div>
-                                      <Separator orientation="vertical" className="h-4 bg-slate-700" />
+                                      <Separator orientation="vertical" className="h-4 bg-border" />
                                       <div className="flex items-center gap-1">
                                         <User className="h-3.5 w-3.5" />
                                         {client.coordinatorFirstName} {client.coordinatorLastName}
                                       </div>
-                                      <Separator orientation="vertical" className="h-4 bg-slate-700" />
+                                      <Separator orientation="vertical" className="h-4 bg-border" />
                                       <div className="flex items-center gap-1">
                                         <MapPin className="h-3.5 w-3.5" />
                                         {client.locationName}
@@ -646,7 +646,7 @@ function UitstroomTab() {
                               {/* Details Grid */}
                               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                 <div className="space-y-2">
-                                  <p className="text-sm font-medium text-slate-400">Rapporten</p>
+                                  <p className="text-sm font-medium text-muted-foreground">Rapporten</p>
                                   <div className="flex gap-2">
                                     <Badge
                                       variant={hasEvaluationReport ? "default" : "destructive"}
@@ -674,27 +674,27 @@ function UitstroomTab() {
                                 </div>
 
                                 <div className="space-y-2">
-                                  <p className="text-sm font-medium text-slate-400">Zorgtype</p>
-                                  <p className="font-semibold text-white text-sm">
+                                  <p className="text-sm font-medium text-muted-foreground">Zorgtype</p>
+                                  <p className="font-semibold text-foreground text-sm">
                                     {CareTypeLabels[client.careType] || client.careType}
                                   </p>
                                 </div>
 
                                 {client.referringOrgName && (
                                   <div className="space-y-2">
-                                    <p className="text-sm font-medium text-slate-400">Verwijzende Organisatie</p>
+                                    <p className="text-sm font-medium text-muted-foreground">Verwijzende Organisatie</p>
                                     <div className="flex items-center gap-2">
                                       <Building2 className="h-4 w-4 text-blue-400" />
-                                      <p className="font-semibold text-white text-sm">{client.referringOrgName}</p>
+                                      <p className="font-semibold text-foreground text-sm">{client.referringOrgName}</p>
                                     </div>
                                   </div>
                                 )}
 
                                 <div className="space-y-2">
-                                  <p className="text-sm font-medium text-slate-400">Contact</p>
+                                  <p className="text-sm font-medium text-muted-foreground">Contact</p>
                                   <div className="flex items-center gap-2">
-                                    <Phone className="h-4 w-4 text-slate-400" />
-                                    <p className="text-slate-300 text-sm">{client.phoneNumber || "-"}</p>
+                                    <Phone className="h-4 w-4 text-muted-foreground" />
+                                    <p className="text-foreground text-sm">{client.phoneNumber || "-"}</p>
                                   </div>
                                 </div>
                               </div>
@@ -707,7 +707,7 @@ function UitstroomTab() {
                                 variant="outline"
                                 size="sm"
                                 disabled={!hasEvaluationReport && !hasClosingReport}
-                                className="flex-1 lg:flex-none bg-slate-800/50 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-300 disabled:opacity-50"
+                                className="flex-1 lg:flex-none border-blue-500/30 text-blue-400 hover:bg-blue-500/10 hover:text-blue-300 disabled:opacity-50"
                               >
                                 <Download className="h-3.5 w-3.5 mr-2" />
                                 Rapport
@@ -723,9 +723,9 @@ function UitstroomTab() {
                                 }}
                                 variant="outline"
                                 size="sm"
-                                className={`flex-1 lg:flex-none bg-slate-800/50 border-slate-700 hover:bg-slate-700 hover:text-white ${client.dischargeStatus === "in_progress"
-                                  ? "text-green-400 border-green-500/30 hover:bg-green-500/10"
-                                  : "text-slate-300"
+                                className={`flex-1 lg:flex-none border-border hover:bg-accent hover:text-foreground ${client.dischargeStatus === "in_progress"
+                                  ? "bg-green-500/10 text-green-400 border-green-500/30 hover:bg-green-500/20"
+                                  : "bg-muted/50 text-muted-foreground"
                                   }`}
                               >
                                 <Edit className="h-3.5 w-3.5 mr-2" />
@@ -735,7 +735,7 @@ function UitstroomTab() {
                                 onClick={() => alert(`Details voor ${client.firstName} ${client.lastName}`)}
                                 variant="outline"
                                 size="sm"
-                                className="flex-1 lg:flex-none bg-slate-800/50 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10 hover:text-emerald-300"
+                                className="flex-1 lg:flex-none bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20 hover:text-emerald-300"
                               >
                                 <Eye className="h-3.5 w-3.5 mr-2" />
                                 Details
@@ -765,11 +765,11 @@ function UitstroomTab() {
             size="sm"
             onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
             disabled={pagination.page <= 1}
-            className="border-slate-700 text-slate-300 hover:text-white"
+            className="border-border text-muted-foreground hover:text-foreground hover:bg-accent"
           >
             Vorige
           </Button>
-          <span className="text-sm text-slate-400 px-4">
+          <span className="text-sm text-muted-foreground px-4">
             Pagina {pagination.page} van {pagination.totalPages}
           </span>
           <Button
@@ -777,7 +777,7 @@ function UitstroomTab() {
             size="sm"
             onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
             disabled={pagination.page >= pagination.totalPages}
-            className="border-slate-700 text-slate-300 hover:text-white"
+            className="border-border text-muted-foreground hover:text-foreground hover:bg-accent"
           >
             Volgende
           </Button>
@@ -790,13 +790,13 @@ function UitstroomTab() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
-          className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-slate-800 gap-4"
+          className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-border gap-4"
         >
-          <div className="text-sm text-slate-400">
+          <div className="text-sm text-muted-foreground">
             Toon {filteredClients.length} van {pagination.totalCount} uitstromen
           </div>
           <div className="flex items-center gap-4">
-            <div className="text-sm text-slate-400">
+            <div className="text-sm text-muted-foreground">
               {stats.hasEvaluationReport} evaluatie rapporten
             </div>
             <Separator orientation="vertical" className="h-4 bg-slate-700" />

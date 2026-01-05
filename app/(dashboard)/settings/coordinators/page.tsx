@@ -221,10 +221,10 @@ export default function CoordinatorsPage() {
                 className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
             >
                 <div>
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+                    <h1 className="text-3xl font-bold text-foreground">
                         Coördinatoren Beheer
                     </h1>
-                    <p className="text-slate-400 mt-2">
+                    <p className="text-muted-foreground mt-2">
                         Beheer coördinatoren en hun accounts in het systeem
                     </p>
                 </div>
@@ -244,32 +244,32 @@ export default function CoordinatorsPage() {
                 transition={{ delay: 0.1 }}
                 className="grid grid-cols-1 md:grid-cols-2 gap-4"
             >
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-card border-border">
                     <CardContent className="p-5">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-slate-400">Totaal Coördinatoren</p>
-                                <p className="text-2xl font-bold text-white mt-1">
+                                <p className="text-sm text-muted-foreground">Totaal Coördinatoren</p>
+                                <p className="text-2xl font-bold text-foreground mt-1">
                                     {isLoading ? "-" : stats.total}
                                 </p>
                             </div>
-                            <div className="p-2.5 rounded-xl bg-gradient-to-r from-purple-500/20 to-pink-500/20">
+                            <div className="p-2.5 rounded-xl bg-purple-500/20">
                                 <Users className="h-5 w-5 text-purple-400" />
                             </div>
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-card border-border">
                     <CardContent className="p-5">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-slate-400">Totaal Cliënten</p>
-                                <p className="text-2xl font-bold text-white mt-1">
+                                <p className="text-sm text-muted-foreground">Totaal Cliënten</p>
+                                <p className="text-2xl font-bold text-foreground mt-1">
                                     {isLoading ? "-" : stats.totalClients}
                                 </p>
                             </div>
-                            <div className="p-2.5 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
+                            <div className="p-2.5 rounded-xl bg-blue-500/20">
                                 <Award className="h-5 w-5 text-blue-400" />
                             </div>
                         </div>
@@ -285,12 +285,12 @@ export default function CoordinatorsPage() {
                 className="flex flex-col md:flex-row gap-4"
             >
                 <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                         placeholder="Zoek op naam..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                        className="pl-10 bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
                     />
                 </div>
             </motion.div>
@@ -301,37 +301,37 @@ export default function CoordinatorsPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
             >
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-card border-border">
                     <CardContent className="p-0">
                         {isLoading ? (
                             <div className="flex items-center justify-center py-12">
-                                <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
-                                <span className="ml-3 text-slate-400">Laden...</span>
+                                <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+                                <span className="ml-3 text-muted-foreground">Laden...</span>
                             </div>
                         ) : error ? (
                             <div className="flex flex-col items-center justify-center py-12">
-                                <AlertCircle className="h-12 w-12 text-red-400 mb-4" />
-                                <h3 className="text-lg font-medium text-slate-300">
+                                <AlertCircle className="h-12 w-12 text-red-500 mb-4" />
+                                <h3 className="text-lg font-medium text-foreground">
                                     Fout bij laden
                                 </h3>
-                                <p className="text-slate-500 mt-1 text-center max-w-md">
+                                <p className="text-muted-foreground mt-1 text-center max-w-md">
                                     {error}
                                 </p>
                                 <Button
                                     onClick={fetchEmployees}
                                     variant="outline"
-                                    className="mt-4 border-slate-700 text-slate-300 hover:text-white"
+                                    className="mt-4 border-input text-foreground hover:text-foreground hover:bg-accent"
                                 >
                                     Opnieuw proberen
                                 </Button>
                             </div>
                         ) : coordinators.length === 0 ? (
                             <div className="text-center py-12">
-                                <Users className="h-12 w-12 text-slate-600 mx-auto mb-4" />
-                                <h3 className="text-lg font-medium text-slate-300">
+                                <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                                <h3 className="text-lg font-medium text-foreground">
                                     Geen coördinatoren gevonden
                                 </h3>
-                                <p className="text-slate-500 mt-1">
+                                <p className="text-muted-foreground mt-1">
                                     {debouncedSearch ? "Probeer een andere zoekopdracht" : "Er zijn nog geen coördinatoren toegevoegd"}
                                 </p>
                             </div>
@@ -339,36 +339,36 @@ export default function CoordinatorsPage() {
                             <>
                                 <div className="overflow-x-auto">
                                     <table className="w-full">
-                                        <thead className="border-b border-slate-800">
+                                        <thead className="border-b border-border">
                                             <tr>
-                                                <th className="text-left p-4 text-sm font-medium text-slate-400">
+                                                <th className="text-left p-4 text-sm font-medium text-muted-foreground">
                                                     Coördinator
                                                 </th>
-                                                <th className="text-left p-4 text-sm font-medium text-slate-400">
+                                                <th className="text-left p-4 text-sm font-medium text-muted-foreground">
                                                     Contact
                                                 </th>
-                                                <th className="text-left p-4 text-sm font-medium text-slate-400">
+                                                <th className="text-left p-4 text-sm font-medium text-muted-foreground">
                                                     Locatie
                                                 </th>
-                                                <th className="text-left p-4 text-sm font-medium text-slate-400">
+                                                <th className="text-left p-4 text-sm font-medium text-muted-foreground">
                                                     Contract & Uren
                                                 </th>
-                                                <th className="text-left p-4 text-sm font-medium text-slate-400">
+                                                <th className="text-left p-4 text-sm font-medium text-muted-foreground">
                                                     Cliënten
                                                 </th>
-                                                <th className="text-right p-4 text-sm font-medium text-slate-400">
+                                                <th className="text-right p-4 text-sm font-medium text-muted-foreground">
                                                     Acties
                                                 </th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-slate-800">
+                                        <tbody className="divide-y divide-border">
                                             {coordinators.map((coordinator, index) => (
                                                 <motion.tr
                                                     key={coordinator.id}
                                                     initial={{ opacity: 0, y: 20 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     transition={{ delay: index * 0.05 }}
-                                                    className="hover:bg-slate-800/30 transition-colors cursor-pointer"
+                                                    className="hover:bg-muted/50 transition-colors cursor-pointer"
                                                     onClick={() => handleView(coordinator)}
                                                 >
                                                     <td className="p-4">
@@ -381,7 +381,7 @@ export default function CoordinatorsPage() {
                                                                 </AvatarFallback>
                                                             </Avatar>
                                                             <div>
-                                                                <p className="font-medium text-white">
+                                                                <p className="font-medium text-foreground">
                                                                     {coordinator.firstName} {coordinator.lastName}
                                                                 </p>
                                                             </div>
@@ -390,26 +390,27 @@ export default function CoordinatorsPage() {
                                                     <td className="p-4">
                                                         <div className="space-y-1">
                                                             {coordinator.email && (
-                                                                <div className="flex items-center gap-2 text-sm text-slate-300">
-                                                                    <Mail className="h-3.5 w-3.5 text-slate-500" />
+                                                                <div className="flex items-center gap-2 text-sm text-foreground">
+                                                                    <Mail className="h-3 w-3 text-muted-foreground" />
                                                                     {coordinator.email}
                                                                 </div>
                                                             )}
                                                             {coordinator.phone && (
-                                                                <div className="flex items-center gap-2 text-sm text-slate-300">
-                                                                    <Phone className="h-3.5 w-3.5 text-slate-500" />
+                                                                <div className="flex items-center gap-2 text-sm text-foreground">
+                                                                    <Phone className="h-3 w-3 text-muted-foreground" />
                                                                     {coordinator.phone}
                                                                 </div>
                                                             )}
                                                             {!coordinator.email && !coordinator.phone && (
-                                                                <span className="text-sm text-slate-500">-</span>
+                                                                <span className="text-sm text-muted-foreground">-</span>
                                                             )}
                                                         </div>
                                                     </td>
+
                                                     <td className="p-4">
                                                         <div className="flex items-center gap-2">
-                                                            <MapPin className="h-4 w-4 text-slate-500" />
-                                                            <span className="text-white">{coordinator.location}</span>
+                                                            <MapPin className="h-4 w-4 text-muted-foreground" />
+                                                            <span className="text-foreground">{coordinator.location}</span>
                                                         </div>
                                                     </td>
                                                     <td className="p-4">
@@ -418,15 +419,15 @@ export default function CoordinatorsPage() {
                                                                 {ContractTypeLabels[coordinator.contractType] || coordinator.contractType}
                                                             </Badge>
                                                             {coordinator.hours > 0 && (
-                                                                <p className="text-sm text-slate-400">
+                                                                <p className="text-sm text-muted-foreground">
                                                                     {coordinator.hours} uur/week
                                                                 </p>
                                                             )}
                                                         </div>
                                                     </td>
                                                     <td className="p-4">
-                                                        <div className="text-slate-300">
-                                                            <span className="font-medium text-white">{coordinator.clientsManaged}</span> cliënten
+                                                        <div className="text-muted-foreground">
+                                                            <span className="font-medium text-foreground">{coordinator.clientsManaged}</span> cliënten
                                                         </div>
                                                     </td>
                                                     <td className="p-4">
@@ -436,18 +437,18 @@ export default function CoordinatorsPage() {
                                                                     <Button
                                                                         variant="ghost"
                                                                         size="icon"
-                                                                        className="h-8 w-8 text-slate-400 hover:text-white hover:bg-slate-800"
+                                                                        className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-accent"
                                                                     >
                                                                         <MoreVertical className="h-4 w-4" />
                                                                     </Button>
                                                                 </DropdownMenuTrigger>
-                                                                <DropdownMenuContent align="end" className="bg-slate-900 border-slate-700">
+                                                                <DropdownMenuContent align="end" className="bg-popover border-border">
                                                                     <DropdownMenuItem
                                                                         onClick={(e) => {
                                                                             e.stopPropagation();
                                                                             handleView(coordinator);
                                                                         }}
-                                                                        className="text-slate-300 hover:text-white hover:bg-slate-800/50 cursor-pointer"
+                                                                        className="text-foreground hover:bg-accent hover:text-accent-foreground cursor-pointer"
                                                                     >
                                                                         <Eye className="mr-2 h-4 w-4" />
                                                                         Bekijken
@@ -457,18 +458,18 @@ export default function CoordinatorsPage() {
                                                                             e.stopPropagation();
                                                                             handleEdit(coordinator);
                                                                         }}
-                                                                        className="text-slate-300 hover:text-white hover:bg-slate-800/50 cursor-pointer"
+                                                                        className="text-foreground hover:bg-accent hover:text-accent-foreground cursor-pointer"
                                                                     >
                                                                         <Edit className="mr-2 h-4 w-4" />
                                                                         Bewerken
                                                                     </DropdownMenuItem>
-                                                                    <DropdownMenuSeparator className="bg-slate-700" />
+                                                                    <DropdownMenuSeparator className="bg-border" />
                                                                     <DropdownMenuItem
                                                                         onClick={(e) => {
                                                                             e.stopPropagation();
                                                                             handleDelete(coordinator);
                                                                         }}
-                                                                        className="text-red-400 hover:text-red-300 hover:bg-red-900/20 cursor-pointer"
+                                                                        className="text-red-500 hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
                                                                     >
                                                                         <Trash2 className="mr-2 h-4 w-4" />
                                                                         Verwijderen
@@ -496,7 +497,7 @@ export default function CoordinatorsPage() {
                         )}
                     </CardContent>
                 </Card>
-            </motion.div>
+            </motion.div >
 
             {/* Coordinator Form Drawer */}
             <CoordinatorFormDrawer
@@ -522,15 +523,15 @@ export default function CoordinatorsPage() {
                 open={!!deleteConfirmCoordinator}
                 onOpenChange={(open) => !isDeleting && setDeleteConfirmCoordinator(open ? deleteConfirmCoordinator : null)}
             >
-                <DialogContent className="bg-slate-900 border-slate-800">
+                <DialogContent className="bg-background border-border">
                     <DialogHeader>
-                        <DialogTitle className="text-white">Coördinator Verwijderen</DialogTitle>
-                        <DialogDescription className="text-slate-400">
+                        <DialogTitle className="text-foreground">Coördinator Verwijderen</DialogTitle>
+                        <DialogDescription className="text-muted-foreground">
                             Weet je zeker dat je {deleteConfirmCoordinator?.firstName}{" "}
                             {deleteConfirmCoordinator?.lastName} wilt verwijderen? Deze actie kan niet
                             ongedaan worden gemaakt.
                             {deleteConfirmCoordinator && deleteConfirmCoordinator.clientsManaged > 0 && (
-                                <span className="block mt-2 text-amber-400">
+                                <span className="block mt-2 text-amber-500">
                                     Let op: Deze coördinator beheert momenteel{" "}
                                     {deleteConfirmCoordinator.clientsManaged} cliënt(en).
                                 </span>
@@ -542,7 +543,7 @@ export default function CoordinatorsPage() {
                             variant="outline"
                             onClick={() => setDeleteConfirmCoordinator(null)}
                             disabled={isDeleting}
-                            className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800"
+                            className="border-border text-foreground hover:text-foreground hover:bg-accent"
                         >
                             Annuleren
                         </Button>
@@ -557,6 +558,6 @@ export default function CoordinatorsPage() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </div>
+        </div >
     );
 }

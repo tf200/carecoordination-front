@@ -49,7 +49,7 @@ export function RoleCard({ role, index, onEdit, onDelete }: RoleCardProps) {
             whileHover={{ y: -3 }}
             className="group"
         >
-            <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 overflow-hidden hover:border-purple-500/30 transition-all duration-300">
+            <Card className="bg-card backdrop-blur-sm border-border overflow-hidden hover:border-purple-500/30 transition-all duration-300 shadow-sm">
                 <CardContent className="p-0">
                     <div className="flex">
                         {/* Color Accent Bar */}
@@ -66,7 +66,7 @@ export function RoleCard({ role, index, onEdit, onDelete }: RoleCardProps) {
 
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-3 flex-wrap">
-                                            <h3 className="text-lg font-semibold text-white group-hover:text-purple-300 transition-colors">
+                                            <h3 className="text-lg font-semibold text-foreground group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors">
                                                 {role.name}
                                             </h3>
                                             <Badge
@@ -76,17 +76,17 @@ export function RoleCard({ role, index, onEdit, onDelete }: RoleCardProps) {
                                                 {typeConfig.label}
                                             </Badge>
                                         </div>
-                                        <p className="text-sm text-slate-400 mt-1 line-clamp-2">
+                                        <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
                                             {role.description}
                                         </p>
 
                                         {/* Meta Info */}
                                         <div className="flex items-center gap-4 mt-4">
-                                            <div className="flex items-center gap-1.5 text-sm text-slate-500">
+                                            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                                                 <Key className="h-3.5 w-3.5" />
                                                 <span>{role.permissionCount} permissies</span>
                                             </div>
-                                            <div className="flex items-center gap-1.5 text-sm text-slate-500">
+                                            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                                                 <Users className="h-3.5 w-3.5" />
                                                 <span>{role.userCount} gebruikers</span>
                                             </div>
@@ -100,7 +100,7 @@ export function RoleCard({ role, index, onEdit, onDelete }: RoleCardProps) {
                                         variant="outline"
                                         size="sm"
                                         onClick={() => onEdit(role)}
-                                        className="bg-slate-800/50 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-300"
+                                        className="bg-blue-500/10 text-blue-600 border-blue-500/20 hover:bg-blue-500/20 hover:text-blue-700"
                                     >
                                         <Edit className="h-3.5 w-3.5 mr-1.5" />
                                         Bewerken
@@ -110,7 +110,7 @@ export function RoleCard({ role, index, onEdit, onDelete }: RoleCardProps) {
                                             variant="outline"
                                             size="sm"
                                             onClick={() => onDelete(role)}
-                                            className="bg-slate-800/50 text-red-400 border-red-500/30 hover:bg-red-500/10 hover:text-red-300"
+                                            className="bg-red-500/10 text-red-600 border-red-500/20 hover:bg-red-500/20 hover:text-red-700"
                                         >
                                             <Trash2 className="h-3.5 w-3.5" />
                                         </Button>

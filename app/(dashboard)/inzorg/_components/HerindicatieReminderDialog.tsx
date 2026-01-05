@@ -60,20 +60,20 @@ interface HerindicatieReminderDialogProps {
 }
 
 const herinneringsTypeConfig = {
-  dashboard: { 
-    label: "Dashboard notificatie", 
+  dashboard: {
+    label: "Dashboard notificatie",
     icon: BellIcon,
     color: "text-blue-400",
     bgColor: "bg-blue-500/10"
   },
-  email: { 
-    label: "Email notificatie", 
+  email: {
+    label: "Email notificatie",
     icon: Mail,
     color: "text-emerald-400",
     bgColor: "bg-emerald-500/10"
   },
-  beide: { 
-    label: "Dashboard + Email", 
+  beide: {
+    label: "Dashboard + Email",
     icon: Bell,
     color: "text-purple-400",
     bgColor: "bg-purple-500/10"
@@ -109,16 +109,16 @@ export function HerindicatieReminderDialog({
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
-    
+
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 800));
-    
+
     console.log("Herinnering ingesteld:", values);
-    
+
     if (client?.id && onUpdate) {
       onUpdate(client.id, values.herinneringsDatum.toISOString());
     }
-    
+
     setSuccess(true);
     setTimeout(() => {
       setSuccess(false);
@@ -153,7 +153,7 @@ export function HerindicatieReminderDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+      <DialogContent className="sm:max-w-[600px] bg-background border-border">
         <AnimatePresence mode="wait">
           {success ? (
             <motion.div
@@ -194,10 +194,10 @@ export function HerindicatieReminderDialog({
                     <Bell className="w-6 h-6 text-amber-400" />
                   </div>
                   <div>
-                    <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-amber-200 bg-clip-text text-transparent">
+                    <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-amber-400/50 bg-clip-text text-transparent">
                       Herindicatie Herinnering
                     </DialogTitle>
-                    <DialogDescription className="text-slate-400 mt-1">
+                    <DialogDescription className="text-muted-foreground mt-1">
                       Stel een herinnering in voor de herindicatie
                     </DialogDescription>
                   </div>
@@ -209,7 +209,7 @@ export function HerindicatieReminderDialog({
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-xl p-4 space-y-4"
+                className="bg-muted/30 backdrop-blur-sm border border-border rounded-xl p-4 space-y-4"
               >
                 <div className="flex items-center gap-3">
                   <Avatar className="h-12 w-12 border-2 border-amber-500/30">
@@ -219,21 +219,21 @@ export function HerindicatieReminderDialog({
                   </Avatar>
                   <div className="flex-1">
                     <div className="flex items-center gap-3">
-                      <h3 className="font-semibold text-white text-lg">{client.naam}</h3>
-                      <Badge 
-                        variant="outline" 
+                      <h3 className="font-semibold text-foreground text-lg">{client.naam}</h3>
+                      <Badge
+                        variant="outline"
                         className={`${daysUntilHerindicatie <= 0 ? 'border-red-500/30 text-red-400' : daysUntilHerindicatie <= 30 ? 'border-amber-500/30 text-amber-400' : 'border-green-500/30 text-green-400'} gap-1.5`}
                       >
                         <AlertTriangle className="h-3 w-3" />
                         {daysUntilHerindicatie <= 0 ? 'Verlopen' : `${daysUntilHerindicatie} dagen`}
                       </Badge>
                     </div>
-                    <div className="flex items-center gap-4 text-sm text-slate-400 mt-1">
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
                       <div className="flex items-center gap-1">
                         <CalendarIcon className="h-3.5 w-3.5" />
                         Herindicatie: {new Date(client.herindicatieDatum || client.herindicatie).toLocaleDateString('nl-NL')}
                       </div>
-                      <Separator orientation="vertical" className="h-4 bg-slate-700" />
+                      <Separator orientation="vertical" className="h-4 bg-border" />
                       <div className="flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5" />
                         Leeftijd: {client.leeftijd} jaar
@@ -244,17 +244,17 @@ export function HerindicatieReminderDialog({
 
                 <div className="grid grid-cols-2 gap-4 pt-2">
                   <div className="space-y-1">
-                    <p className="text-xs text-slate-500">Zorgvorm</p>
-                    <p className="font-medium text-white">{client.zorgvorm}</p>
+                    <p className="text-xs text-muted-foreground">Zorgvorm</p>
+                    <p className="font-medium text-foreground">{client.zorgvorm}</p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-xs text-slate-500">Locatie</p>
-                    <p className="font-medium text-white">{client.locatie}</p>
+                    <p className="text-xs text-muted-foreground">Locatie</p>
+                    <p className="font-medium text-foreground">{client.locatie}</p>
                   </div>
                 </div>
               </motion.div>
 
-              <Separator className="my-6 bg-slate-800" />
+              <Separator className="my-6 bg-border" />
 
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -269,7 +269,7 @@ export function HerindicatieReminderDialog({
                       name="herinneringsDatum"
                       render={({ field }) => (
                         <FormItem className="flex flex-col">
-                          <FormLabel className="text-sm font-medium text-slate-300">
+                          <FormLabel className="text-sm font-medium text-muted-foreground">
                             Herinneringsdatum
                           </FormLabel>
                           <Popover>
@@ -278,8 +278,8 @@ export function HerindicatieReminderDialog({
                                 <Button
                                   variant="outline"
                                   className={cn(
-                                    "w-full pl-4 text-left font-normal bg-slate-800/50 border-slate-700 text-white hover:bg-slate-800 hover:text-white h-12",
-                                    !field.value && "text-slate-500"
+                                    "w-full pl-4 text-left font-normal bg-muted/50 border-input text-foreground hover:bg-accent hover:text-foreground h-12",
+                                    !field.value && "text-muted-foreground"
                                   )}
                                 >
                                   <CalendarIcon className="mr-3 h-4 w-4 text-slate-500" />
@@ -291,8 +291,8 @@ export function HerindicatieReminderDialog({
                                 </Button>
                               </FormControl>
                             </PopoverTrigger>
-                            <PopoverContent 
-                              className="w-auto p-0 bg-slate-900 border-slate-800" 
+                            <PopoverContent
+                              className="w-auto p-0 bg-popover border-border"
                               align="start"
                             >
                               <Calendar
@@ -304,13 +304,13 @@ export function HerindicatieReminderDialog({
                                 className="p-3 pointer-events-auto"
                                 classNames={{
                                   day_selected: "bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:bg-gradient-to-r hover:from-amber-600 hover:to-orange-600",
-                                  day_today: "bg-slate-800 border border-amber-500/30",
-                                  day_range_middle: "bg-slate-800/50",
+                                  day_today: "bg-accent border border-amber-500/30",
+                                  day_range_middle: "bg-accent/50",
                                 }}
                               />
                             </PopoverContent>
                           </Popover>
-                          <FormDescription className="text-slate-500 text-xs mt-2">
+                          <FormDescription className="text-muted-foreground text-xs mt-2">
                             Kies wanneer je de herinnering wilt ontvangen (maximaal tot herindicatiedatum)
                           </FormDescription>
                           <FormMessage />
@@ -323,27 +323,27 @@ export function HerindicatieReminderDialog({
                       name="herinneringsType"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-sm font-medium text-slate-300">
+                          <FormLabel className="text-sm font-medium text-muted-foreground">
                             Herinneringstype
                           </FormLabel>
-                          <Select 
-                            onValueChange={field.onChange} 
+                          <Select
+                            onValueChange={field.onChange}
                             defaultValue={field.value}
                             disabled={isSubmitting}
                           >
                             <FormControl>
-                              <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-12">
+                              <SelectTrigger className="bg-muted/50 border-input text-foreground h-12">
                                 <SelectValue />
                               </SelectTrigger>
                             </FormControl>
-                            <SelectContent className="bg-slate-900 border-slate-800">
+                            <SelectContent className="bg-popover border-border">
                               {Object.entries(herinneringsTypeConfig).map(([key, config]) => {
                                 const Icon = config.icon;
                                 return (
-                                  <SelectItem 
-                                    key={key} 
+                                  <SelectItem
+                                    key={key}
                                     value={key}
-                                    className="text-white hover:bg-slate-800 focus:bg-slate-800"
+                                    className="text-foreground hover:bg-accent focus:bg-accent"
                                   >
                                     <div className="flex items-center gap-3">
                                       <div className={`p-1.5 rounded-lg ${config.bgColor}`}>
@@ -356,7 +356,7 @@ export function HerindicatieReminderDialog({
                               })}
                             </SelectContent>
                           </Select>
-                          <FormDescription className="text-slate-500 text-xs mt-2">
+                          <FormDescription className="text-muted-foreground text-xs mt-2">
                             Kies hoe je de herinnering wilt ontvangen
                           </FormDescription>
                           <FormMessage />
@@ -369,14 +369,14 @@ export function HerindicatieReminderDialog({
                       name="notitie"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-sm font-medium text-slate-300">
+                          <FormLabel className="text-sm font-medium text-muted-foreground">
                             Notitie (optioneel)
                           </FormLabel>
                           <FormControl>
-                            <Input 
-                              placeholder="Bijv. urgentie of specifieke aandachtspunten" 
-                              {...field} 
-                              className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-12"
+                            <Input
+                              placeholder="Bijv. urgentie of specifieke aandachtspunten"
+                              {...field}
+                              className="bg-muted/50 border-input text-foreground placeholder:text-muted-foreground h-12"
                               disabled={isSubmitting}
                             />
                           </FormControl>
@@ -392,10 +392,10 @@ export function HerindicatieReminderDialog({
                     transition={{ delay: 0.3 }}
                     className="pt-2"
                   >
-                    <div className="bg-slate-800/30 rounded-lg border border-slate-700 p-4 mb-6">
+                    <div className="bg-muted/30 rounded-lg border border-border p-4 mb-6">
                       <div className="flex items-start gap-3">
                         <Zap className="h-5 w-5 text-amber-400 flex-shrink-0 mt-0.5" />
-                        <p className="text-sm text-slate-400">
+                        <p className="text-sm text-muted-foreground">
                           Tip: Stel herinneringen 1-2 maanden van tevoren in om voldoende tijd te hebben voor de herindicatieprocedure.
                         </p>
                       </div>
@@ -407,7 +407,7 @@ export function HerindicatieReminderDialog({
                         onClick={() => onOpenChange(false)}
                         variant="outline"
                         disabled={isSubmitting}
-                        className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 px-6 h-11"
+                        className="border-input text-muted-foreground hover:text-foreground hover:bg-accent px-6 h-11"
                       >
                         <XCircle className="h-4 w-4 mr-2" />
                         Annuleren

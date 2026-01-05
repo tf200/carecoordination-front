@@ -87,12 +87,12 @@ export function CoordinatorDialog({
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="bg-slate-900 border-slate-800 max-w-2xl">
+            <DialogContent className="bg-background border-border max-w-2xl">
                 <DialogHeader>
-                    <DialogTitle className="text-white text-xl">
+                    <DialogTitle className="text-foreground text-xl">
                         {isEditing ? "Coördinator Bewerken" : "Nieuwe Coördinator"}
                     </DialogTitle>
-                    <DialogDescription className="text-slate-400">
+                    <DialogDescription className="text-muted-foreground">
                         {isEditing
                             ? "Wijzig de gegevens van de coördinator"
                             : "Voeg een nieuwe coördinator toe aan het systeem"}
@@ -104,7 +104,7 @@ export function CoordinatorDialog({
                         {/* Name Fields */}
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="firstName" className="text-slate-300">
+                                <Label htmlFor="firstName" className="text-muted-foreground">
                                     Voornaam *
                                 </Label>
                                 <Input
@@ -113,12 +113,12 @@ export function CoordinatorDialog({
                                     onChange={(e) =>
                                         setFormData({ ...formData, firstName: e.target.value })
                                     }
-                                    className="bg-slate-800/50 border-slate-700 text-white"
+                                    className="bg-muted/50 border-input text-foreground"
                                     required
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="lastName" className="text-slate-300">
+                                <Label htmlFor="lastName" className="text-muted-foreground">
                                     Achternaam *
                                 </Label>
                                 <Input
@@ -127,7 +127,7 @@ export function CoordinatorDialog({
                                     onChange={(e) =>
                                         setFormData({ ...formData, lastName: e.target.value })
                                     }
-                                    className="bg-slate-800/50 border-slate-700 text-white"
+                                    className="bg-muted/50 border-input text-foreground"
                                     required
                                 />
                             </div>
@@ -136,7 +136,7 @@ export function CoordinatorDialog({
                         {/* Contact Fields */}
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="email" className="text-slate-300">
+                                <Label htmlFor="email" className="text-muted-foreground">
                                     E-mailadres *
                                 </Label>
                                 <Input
@@ -146,12 +146,12 @@ export function CoordinatorDialog({
                                     onChange={(e) =>
                                         setFormData({ ...formData, email: e.target.value })
                                     }
-                                    className="bg-slate-800/50 border-slate-700 text-white"
+                                    className="bg-muted/50 border-input text-foreground"
                                     required
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="phone" className="text-slate-300">
+                                <Label htmlFor="phone" className="text-muted-foreground">
                                     Telefoonnummer *
                                 </Label>
                                 <Input
@@ -161,7 +161,7 @@ export function CoordinatorDialog({
                                     onChange={(e) =>
                                         setFormData({ ...formData, phone: e.target.value })
                                     }
-                                    className="bg-slate-800/50 border-slate-700 text-white"
+                                    className="bg-muted/50 border-input text-foreground"
                                     required
                                 />
                             </div>
@@ -170,7 +170,7 @@ export function CoordinatorDialog({
                         {/* Role and Location */}
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="role" className="text-slate-300">
+                                <Label htmlFor="role" className="text-muted-foreground">
                                     Rol *
                                 </Label>
                                 <Select
@@ -179,24 +179,24 @@ export function CoordinatorDialog({
                                         setFormData({ ...formData, role: value })
                                     }
                                 >
-                                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                                    <SelectTrigger className="bg-muted/50 border-input text-foreground">
                                         <SelectValue />
                                     </SelectTrigger>
-                                    <SelectContent className="bg-slate-900 border-slate-700">
-                                        <SelectItem value="Junior Coördinator" className="text-white hover:bg-slate-800">
+                                    <SelectContent className="bg-popover border-border">
+                                        <SelectItem value="Junior Coördinator" className="text-foreground hover:bg-accent">
                                             Junior Coördinator
                                         </SelectItem>
-                                        <SelectItem value="Coördinator" className="text-white hover:bg-slate-800">
+                                        <SelectItem value="Coördinator" className="text-foreground hover:bg-accent">
                                             Coördinator
                                         </SelectItem>
-                                        <SelectItem value="Senior Coördinator" className="text-white hover:bg-slate-800">
+                                        <SelectItem value="Senior Coördinator" className="text-foreground hover:bg-accent">
                                             Senior Coördinator
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="location" className="text-slate-300">
+                                <Label htmlFor="location" className="text-muted-foreground">
                                     Locatie *
                                 </Label>
                                 <Select
@@ -205,23 +205,23 @@ export function CoordinatorDialog({
                                         setFormData({ ...formData, location: value })
                                     }
                                 >
-                                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                                    <SelectTrigger className="bg-muted/50 border-input text-foreground">
                                         <SelectValue placeholder="Selecteer locatie" />
                                     </SelectTrigger>
-                                    <SelectContent className="bg-slate-900 border-slate-700">
-                                        <SelectItem value="Amsterdam" className="text-white hover:bg-slate-800">
+                                    <SelectContent className="bg-popover border-border">
+                                        <SelectItem value="Amsterdam" className="text-foreground hover:bg-accent">
                                             Amsterdam
                                         </SelectItem>
-                                        <SelectItem value="Rotterdam" className="text-white hover:bg-slate-800">
+                                        <SelectItem value="Rotterdam" className="text-foreground hover:bg-accent">
                                             Rotterdam
                                         </SelectItem>
-                                        <SelectItem value="Utrecht" className="text-white hover:bg-slate-800">
+                                        <SelectItem value="Utrecht" className="text-foreground hover:bg-accent">
                                             Utrecht
                                         </SelectItem>
-                                        <SelectItem value="Den Haag" className="text-white hover:bg-slate-800">
+                                        <SelectItem value="Den Haag" className="text-foreground hover:bg-accent">
                                             Den Haag
                                         </SelectItem>
-                                        <SelectItem value="Eindhoven" className="text-white hover:bg-slate-800">
+                                        <SelectItem value="Eindhoven" className="text-foreground hover:bg-accent">
                                             Eindhoven
                                         </SelectItem>
                                     </SelectContent>
@@ -231,7 +231,7 @@ export function CoordinatorDialog({
 
                         {/* Status */}
                         <div className="space-y-2">
-                            <Label htmlFor="status" className="text-slate-300">
+                            <Label htmlFor="status" className="text-muted-foreground">
                                 Status *
                             </Label>
                             <Select
@@ -240,17 +240,17 @@ export function CoordinatorDialog({
                                     setFormData({ ...formData, status: value })
                                 }
                             >
-                                <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                                <SelectTrigger className="bg-muted/50 border-input text-foreground">
                                     <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent className="bg-slate-900 border-slate-700">
-                                    <SelectItem value="pending" className="text-white hover:bg-slate-800">
+                                <SelectContent className="bg-popover border-border">
+                                    <SelectItem value="pending" className="text-foreground hover:bg-accent">
                                         In afwachting
                                     </SelectItem>
-                                    <SelectItem value="active" className="text-white hover:bg-slate-800">
+                                    <SelectItem value="active" className="text-foreground hover:bg-accent">
                                         Actief
                                     </SelectItem>
-                                    <SelectItem value="inactive" className="text-white hover:bg-slate-800">
+                                    <SelectItem value="inactive" className="text-foreground hover:bg-accent">
                                         Inactief
                                     </SelectItem>
                                 </SelectContent>
@@ -263,7 +263,7 @@ export function CoordinatorDialog({
                             type="button"
                             variant="outline"
                             onClick={onClose}
-                            className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800"
+                            className="border-input text-muted-foreground hover:text-foreground hover:bg-accent"
                             disabled={isSaving}
                         >
                             Annuleren

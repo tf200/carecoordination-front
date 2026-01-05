@@ -30,9 +30,11 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useSnackbar } from "notistack";
-import { Upload, XCircle, CheckCircle, User, Calendar, FileText, AlertTriangle, 
-  ExternalLink, Building2, Sparkles, Zap, ChevronDown, BadgeCheck, X, 
-  Search} from "lucide-react";
+import {
+  Upload, XCircle, CheckCircle, User, Calendar, FileText, AlertTriangle,
+  ExternalLink, Building2, Sparkles, Zap, ChevronDown, BadgeCheck, X,
+  Search
+} from "lucide-react";
 import { useState, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -60,38 +62,38 @@ const formSchema = z.object({
 });
 
 const redenConfig = {
-  volgens_plan: { 
-    label: "Volgens Plan", 
+  volgens_plan: {
+    label: "Volgens Plan",
     color: "text-green-400",
     bgColor: "bg-green-500/10",
     icon: BadgeCheck
   },
-  overeenstemming: { 
-    label: "In Overeenstemming", 
+  overeenstemming: {
+    label: "In Overeenstemming",
     color: "text-blue-400",
     bgColor: "bg-blue-500/10",
     icon: BadgeCheck
   },
-  eenzijdig_client: { 
-    label: "Eenzijdig Cliënt", 
+  eenzijdig_client: {
+    label: "Eenzijdig Cliënt",
     color: "text-amber-400",
     bgColor: "bg-amber-500/10",
     icon: AlertTriangle
   },
-  eenzijdig_aanbieder: { 
-    label: "Eenzijdig Aanbieder", 
+  eenzijdig_aanbieder: {
+    label: "Eenzijdig Aanbieder",
     color: "text-orange-400",
     bgColor: "bg-orange-500/10",
     icon: AlertTriangle
   },
-  externe_omstandigheden: { 
-    label: "Externe Omstandigheden", 
+  externe_omstandigheden: {
+    label: "Externe Omstandigheden",
     color: "text-purple-400",
     bgColor: "bg-purple-500/10",
     icon: AlertTriangle
   },
-  anders: { 
-    label: "Anders", 
+  anders: {
+    label: "Anders",
     color: "text-slate-400",
     bgColor: "bg-slate-500/10",
     icon: FileText
@@ -99,20 +101,20 @@ const redenConfig = {
 };
 
 const statusConfig = {
-  in_behandeling: { 
-    label: "In Behandeling", 
+  in_behandeling: {
+    label: "In Behandeling",
     color: "text-amber-400",
     bgColor: "bg-amber-500/10",
     icon: FileText
   },
-  afgerond: { 
-    label: "Afgerond", 
+  afgerond: {
+    label: "Afgerond",
     color: "text-green-400",
     bgColor: "bg-green-500/10",
     icon: CheckCircle
   },
-  bevestigd: { 
-    label: "Bevestigd", 
+  bevestigd: {
+    label: "Bevestigd",
     color: "text-purple-400",
     bgColor: "bg-purple-500/10",
     icon: CheckCircle
@@ -360,7 +362,7 @@ export function UitstroomDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-background border-border">
         <AnimatePresence mode="wait">
           {success ? (
             <motion.div
@@ -379,11 +381,11 @@ export function UitstroomDialog({
                 <CheckCircle className="h-10 w-10 text-emerald-400" />
               </motion.div>
               <div className="space-y-2">
-                <h3 className="text-2xl font-bold text-white">
+                <h3 className="text-2xl font-bold text-foreground">
                   {uitstroom ? "Uitstroom bijgewerkt!" : "Uitstroom geregistreerd!"}
                 </h3>
-                <p className="text-slate-400">
-                  {uitstroom 
+                <p className="text-muted-foreground">
+                  {uitstroom
                     ? `De uitstroom voor ${form.getValues().clientNaam} is bijgewerkt.`
                     : `De uitstroom voor ${form.getValues().clientNaam} is geregistreerd.`
                   }
@@ -407,10 +409,10 @@ export function UitstroomDialog({
                     <FileText className="w-6 h-6 text-red-400" />
                   </div>
                   <div>
-                    <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-red-200 bg-clip-text text-transparent">
+                    <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-red-400/50 bg-clip-text text-transparent">
                       {uitstroom ? "Uitstroom bewerken" : "Nieuwe uitstroom"}
                     </DialogTitle>
-                    <DialogDescription className="text-slate-400 mt-1">
+                    <DialogDescription className="text-muted-foreground mt-1">
                       {uitstroom
                         ? "Bewerk de gegevens van de uitstroom"
                         : "Registreer een cliënt die uit zorg gaat"
@@ -420,7 +422,7 @@ export function UitstroomDialog({
                 </div>
               </DialogHeader>
 
-              <Separator className="bg-slate-800" />
+              <Separator className="bg-border" />
 
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -434,14 +436,14 @@ export function UitstroomDialog({
                     <div className="space-y-3">
                       <div className="flex items-center gap-2">
                         <User className="h-4 w-4 text-blue-400" />
-                        <FormLabel className="text-sm font-medium text-slate-300">
+                        <FormLabel className="text-sm font-medium text-muted-foreground">
                           Cliënt Naam *
                         </FormLabel>
                       </div>
-                      
+
                       <div className="relative">
-                        <Input 
-                          placeholder="Zoek cliënt op naam..." 
+                        <Input
+                          placeholder="Zoek cliënt op naam..."
                           value={clientSearchQuery}
                           onChange={(e) => {
                             setClientSearchQuery(e.target.value);
@@ -449,35 +451,35 @@ export function UitstroomDialog({
                               form.setValue('clientNaam', e.target.value);
                             }
                           }}
-                          className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11 pl-10"
+                          className="bg-muted/50 border-input text-foreground placeholder:text-muted-foreground h-11 pl-10"
                           disabled={!!uitstroom?.id || isSaving}
                         />
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                        
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+
                         {showClientList && filteredClients.length > 0 && (
-                          <div className="absolute z-10 w-full mt-1 bg-slate-900 border border-slate-800 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                          <div className="absolute z-10 w-full mt-1 bg-popover border border-border rounded-lg shadow-lg max-h-60 overflow-y-auto">
                             {filteredClients.map((client) => (
                               <button
                                 key={client.id}
                                 type="button"
-                                className="w-full text-left p-3 hover:bg-slate-800 border-b border-slate-800 last:border-b-0 transition-colors"
+                                className="w-full text-left p-3 hover:bg-accent border-b border-border last:border-b-0 transition-colors"
                                 onClick={() => handleClientSelect(
-                                  client.id, 
+                                  client.id,
                                   `${client.first_name} ${client.last_name}`
                                 )}
                               >
                                 <div className="flex items-center justify-between">
-                                  <span className="text-white font-medium">
+                                  <span className="text-foreground font-medium">
                                     {client.first_name} {client.last_name}
                                   </span>
-                                  <Badge 
-                                    variant="outline" 
+                                  <Badge
+                                    variant="outline"
                                     className={`${client.contract_status === 'completed' ? 'border-green-500/30 text-green-400' : 'border-red-500/30 text-red-400'} text-xs`}
                                   >
                                     {client.contract_status === 'completed' ? 'Afgerond' : 'Beëindigd'}
                                   </Badge>
                                 </div>
-                                <p className="text-xs text-slate-400 mt-1">
+                                <p className="text-xs text-muted-foreground mt-1">
                                   Laatste status: {new Date(client.status_change_date).toLocaleDateString('nl-NL')}
                                 </p>
                               </button>
@@ -485,7 +487,7 @@ export function UitstroomDialog({
                           </div>
                         )}
                       </div>
-                      
+
                       {uitstroom?.id && (
                         <div className="p-3 bg-gradient-to-r from-green-500/10 to-emerald-500/10 rounded-lg border border-green-500/20">
                           <p className="text-sm text-green-400 flex items-center gap-2">
@@ -503,17 +505,17 @@ export function UitstroomDialog({
                         name="uitstroomDatum"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-muted-foreground">
                               <div className="flex items-center gap-2">
                                 <Calendar className="h-4 w-4 text-blue-400" />
                                 Uitstroomdatum *
                               </div>
                             </FormLabel>
                             <FormControl>
-                              <Input 
-                                type="date" 
-                                {...field} 
-                                className="bg-slate-800/50 border-slate-700 text-white h-11 [color-scheme:dark]"
+                              <Input
+                                type="date"
+                                {...field}
+                                className="bg-muted/50 border-input text-foreground h-11 [color-scheme:dark]"
                                 disabled={isSaving}
                               />
                             </FormControl>
@@ -521,39 +523,39 @@ export function UitstroomDialog({
                           </FormItem>
                         )}
                       />
-                      
+
                       <FormField
                         control={form.control}
                         name="coordinator"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-muted-foreground">
                               <div className="flex items-center gap-2">
                                 <User className="h-4 w-4 text-blue-400" />
                                 Coördinator *
                               </div>
                             </FormLabel>
-                            <Select 
-                              onValueChange={field.onChange} 
+                            <Select
+                              onValueChange={field.onChange}
                               defaultValue={field.value}
                               disabled={isSaving}
                             >
                               <FormControl>
-                                <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                <SelectTrigger className="bg-muted/50 border-input text-foreground h-11">
                                   <SelectValue placeholder="Selecteer coördinator" />
                                 </SelectTrigger>
                               </FormControl>
-                              <SelectContent className="bg-slate-900 border-slate-800">
-                                <SelectItem value="Dr. Sarah van der Berg" className="text-white hover:bg-slate-800">
+                              <SelectContent className="bg-popover border-border">
+                                <SelectItem value="Dr. Sarah van der Berg" className="text-foreground hover:bg-accent">
                                   Dr. Sarah van der Berg
                                 </SelectItem>
-                                <SelectItem value="Dr. Mohammed El-Amin" className="text-white hover:bg-slate-800">
+                                <SelectItem value="Dr. Mohammed El-Amin" className="text-foreground hover:bg-accent">
                                   Dr. Mohammed El-Amin
                                 </SelectItem>
-                                <SelectItem value="Drs. Linda Bakker" className="text-white hover:bg-slate-800">
+                                <SelectItem value="Drs. Linda Bakker" className="text-foreground hover:bg-accent">
                                   Drs. Linda Bakker
                                 </SelectItem>
-                                <SelectItem value="Dr. Thomas de Vries" className="text-white hover:bg-slate-800">
+                                <SelectItem value="Dr. Thomas de Vries" className="text-foreground hover:bg-accent">
                                   Dr. Thomas de Vries
                                 </SelectItem>
                               </SelectContent>
@@ -571,27 +573,27 @@ export function UitstroomDialog({
                         name="reden"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-muted-foreground">
                               Reden van Uitstroom *
                             </FormLabel>
-                            <Select 
-                              onValueChange={field.onChange} 
+                            <Select
+                              onValueChange={field.onChange}
                               defaultValue={field.value}
                               disabled={isSaving}
                             >
                               <FormControl>
-                                <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                <SelectTrigger className="bg-muted/50 border-input text-foreground h-11">
                                   <SelectValue />
                                 </SelectTrigger>
                               </FormControl>
-                              <SelectContent className="bg-slate-900 border-slate-800">
+                              <SelectContent className="bg-popover border-border">
                                 {Object.entries(redenConfig).map(([key, config]) => {
                                   const Icon = config.icon;
                                   return (
-                                    <SelectItem 
-                                      key={key} 
+                                    <SelectItem
+                                      key={key}
                                       value={key}
-                                      className="text-white hover:bg-slate-800"
+                                      className="text-foreground hover:bg-accent"
                                     >
                                       <div className="flex items-center gap-2">
                                         <div className={`p-1.5 rounded-lg ${config.bgColor}`}>
@@ -608,33 +610,33 @@ export function UitstroomDialog({
                           </FormItem>
                         )}
                       />
-                      
+
                       <FormField
                         control={form.control}
                         name="status"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-muted-foreground">
                               Status *
                             </FormLabel>
-                            <Select 
-                              onValueChange={field.onChange} 
+                            <Select
+                              onValueChange={field.onChange}
                               defaultValue={field.value}
                               disabled={isSaving}
                             >
                               <FormControl>
-                                <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                <SelectTrigger className="bg-muted/50 border-input text-foreground h-11">
                                   <SelectValue />
                                 </SelectTrigger>
                               </FormControl>
-                              <SelectContent className="bg-slate-900 border-slate-800">
+                              <SelectContent className="bg-popover border-border">
                                 {Object.entries(statusConfig).map(([key, config]) => {
                                   const Icon = config.icon;
                                   return (
-                                    <SelectItem 
-                                      key={key} 
+                                    <SelectItem
+                                      key={key}
                                       value={key}
-                                      className="text-white hover:bg-slate-800"
+                                      className="text-foreground hover:bg-accent"
                                     >
                                       <div className="flex items-center gap-2">
                                         <div className={`p-1.5 rounded-lg ${config.bgColor}`}>
@@ -659,21 +661,21 @@ export function UitstroomDialog({
                       name="naarOrganisatie"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-sm font-medium text-slate-300">
+                          <FormLabel className="text-sm font-medium text-muted-foreground">
                             <div className="flex items-center gap-2">
                               <Building2 className="h-4 w-4 text-blue-400" />
                               Naar Organisatie
                             </div>
                           </FormLabel>
                           <FormControl>
-                            <Input 
-                              placeholder="Naam van nieuwe zorgaanbieder..." 
-                              {...field} 
-                              className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11"
+                            <Input
+                              placeholder="Naam van nieuwe zorgaanbieder..."
+                              {...field}
+                              className="bg-muted/50 border-input text-foreground placeholder:text-muted-foreground h-11"
                               disabled={isSaving}
                             />
                           </FormControl>
-                          <FormDescription className="text-slate-500 text-xs">
+                          <FormDescription className="text-muted-foreground text-xs">
                             Vul in als de cliënt naar een andere organisatie gaat
                           </FormDescription>
                           <FormMessage />
@@ -688,17 +690,17 @@ export function UitstroomDialog({
                         name="opmerkingen"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-muted-foreground">
                               <div className="flex items-center gap-2">
                                 <AlertTriangle className="h-4 w-4 text-amber-400" />
                                 Toelichting *
                               </div>
                             </FormLabel>
                             <FormControl>
-                              <Textarea 
+                              <Textarea
                                 placeholder="Geef een toelichting bij de uitstroomreden..."
-                                className="min-h-[100px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
-                                {...field} 
+                                className="min-h-[100px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground resize-none"
+                                {...field}
                                 disabled={isSaving}
                               />
                             </FormControl>
@@ -714,21 +716,21 @@ export function UitstroomDialog({
                       name="afsluitRapport"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-sm font-medium text-slate-300">
+                          <FormLabel className="text-sm font-medium text-muted-foreground">
                             <div className="flex items-center gap-2">
                               <FileText className="h-4 w-4 text-blue-400" />
                               Afsluitrapport
                             </div>
                           </FormLabel>
                           <FormControl>
-                            <Textarea 
+                            <Textarea
                               placeholder="Samenvatting van het zorgtraject, bereikte doelen, aanbevelingen..."
-                              className="min-h-[120px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
-                              {...field} 
+                              className="min-h-[120px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground resize-none"
+                              {...field}
                               disabled={isSaving}
                             />
                           </FormControl>
-                          <FormDescription className="text-slate-500 text-xs">
+                          <FormDescription className="text-muted-foreground text-xs">
                             Dit rapport wordt toegevoegd aan het cliëntdossier
                           </FormDescription>
                           <FormMessage />
@@ -742,14 +744,14 @@ export function UitstroomDialog({
                       name="evaluatie"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-sm font-medium text-slate-300">
+                          <FormLabel className="text-sm font-medium text-muted-foreground">
                             Evaluatie
                           </FormLabel>
                           <FormControl>
-                            <Textarea 
+                            <Textarea
                               placeholder="Evaluatie van de uitstroom (optioneel, vaak na 3 maanden)..."
-                              className="min-h-[80px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
-                              {...field} 
+                              className="min-h-[80px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground resize-none"
+                              {...field}
                               disabled={isSaving}
                             />
                           </FormControl>
@@ -769,20 +771,20 @@ export function UitstroomDialog({
                     <div className="space-y-2">
                       <div className="flex items-center gap-2">
                         <Upload className="h-4 w-4 text-blue-400" />
-                        <FormLabel className="text-sm font-medium text-slate-300">
+                        <FormLabel className="text-sm font-medium text-muted-foreground">
                           Document Upload
                         </FormLabel>
                       </div>
-                      
-                      <div className="border-2 border-dashed border-slate-700 rounded-xl p-6 text-center hover:border-blue-500/50 transition-colors group">
-                        <Upload className="w-8 h-8 mx-auto mb-3 text-slate-500 group-hover:text-blue-400 transition-colors" />
-                        <p className="text-sm text-slate-400 mb-4">
+
+                      <div className="border-2 border-dashed border-input rounded-xl p-6 text-center hover:border-blue-500/50 transition-colors group">
+                        <Upload className="w-8 h-8 mx-auto mb-3 text-muted-foreground group-hover:text-blue-400 transition-colors" />
+                        <p className="text-sm text-muted-foreground mb-4">
                           Sleep hier bestanden of klik om te uploaden
                         </p>
                         <p className="text-xs text-slate-500 mb-4">
                           Ondersteunde formaten: PDF, DOC, DOCX, JPG, PNG (max. 10MB per bestand)
                         </p>
-                        
+
                         <div className="flex justify-center gap-2">
                           <Button
                             type="button"
@@ -808,7 +810,7 @@ export function UitstroomDialog({
                             }}
                             disabled={isSaving}
                           />
-                          
+
                           {uploadedFiles.length > 0 && (
                             <Button
                               type="button"
@@ -823,7 +825,7 @@ export function UitstroomDialog({
                           )}
                         </div>
                       </div>
-                      
+
                       {uploadedFiles.length > 0 && (
                         <div className="space-y-2">
                           <p className="text-sm font-medium text-slate-400">

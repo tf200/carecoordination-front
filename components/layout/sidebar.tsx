@@ -73,11 +73,11 @@ export default function Sidebar() {
       initial={{ x: -100, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className={`flex flex-col h-screen bg-gradient-to-b from-slate-900/90 to-slate-950/90 backdrop-blur-xl border-r border-slate-800 transition-all duration-300 ${isCollapsed ? "w-20" : "w-64"
+      className={`flex flex-col h-screen bg-white/80 dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/90 backdrop-blur-xl border-r border-slate-200 dark:border-slate-800 transition-all duration-300 ${isCollapsed ? "w-20" : "w-64"
         }`}
     >
       {/* Logo Section */}
-      <div className="p-6 border-b border-slate-800">
+      <div className="p-6 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center justify-between">
           {!isCollapsed ? (
             <motion.div
@@ -89,10 +89,10 @@ export default function Sidebar() {
                 <HeartPulse className="h-6 w-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+                <h1 className="text-xl font-bold bg-gradient-to-r from-slate-900 to-purple-700 dark:from-white dark:to-purple-200 bg-clip-text text-transparent">
                   Zorgcoördinatie
                 </h1>
-                <p className="text-xs text-slate-500">Enterprise Suite</p>
+                <p className="text-xs text-slate-500 dark:text-slate-500">Enterprise Suite</p>
               </div>
             </motion.div>
           ) : (
@@ -109,7 +109,7 @@ export default function Sidebar() {
                   variant="ghost"
                   size="icon"
                   onClick={() => setIsCollapsed(!isCollapsed)}
-                  className="h-8 w-8 text-slate-400 hover:text-white hover:bg-slate-800"
+                  className="h-8 w-8 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
                   {isCollapsed ? (
                     <ChevronRight className="h-4 w-4" />
@@ -127,7 +127,7 @@ export default function Sidebar() {
       </div>
 
       {/* User Profile */}
-      <div className="p-6 border-b border-slate-800">
+      <div className="p-6 border-b border-slate-200 dark:border-slate-800">
         <div className={`flex ${isCollapsed ? "justify-center" : "gap-3"} items-center`}>
           <Avatar className="h-10 w-10 border-2 border-purple-500/20">
             <AvatarImage src="/api/placeholder/40/40" />
@@ -141,35 +141,12 @@ export default function Sidebar() {
               animate={{ opacity: 1, x: 0 }}
               className="flex-1 overflow-hidden"
             >
-              <h3 className="font-semibold text-white truncate">John Doe</h3>
-              <p className="text-xs text-slate-400 truncate">Admin </p>
+              <h3 className="font-semibold text-slate-900 dark:text-white truncate">John Doe</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">Admin </p>
             </motion.div>
           )}
         </div>
       </div>
-
-      {/* Quick Actions
-      {!isCollapsed && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="p-4 mx-4 my-2 bg-gradient-to-r from-purple-900/20 to-pink-900/20 rounded-xl border border-purple-500/20"
-        >
-          <p className="text-xs font-medium text-slate-300 mb-2">Quick Actions</p>
-          <div className="space-y-2">
-            {quickActions.map((action, index) => (
-              <Button
-                key={index}
-                variant="ghost"
-                className="w-full justify-start h-8 text-xs hover:bg-slate-800/50"
-              >
-                <action.icon className={`h-3 w-3 mr-2 ${action.color}`} />
-                {action.label}
-              </Button>
-            ))}
-          </div>
-        </motion.div>
-      )} */}
 
       {/* Navigation */}
       <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
@@ -188,8 +165,8 @@ export default function Sidebar() {
                       <Button
                         variant={isActive ? "secondary" : "ghost"}
                         className={`w-full justify-start h-10 mb-1 relative overflow-hidden ${isActive
-                          ? "bg-gradient-to-r from-purple-600/20 to-pink-600/20 border border-purple-500/30 text-white"
-                          : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+                          ? "bg-gradient-to-r from-purple-100 to-pink-100 dark:from-purple-600/20 dark:to-pink-600/20 border border-purple-200 dark:border-purple-500/30 text-purple-700 dark:text-white"
+                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50"
                           } ${isCollapsed ? "px-2" : "px-3"}`}
                       >
                         <div className="relative flex items-center">
@@ -236,42 +213,16 @@ export default function Sidebar() {
       </nav>
 
       {/* Bottom Section */}
-      <div className="p-4 border-t border-slate-800 space-y-2">
-        {/* {!isCollapsed && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="px-3 py-2 bg-slate-800/30 rounded-lg"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-slate-400">Storage</p>
-                <p className="text-sm text-white">75% used</p>
-              </div>
-              <Button size="sm" variant="ghost" className="h-6 text-xs">
-                Upgrade
-              </Button>
-            </div>
-            <div className="mt-2 h-1 bg-slate-800 rounded-full overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: "75%" }}
-                transition={{ duration: 1, delay: 0.5 }}
-                className="h-full bg-gradient-to-r from-purple-500 to-pink-500"
-              />
-            </div>
-          </motion.div>
-        )} */}
-
-        <Separator className="bg-slate-800" />
+      <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <Separator className="bg-slate-200 dark:bg-slate-800" />
 
         <div className="space-y-1">
           <Link href="/settings/roles">
             <Button
               variant={pathname.startsWith("/settings") ? "secondary" : "ghost"}
               className={`w-full justify-start ${pathname.startsWith("/settings")
-                ? "bg-gradient-to-r from-purple-600/20 to-pink-600/20 border border-purple-500/30 text-white"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+                ? "bg-gradient-to-r from-purple-100 to-pink-100 dark:from-purple-600/20 dark:to-pink-600/20 border border-purple-200 dark:border-purple-500/30 text-purple-700 dark:text-white"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50"
                 } ${isCollapsed ? "px-2" : "px-3"}`}
             >
               <Settings className="h-4 w-4" />
@@ -280,7 +231,7 @@ export default function Sidebar() {
           </Link>
           <Button
             variant="ghost"
-            className={`w-full justify-start text-slate-400 hover:text-white hover:bg-slate-800/50 ${isCollapsed ? "px-2" : "px-3"
+            className={`w-full justify-start text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 ${isCollapsed ? "px-2" : "px-3"
               }`}
           >
             <HelpCircle className="h-4 w-4" />
@@ -288,7 +239,7 @@ export default function Sidebar() {
           </Button>
           <Button
             variant="ghost"
-            className={`w-full justify-start text-red-400 hover:text-red-300 hover:bg-red-900/20 ${isCollapsed ? "px-2" : "px-3"
+            className={`w-full justify-start text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 ${isCollapsed ? "px-2" : "px-3"
               }`}
           >
             <LogOut className="h-4 w-4" />

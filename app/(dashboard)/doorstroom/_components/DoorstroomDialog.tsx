@@ -50,20 +50,20 @@ const formSchema = z.object({
 });
 
 const statusConfig = {
-  aanvraag: { 
-    label: "Aanvraag", 
+  aanvraag: {
+    label: "Aanvraag",
     color: "text-amber-400",
     bgColor: "bg-amber-500/10",
     icon: FileText
   },
-  akkoord: { 
-    label: "Akkoord", 
+  akkoord: {
+    label: "Akkoord",
     color: "text-green-400",
     bgColor: "bg-green-500/10",
     icon: CheckCircle
   },
-  verwerkt: { 
-    label: "Verwerkt", 
+  verwerkt: {
+    label: "Verwerkt",
     color: "text-purple-400",
     bgColor: "bg-purple-500/10",
     icon: CheckCircle
@@ -71,20 +71,20 @@ const statusConfig = {
 };
 
 const urgentieConfig = {
-  laag: { 
-    label: "Laag", 
+  laag: {
+    label: "Laag",
     color: "text-blue-400",
     bgColor: "bg-blue-500/10",
     borderColor: "border-blue-500/30"
   },
-  gemiddeld: { 
-    label: "Gemiddeld", 
+  gemiddeld: {
+    label: "Gemiddeld",
     color: "text-amber-400",
     bgColor: "bg-amber-500/10",
     borderColor: "border-amber-500/30"
   },
-  hoog: { 
-    label: "Hoog", 
+  hoog: {
+    label: "Hoog",
     color: "text-red-400",
     bgColor: "bg-red-500/10",
     borderColor: "border-red-500/30"
@@ -123,12 +123,12 @@ export function DoorstroomDialog({
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
-    
+
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 800));
-    
+
     console.log(values);
-    
+
     setSuccess(true);
     setTimeout(() => {
       setSuccess(false);
@@ -140,7 +140,7 @@ export function DoorstroomDialog({
 
   const locationOptions = [
     "Amsterdam Zuid",
-    "Amsterdam Noord", 
+    "Amsterdam Noord",
     "Rotterdam Centrum",
     "Rotterdam West",
     "Utrecht West",
@@ -153,7 +153,7 @@ export function DoorstroomDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-background border-border">
         <AnimatePresence mode="wait">
           {success ? (
             <motion.div
@@ -172,11 +172,11 @@ export function DoorstroomDialog({
                 <CheckCircle className="h-10 w-10 text-emerald-400" />
               </motion.div>
               <div className="space-y-2">
-                <h3 className="text-2xl font-bold text-white">
+                <h3 className="text-2xl font-bold text-foreground">
                   {doorstroom ? "Doorstroom bijgewerkt!" : "Doorstroom aangemaakt!"}
                 </h3>
-                <p className="text-slate-400">
-                  {doorstroom 
+                <p className="text-muted-foreground">
+                  {doorstroom
                     ? `De doorstroom voor ${form.getValues().clientNaam} is succesvol bijgewerkt.`
                     : `De nieuwe doorstroom voor ${form.getValues().clientNaam} is aangemaakt.`
                   }
@@ -200,10 +200,10 @@ export function DoorstroomDialog({
                     <ArrowRight className="w-6 h-6 text-blue-400" />
                   </div>
                   <div>
-                    <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+                    <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-blue-400/50 bg-clip-text text-transparent">
                       {doorstroom ? "Doorstroom bewerken" : "Nieuwe interne doorstroom"}
                     </DialogTitle>
-                    <DialogDescription className="text-slate-400 mt-1">
+                    <DialogDescription className="text-muted-foreground mt-1">
                       {doorstroom
                         ? "Bewerk de gegevens van de interne doorstroom"
                         : "Registreer een interne doorstroom naar een andere locatie"
@@ -213,7 +213,7 @@ export function DoorstroomDialog({
                 </div>
               </DialogHeader>
 
-              <Separator className="bg-slate-800" />
+              <Separator className="bg-border" />
 
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -229,17 +229,17 @@ export function DoorstroomDialog({
                       name="clientNaam"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-sm font-medium text-slate-300">
+                          <FormLabel className="text-sm font-medium text-muted-foreground">
                             <div className="flex items-center gap-2">
                               <User className="h-4 w-4 text-blue-400" />
                               Cliënt Naam *
                             </div>
                           </FormLabel>
                           <FormControl>
-                            <Input 
-                              placeholder="Volledige naam" 
-                              {...field} 
-                              className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11"
+                            <Input
+                              placeholder="Volledige naam"
+                              {...field}
+                              className="bg-muted/50 border-input text-foreground placeholder:text-muted-foreground h-11"
                               disabled={isSubmitting}
                             />
                           </FormControl>
@@ -252,36 +252,36 @@ export function DoorstroomDialog({
                     <div className="space-y-3">
                       <div className="flex items-center gap-2">
                         <MapPin className="h-4 w-4 text-purple-400" />
-                        <FormLabel className="text-sm font-medium text-slate-300">
+                        <FormLabel className="text-sm font-medium text-muted-foreground">
                           Locatie Overdracht *
                         </FormLabel>
                       </div>
-                      
+
                       <div className="grid grid-cols-2 gap-4">
                         <FormField
                           control={form.control}
                           name="vanLocatie"
                           render={({ field }) => (
                             <FormItem>
-                              <FormDescription className="text-xs text-slate-500 mb-2">
+                              <FormDescription className="text-xs text-muted-foreground mb-2">
                                 Van Locatie
                               </FormDescription>
-                              <Select 
-                                onValueChange={field.onChange} 
+                              <Select
+                                onValueChange={field.onChange}
                                 defaultValue={field.value}
                                 disabled={isSubmitting}
                               >
                                 <FormControl>
-                                  <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                  <SelectTrigger className="bg-muted/50 border-input text-foreground h-11">
                                     <SelectValue placeholder="Selecteer huidige locatie" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent className="bg-slate-900 border-slate-800 max-h-[200px]">
+                                <SelectContent className="bg-popover border-border max-h-[200px]">
                                   {locationOptions.map((location) => (
-                                    <SelectItem 
-                                      key={location} 
+                                    <SelectItem
+                                      key={location}
                                       value={location}
-                                      className="text-white hover:bg-slate-800 focus:bg-slate-800"
+                                      className="text-foreground hover:bg-accent focus:bg-accent"
                                     >
                                       {location}
                                     </SelectItem>
@@ -292,31 +292,31 @@ export function DoorstroomDialog({
                             </FormItem>
                           )}
                         />
-                        
+
                         <FormField
                           control={form.control}
                           name="naarLocatie"
                           render={({ field }) => (
                             <FormItem>
-                              <FormDescription className="text-xs text-slate-500 mb-2">
+                              <FormDescription className="text-xs text-muted-foreground mb-2">
                                 Naar Locatie
                               </FormDescription>
-                              <Select 
-                                onValueChange={field.onChange} 
+                              <Select
+                                onValueChange={field.onChange}
                                 defaultValue={field.value}
                                 disabled={isSubmitting}
                               >
                                 <FormControl>
-                                  <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                  <SelectTrigger className="bg-muted/50 border-input text-foreground h-11">
                                     <SelectValue placeholder="Selecteer nieuwe locatie" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent className="bg-slate-900 border-slate-800 max-h-[200px]">
+                                <SelectContent className="bg-popover border-border max-h-[200px]">
                                   {locationOptions.map((location) => (
-                                    <SelectItem 
-                                      key={location} 
+                                    <SelectItem
+                                      key={location}
                                       value={location}
-                                      className="text-white hover:bg-slate-800 focus:bg-slate-800"
+                                      className="text-foreground hover:bg-accent focus:bg-accent"
                                     >
                                       {location}
                                     </SelectItem>
@@ -328,11 +328,11 @@ export function DoorstroomDialog({
                           )}
                         />
                       </div>
-                      
+
                       {/* Arrow between locations */}
                       <div className="flex items-center justify-center pt-2">
-                        <div className="p-2 rounded-full bg-gradient-to-r from-slate-800/50 to-slate-900/50 border border-slate-700">
-                          <ArrowRight className="h-5 w-5 text-slate-500" />
+                        <div className="p-2 rounded-full bg-gradient-to-r from-slate-100/50 to-slate-200/50 border border-slate-200 dark:from-slate-800/50 dark:to-slate-900/50 dark:border-slate-700">
+                          <ArrowRight className="h-5 w-5 text-muted-foreground" />
                         </div>
                       </div>
                     </div>
@@ -344,14 +344,14 @@ export function DoorstroomDialog({
                         name="oudeMentor"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-muted-foreground">
                               Huidige Mentor *
                             </FormLabel>
                             <FormControl>
-                              <Input 
-                                placeholder="Naam huidige mentor" 
-                                {...field} 
-                                className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11"
+                              <Input
+                                placeholder="Naam huidige mentor"
+                                {...field}
+                                className="bg-muted/50 border-input text-foreground placeholder:text-muted-foreground h-11"
                                 disabled={isSubmitting}
                               />
                             </FormControl>
@@ -364,14 +364,14 @@ export function DoorstroomDialog({
                         name="nieuweMentor"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-muted-foreground">
                               Nieuwe Mentor *
                             </FormLabel>
                             <FormControl>
-                              <Input 
-                                placeholder="Naam nieuwe mentor" 
-                                {...field} 
-                                className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 h-11"
+                              <Input
+                                placeholder="Naam nieuwe mentor"
+                                {...field}
+                                className="bg-muted/50 border-input text-foreground placeholder:text-muted-foreground h-11"
                                 disabled={isSubmitting}
                               />
                             </FormControl>
@@ -388,17 +388,17 @@ export function DoorstroomDialog({
                         name="aanvraagDatum"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-muted-foreground">
                               <div className="flex items-center gap-2">
                                 <Calendar className="h-4 w-4 text-blue-400" />
                                 Aanvraagdatum *
                               </div>
                             </FormLabel>
                             <FormControl>
-                              <Input 
-                                type="date" 
-                                {...field} 
-                                className="bg-slate-800/50 border-slate-700 text-white h-11 [color-scheme:dark]"
+                              <Input
+                                type="date"
+                                {...field}
+                                className="bg-muted/50 border-input text-foreground h-11 [color-scheme:dark]"
                                 disabled={isSubmitting}
                               />
                             </FormControl>
@@ -406,34 +406,34 @@ export function DoorstroomDialog({
                           </FormItem>
                         )}
                       />
-                      
+
                       <FormField
                         control={form.control}
                         name="urgentie"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-muted-foreground">
                               <div className="flex items-center gap-2">
                                 <AlertTriangle className="h-4 w-4 text-amber-400" />
                                 Urgentie
                               </div>
                             </FormLabel>
-                            <Select 
-                              onValueChange={field.onChange} 
+                            <Select
+                              onValueChange={field.onChange}
                               defaultValue={field.value}
                               disabled={isSubmitting}
                             >
                               <FormControl>
-                                <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                <SelectTrigger className="bg-muted/50 border-input text-foreground h-11">
                                   <SelectValue placeholder="Selecteer urgentie" />
                                 </SelectTrigger>
                               </FormControl>
-                              <SelectContent className="bg-slate-900 border-slate-800">
+                              <SelectContent className="bg-popover border-border">
                                 {Object.entries(urgentieConfig).map(([key, config]) => (
-                                  <SelectItem 
-                                    key={key} 
+                                  <SelectItem
+                                    key={key}
                                     value={key}
-                                    className="text-white hover:bg-slate-800 focus:bg-slate-800"
+                                    className="text-foreground hover:bg-accent focus:bg-accent"
                                   >
                                     <div className="flex items-center gap-2">
                                       <div className={`w-2 h-2 rounded-full ${config.bgColor.replace('bg-', 'bg-')}`} />
@@ -455,21 +455,21 @@ export function DoorstroomDialog({
                       name="reden"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-sm font-medium text-slate-300">
+                          <FormLabel className="text-sm font-medium text-muted-foreground">
                             <div className="flex items-center gap-2">
                               <FileText className="h-4 w-4 text-blue-400" />
                               Reden van Doorstroom *
                             </div>
                           </FormLabel>
                           <FormControl>
-                            <Textarea 
+                            <Textarea
                               placeholder="Beschrijf de reden van de interne doorstroom..."
-                              className="min-h-[120px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
-                              {...field} 
+                              className="min-h-[120px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground resize-none"
+                              {...field}
                               disabled={isSubmitting}
                             />
                           </FormControl>
-                          <FormDescription className="text-slate-500 text-xs">
+                          <FormDescription className="text-muted-foreground text-xs">
                             Minimaal 10 karakters
                           </FormDescription>
                           <FormMessage />
@@ -484,27 +484,27 @@ export function DoorstroomDialog({
                         name="status"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-muted-foreground">
                               Status *
                             </FormLabel>
-                            <Select 
-                              onValueChange={field.onChange} 
+                            <Select
+                              onValueChange={field.onChange}
                               defaultValue={field.value}
                               disabled={isSubmitting}
                             >
                               <FormControl>
-                                <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white h-11">
+                                <SelectTrigger className="bg-muted/50 border-input text-foreground h-11">
                                   <SelectValue />
                                 </SelectTrigger>
                               </FormControl>
-                              <SelectContent className="bg-slate-900 border-slate-800">
+                              <SelectContent className="bg-popover border-border">
                                 {Object.entries(statusConfig).map(([key, config]) => {
                                   const Icon = config.icon;
                                   return (
-                                    <SelectItem 
-                                      key={key} 
+                                    <SelectItem
+                                      key={key}
                                       value={key}
-                                      className="text-white hover:bg-slate-800 focus:bg-slate-800"
+                                      className="text-foreground hover:bg-accent focus:bg-accent"
                                     >
                                       <div className="flex items-center gap-2">
                                         <div className={`p-1.5 rounded-lg ${config.bgColor}`}>
@@ -527,14 +527,14 @@ export function DoorstroomDialog({
                         name="overdrachtsRapport"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-slate-300">
+                            <FormLabel className="text-sm font-medium text-muted-foreground">
                               Overdrachtsrapport
                             </FormLabel>
                             <FormControl>
-                              <Textarea 
+                              <Textarea
                                 placeholder="Belangrijke informatie voor overdracht..."
-                                className="min-h-[100px] bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 resize-none"
-                                {...field} 
+                                className="min-h-[100px] bg-muted/50 border-input text-foreground placeholder:text-muted-foreground resize-none"
+                                {...field}
                                 disabled={isSubmitting}
                               />
                             </FormControl>
@@ -556,7 +556,7 @@ export function DoorstroomDialog({
                       <Zap className="h-5 w-5 text-blue-400 flex-shrink-0 mt-0.5" />
                       <div className="space-y-1">
                         <p className="font-medium text-white">Tips voor soepele overdracht</p>
-                        <ul className="text-sm text-slate-400 space-y-1 list-disc list-inside">
+                        <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
                           <li>Zorg voor minimaal 2 weken overlap tussen mentoren</li>
                           <li>Plan een gezamenlijk overdrachtsgesprek in</li>
                           <li>Documenteer belangrijke gedragingen en routines</li>
@@ -578,7 +578,7 @@ export function DoorstroomDialog({
                       onClick={() => onOpenChange(false)}
                       variant="outline"
                       disabled={isSubmitting}
-                      className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 px-6 h-11"
+                      className="border-input text-muted-foreground hover:text-foreground hover:bg-accent px-6 h-11"
                     >
                       <XCircle className="h-4 w-4 mr-2" />
                       Annuleren

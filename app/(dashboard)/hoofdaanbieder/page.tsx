@@ -169,33 +169,33 @@ function HoofdaanbiedersTab() {
         className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
       >
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-indigo-200 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold text-foreground">
             Verwijzende Organisaties
           </h1>
-          <p className="text-slate-400 mt-2">
+          <p className="text-muted-foreground mt-2">
             Overzicht en beheer van verwijzende organisaties
           </p>
         </div>
         <div className="flex items-center gap-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="border-slate-700 text-slate-300 hover:text-white">
+              <Button variant="outline" className="border-border text-foreground hover:bg-accent hover:text-accent-foreground">
                 <Download className="h-4 w-4 mr-2" />
                 Exporteren
                 <ChevronDown className="h-4 w-4 ml-2" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="bg-slate-900 border-slate-700">
+            <DropdownMenuContent className="bg-card border-border">
               <DropdownMenuItem
                 onClick={() => handleExport("excel")}
-                className="text-slate-300 hover:text-white hover:bg-slate-800"
+                className="text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <FileText className="h-4 w-4 mr-2" />
                 Export naar Excel
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => handleExport("pdf")}
-                className="text-slate-300 hover:text-white hover:bg-slate-800"
+                className="text-foreground hover:bg-accent hover:text-accent-foreground"
               >
                 <FileText className="h-4 w-4 mr-2" />
                 Export naar PDF
@@ -222,60 +222,60 @@ function HoofdaanbiedersTab() {
         transition={{ delay: 0.1 }}
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
       >
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Totaal Organisaties</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.totaal}</p>
-                <p className="text-xs text-slate-500 mt-1">Geregistreerde partners</p>
+                <p className="text-sm text-muted-foreground">Totaal Organisaties</p>
+                <p className="text-3xl font-bold text-foreground mt-2">{stats.totaal}</p>
+                <p className="text-xs text-muted-foreground mt-1">Geregistreerde partners</p>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-indigo-500/20 to-purple-500/20">
+              <div className="p-3 rounded-xl bg-indigo-500/20">
                 <Building2 className="h-6 w-6 text-indigo-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Actieve Organisaties</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.activeOrgs}</p>
+                <p className="text-sm text-muted-foreground">Actieve Organisaties</p>
+                <p className="text-3xl font-bold text-foreground mt-2">{stats.activeOrgs}</p>
                 <p className="text-xs text-green-400 mt-1">Met klanten in zorg</p>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20">
+              <div className="p-3 rounded-xl bg-green-500/20">
                 <Users className="h-6 w-6 text-green-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Wachtlijst Organisaties</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.waitlistOrgs}</p>
+                <p className="text-sm text-muted-foreground">Wachtlijst Organisaties</p>
+                <p className="text-3xl font-bold text-foreground mt-2">{stats.waitlistOrgs}</p>
                 <p className="text-xs text-amber-400 mt-1">Met wachtende klanten</p>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20">
+              <div className="p-3 rounded-xl bg-amber-500/20">
                 <Clock className="h-6 w-6 text-amber-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+        <Card className="bg-card border-border">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Totaal Verwezen</p>
-                <p className="text-3xl font-bold text-white mt-2">{stats.totaalReferred}</p>
-                <p className="text-xs text-slate-500 mt-1">Totaal aantal cliënten</p>
+                <p className="text-sm text-muted-foreground">Totaal Verwezen</p>
+                <p className="text-3xl font-bold text-foreground mt-2">{stats.totaalReferred}</p>
+                <p className="text-xs text-muted-foreground mt-1">Totaal aantal cliënten</p>
               </div>
-              <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
+              <div className="p-3 rounded-xl bg-blue-500/20">
                 <CheckCircle className="h-6 w-6 text-blue-400" />
               </div>
             </div>
@@ -292,12 +292,12 @@ function HoofdaanbiedersTab() {
       >
         <div className="flex-1">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Zoek op organisatienaam..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+              className="pl-10 bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
             />
           </div>
         </div>
@@ -336,15 +336,15 @@ function HoofdaanbiedersTab() {
 
       {/* Main Table */}
       {!loading && !error && referringOrgs.length > 0 && (
-        <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 overflow-hidden">
+        <Card className="bg-card border-border overflow-hidden">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
-                <TableRow className="border-b border-slate-800 hover:bg-transparent">
-                  <TableHead className="text-slate-300 font-semibold py-4">Organisatie</TableHead>
-                  <TableHead className="text-slate-300 font-semibold py-4">Contactgegevens</TableHead>
-                  <TableHead className="text-slate-300 font-semibold py-4">Cliënten Statistieken</TableHead>
-                  <TableHead className="text-slate-300 font-semibold py-4 text-right">Acties</TableHead>
+                <TableRow className="border-b border-border hover:bg-transparent">
+                  <TableHead className="text-muted-foreground font-semibold py-4">Organisatie</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold py-4">Contactgegevens</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold py-4">Cliënten Statistieken</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold py-4 text-right">Acties</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -358,19 +358,19 @@ function HoofdaanbiedersTab() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: index * 0.05 }}
-                        className="group border-b border-slate-800 hover:bg-slate-800/30 transition-colors"
+                        className="group border-b border-border hover:bg-muted/50 transition-colors"
                       >
                         {/* Organisatie Column */}
                         <TableCell className="py-4">
                           <div className="flex items-center gap-3">
-                            <div className="p-2 rounded-lg bg-slate-800/50">
+                            <div className="p-2 rounded-lg bg-muted">
                               <Building2 className="h-4 w-4 text-indigo-400" />
                             </div>
                             <div className="space-y-1">
-                              <p className="font-semibold text-white group-hover:text-indigo-300 transition-colors">
+                              <p className="font-semibold text-foreground group-hover:text-primary transition-colors">
                                 {org.name}
                               </p>
-                              <div className="flex items-center gap-1 text-xs text-slate-500">
+                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                 Aangemaakt: {formatDate(org.createdAt)}
                               </div>
                             </div>
@@ -385,7 +385,7 @@ function HoofdaanbiedersTab() {
                                 <div className="p-1.5 rounded-lg bg-purple-500/10">
                                   <User className="h-3.5 w-3.5 text-purple-400" />
                                 </div>
-                                <span className="text-sm font-medium text-white">{org.contactPerson}</span>
+                                <span className="text-sm font-medium text-foreground">{org.contactPerson}</span>
                               </div>
                             )}
                             {org.phoneNumber && (
@@ -393,7 +393,7 @@ function HoofdaanbiedersTab() {
                                 <div className="p-1.5 rounded-lg bg-blue-500/10">
                                   <Phone className="h-3.5 w-3.5 text-blue-400" />
                                 </div>
-                                <span className="text-sm font-medium text-white">{org.phoneNumber}</span>
+                                <span className="text-sm font-medium text-foreground">{org.phoneNumber}</span>
                               </div>
                             )}
                             {org.email && (
@@ -401,7 +401,7 @@ function HoofdaanbiedersTab() {
                                 <div className="p-1.5 rounded-lg bg-green-500/10">
                                   <Mail className="h-3.5 w-3.5 text-green-400" />
                                 </div>
-                                <span className="text-sm font-medium text-white truncate max-w-[200px]">{org.email}</span>
+                                <span className="text-sm font-medium text-foreground truncate max-w-[200px]">{org.email}</span>
                               </div>
                             )}
                           </div>
@@ -425,7 +425,7 @@ function HoofdaanbiedersTab() {
                                 <CheckCircle className="h-3 w-3" />
                                 Uitgestroomd: {org.dischargedCount || 0}
                               </Badge>
-                              <span className="text-xs text-slate-400">
+                              <span className="text-xs text-muted-foreground">
                                 Totaal: {totalClients} cliënten
                               </span>
                             </div>
@@ -442,7 +442,7 @@ function HoofdaanbiedersTab() {
                                 setSelectedHoofdaanbieder(org);
                                 setDialogOpen(true);
                               }}
-                              className="bg-slate-800/50 text-slate-300 border-slate-700 hover:bg-slate-700 hover:text-white"
+                              className="bg-muted/50 text-muted-foreground border-border hover:bg-muted hover:text-foreground"
                             >
                               <Pencil className="h-3.5 w-3.5 mr-1" />
                               Bewerken
@@ -451,7 +451,7 @@ function HoofdaanbiedersTab() {
                               variant="outline"
                               size="sm"
                               onClick={() => alert(`Details voor ${org.name}`)}
-                              className="bg-slate-800/50 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10 hover:text-emerald-300"
+                              className="border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300"
                             >
                               <Eye className="h-3.5 w-3.5 mr-1" />
                               Details
@@ -480,11 +480,11 @@ function HoofdaanbiedersTab() {
             size="sm"
             onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
             disabled={pagination.page <= 1}
-            className="border-slate-700 text-slate-300"
+            className="border-border text-foreground bg-card"
           >
             Vorige
           </Button>
-          <span className="text-slate-400 px-4">
+          <span className="text-muted-foreground px-4">
             Pagina {pagination.page} van {pagination.totalPages}
           </span>
           <Button
@@ -492,7 +492,7 @@ function HoofdaanbiedersTab() {
             size="sm"
             onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
             disabled={pagination.page >= pagination.totalPages}
-            className="border-slate-700 text-slate-300"
+            className="border-border text-foreground bg-card"
           >
             Volgende
           </Button>
@@ -505,17 +505,17 @@ function HoofdaanbiedersTab() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
-          className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-slate-800 gap-4"
+          className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-border gap-4"
         >
-          <div className="text-sm text-slate-400">
+          <div className="text-sm text-muted-foreground">
             Toon {referringOrgs.length} van {pagination.totalCount} organisaties
           </div>
           <div className="flex items-center gap-4">
-            <div className="text-sm text-slate-400">
+            <div className="text-sm text-muted-foreground">
               Totaal {stats.totaalReferred} cliënten
             </div>
-            <Separator orientation="vertical" className="h-4 bg-slate-700" />
-            <div className="text-sm text-slate-400">
+            <Separator orientation="vertical" className="h-4 bg-border" />
+            <div className="text-sm text-muted-foreground">
               Gemiddeld {stats.gemiddeldClienten} per organisatie
             </div>
           </div>
@@ -527,13 +527,13 @@ function HoofdaanbiedersTab() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4 }}
-        className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/20 rounded-xl p-4"
+        className="bg-muted/30 border border-indigo-500/20 rounded-xl p-4"
       >
         <div className="flex items-start gap-3">
           <Sparkles className="h-5 w-5 text-indigo-400 flex-shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-medium text-white">Relatiebeheer Tips</p>
-            <ul className="text-sm text-slate-400 space-y-1">
+            <p className="font-medium text-foreground">Relatiebeheer Tips</p>
+            <ul className="text-sm text-muted-foreground space-y-1">
               <li>• Houd contactgegevens actueel bij wisseling van contactpersoon</li>
               <li>• Volg doorverwijzingen en wachtlijstaantallen voor capaciteitsplanning</li>
               <li>• Monitor uitstroomcijfers per organisatie voor kwaliteitsanalyse</li>

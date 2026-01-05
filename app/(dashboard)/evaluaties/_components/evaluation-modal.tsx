@@ -43,6 +43,8 @@ import {
     GoalStatus,
     getStatusLabel,
     getStatusColor,
+    GoalProgressStatusLabels,
+    GoalProgressStatusColors,
 } from "./evaluation-modal-types";
 import { formatDate } from "../types";
 import { createEvaluation, getLastEvaluation, saveDraft, updateEvaluation, getEvaluationById, getDraft, submitDraft } from "@/lib/services/evaluations";
@@ -631,42 +633,24 @@ export function EvaluationModal({
                                                                                 <SelectValue />
                                                                             </SelectTrigger>
                                                                             <SelectContent className="bg-slate-800 border-slate-700">
-                                                                                <SelectItem
-                                                                                    value="starting"
-                                                                                    className="text-white hover:bg-slate-700"
-                                                                                >
-                                                                                    <div className="flex items-center gap-2">
-                                                                                        <div className="w-2 h-2 rounded-full bg-blue-400" />
-                                                                                        Beginnend
-                                                                                    </div>
-                                                                                </SelectItem>
-                                                                                <SelectItem
-                                                                                    value="on_track"
-                                                                                    className="text-white hover:bg-slate-700"
-                                                                                >
-                                                                                    <div className="flex items-center gap-2">
-                                                                                        <div className="w-2 h-2 rounded-full bg-emerald-400" />
-                                                                                        Op Schema
-                                                                                    </div>
-                                                                                </SelectItem>
-                                                                                <SelectItem
-                                                                                    value="delayed"
-                                                                                    className="text-white hover:bg-slate-700"
-                                                                                >
-                                                                                    <div className="flex items-center gap-2">
-                                                                                        <div className="w-2 h-2 rounded-full bg-amber-400" />
-                                                                                        Vertraagd
-                                                                                    </div>
-                                                                                </SelectItem>
-                                                                                <SelectItem
-                                                                                    value="achieved"
-                                                                                    className="text-white hover:bg-slate-700"
-                                                                                >
-                                                                                    <div className="flex items-center gap-2">
-                                                                                        <div className="w-2 h-2 rounded-full bg-purple-400" />
-                                                                                        Behaald
-                                                                                    </div>
-                                                                                </SelectItem>
+                                                                                {(Object.entries(GoalProgressStatusLabels) as [GoalStatus, string][]).map(([status, label]) => {
+                                                                                    const config = GoalProgressStatusColors[status];
+                                                                                    // Infer dot color from text color (e.g. text-blue-400 -> bg-blue-400)
+                                                                                    const dotColor = config.color.replace('text-', 'bg-');
+
+                                                                                    return (
+                                                                                        <SelectItem
+                                                                                            key={status}
+                                                                                            value={status}
+                                                                                            className="text-white hover:bg-slate-700"
+                                                                                        >
+                                                                                            <div className="flex items-center gap-2">
+                                                                                                <div className={`w-2 h-2 rounded-full ${dotColor}`} />
+                                                                                                {label}
+                                                                                            </div>
+                                                                                        </SelectItem>
+                                                                                    );
+                                                                                })}
                                                                             </SelectContent>
                                                                         </Select>
                                                                     </div>

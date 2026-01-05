@@ -15,12 +15,12 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { 
-  Phone, 
-  Mail, 
-  MapPin, 
-  FileText, 
-  Building2, 
+import {
+  Phone,
+  Mail,
+  MapPin,
+  FileText,
+  Building2,
   Download,
   User,
   Calendar,
@@ -30,8 +30,11 @@ import {
   Heart,
   Users,
   TrendingUp,
+  AlertCircle,
   AlertTriangle,
   CheckCircle,
+  FileCheck,
+  Upload, Circle,
   XCircle,
   ExternalLink,
   Eye,
@@ -59,8 +62,8 @@ export function ClientDetailsDialog({
 
   const gebruikPercentage = (client.beschikkingsGebruikt / client.beschikkingsTotaal) * 100;
   const kostenPercentage = (client.zorgkosten / client.zorgkostenLimiet) * 100;
-  const eenheidLabel = client.beschikkingsEenheid === "uren" ? "uur" : 
-                       client.beschikkingsEenheid === "weken" ? "week" : "dag";
+  const eenheidLabel = client.beschikkingsEenheid === "uren" ? "uur" :
+    client.beschikkingsEenheid === "weken" ? "week" : "dag";
 
   const getZorgvormIcon = (zorgvorm: string) => {
     switch (zorgvorm) {
@@ -89,319 +92,320 @@ export function ClientDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[1000px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+      <DialogContent className="sm:max-w-[1000px] max-h-[90vh] overflow-y-auto bg-background border-border">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
         >
           <DialogHeader className="space-y-3">
-            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
-              Cliënt Dossier
+            <DialogTitle className="text-2xl font-bold text-foreground flex items-center gap-3">
+              {client.naam}
+              <Badge variant={client.status === 'Actief' ? 'default' : 'secondary'}>
+                {client.status}
+              </Badge>
             </DialogTitle>
-            <DialogDescription className="text-slate-400">
-              Volledige informatie van {client.naam}
+            <DialogDescription className="text-muted-foreground">
+              Volledig dossier en details
             </DialogDescription>
           </DialogHeader>
-          
-          {/* Header with Avatar and Quick Stats */}
-          <div className="flex items-start gap-6 p-6 bg-slate-900/50 rounded-xl border border-slate-800 mb-6">
-            <Avatar className="h-24 w-24 border-4 border-purple-500/30">
+
+          {/* Header Info */}
+          <div className="flex items-start gap-6 p-6 bg-muted/50 rounded-xl border border-border mb-6">
+            <Avatar className="h-20 w-20 border-2 border-border">
               <AvatarFallback className="bg-gradient-to-r from-purple-600 to-pink-600 text-2xl">
                 {getInitials(client.naam)}
               </AvatarFallback>
             </Avatar>
-            
-            <div className="flex-1 space-y-3">
+
+            <div className="flex-1">
               <div className="flex items-start justify-between">
                 <div>
-                  <h2 className="text-3xl font-bold text-white">{client.naam}</h2>
-                  <p className="text-slate-400 mt-1">{client.leeftijd} jaar • {client.locatie}</p>
+                  <h3 className="text-xl font-semibold text-foreground">{client.naam}</h3>
+                  <p className="text-muted-foreground mt-1">{client.leeftijd} jaar • {client.locatie}</p>
                 </div>
                 <div className="flex gap-2">
                   <Badge className="bg-gradient-to-r from-purple-600 to-pink-600 gap-1.5 px-3 py-1.5 text-white">
                     <ZorgvormIcon className="h-3.5 w-3.5" />
                     {client.zorgvorm}
                   </Badge>
-                  <Badge 
-                    variant="outline" 
-                    className={`border ${
-                      client.alertStatus === "verlopen" ? "border-red-500/30 text-red-400" :
+                  <Badge
+                    variant="outline"
+                    className={`border ${client.alertStatus === "verlopen" ? "border-red-500/30 text-red-400" :
                       client.alertStatus === "bijna_verlopen" ? "border-amber-500/30 text-amber-400" :
-                      client.alertStatus === "kritiek" ? "border-red-500/30 text-red-400" :
-                      "border-green-500/30 text-green-400"
-                    } gap-1.5 px-3 py-1.5`}
+                        client.alertStatus === "kritiek" ? "border-red-500/30 text-red-400" :
+                          "border-green-500/30 text-green-400"
+                      } gap-1.5 px-3 py-1.5`}
                   >
                     <AlertIcon className="h-3.5 w-3.5" />
                     {client.alertStatus === "verlopen" ? "Verlopen" :
-                     client.alertStatus === "bijna_verlopen" ? "Bijna Verlopen" :
-                     client.alertStatus === "kritiek" ? "Kritiek" : "Actueel"}
+                      client.alertStatus === "bijna_verlopen" ? "Bijna Verlopen" :
+                        client.alertStatus === "kritiek" ? "Kritiek" : "Actueel"}
                   </Badge>
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 gap-4">
-                <div className="text-center p-3 bg-slate-800/30 rounded-lg">
-                  <div className="text-2xl font-bold text-white">{Math.round(gebruikPercentage)}%</div>
-                  <div className="text-xs text-slate-400 mt-1">Beschikking</div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                <div className="text-center p-3 bg-muted rounded-lg">
+                  <div className="text-sm font-medium text-foreground">Wlz</div>
+                  <div className="text-xs text-muted-foreground mt-1">Beschikking</div>
                 </div>
-                <div className="text-center p-3 bg-slate-800/30 rounded-lg">
+                <div className="text-center p-3 bg-muted rounded-lg">
                   <div className="text-2xl font-bold text-emerald-400">€{client.zorgkosten.toLocaleString('nl-NL')}</div>
-                  <div className="text-xs text-slate-400 mt-1">Maandelijkse Kosten</div>
+                  <div className="text-xs text-muted-foreground mt-1">Maandelijkse Kosten</div>
                 </div>
-                <div className="text-center p-3 bg-slate-800/30 rounded-lg">
-                  <div className="text-2xl font-bold text-white">{client.beschikkingsGebruikt}/{client.beschikkingsTotaal}</div>
-                  <div className="text-xs text-slate-400 mt-1">{eenheidLabel}</div>
+                <div className="text-center p-3 bg-muted rounded-lg">
+                  <div className="text-2xl font-bold text-foreground">{client.beschikkingsGebruikt}/{client.beschikkingsTotaal}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{eenheidLabel}</div>
                 </div>
-                <div className="text-center p-3 bg-slate-800/30 rounded-lg">
+                <div className="text-center p-3 bg-muted rounded-lg">
                   <div className="text-2xl font-bold text-blue-400">{new Date(client.startDatum).toLocaleDateString('nl-NL', { month: 'short' })}</div>
-                  <div className="text-xs text-slate-400 mt-1">Gestart</div>
+                  <div className="text-xs text-muted-foreground mt-1">Gestart</div>
                 </div>
               </div>
             </div>
           </div>
 
           <Tabs defaultValue="overzicht" className="w-full">
-            <TabsList className="bg-slate-800/50 border border-slate-700">
-              <TabsTrigger 
-                value="overzicht" 
-                className="data-[state=active]:bg-slate-900 data-[state=active]:text-white"
-              >
-                Overzicht
-              </TabsTrigger>
-              <TabsTrigger 
-                value="zorg" 
-                className="data-[state=active]:bg-slate-900 data-[state=active]:text-white"
-              >
-                Zorg & Behandeling
-              </TabsTrigger>
-              <TabsTrigger 
-                value="documenten" 
-                className="data-[state=active]:bg-slate-900 data-[state=active]:text-white"
-              >
-                Documenten
-              </TabsTrigger>
-              <TabsTrigger 
-                value="activiteit" 
-                className="data-[state=active]:bg-slate-900 data-[state=active]:text-white"
-              >
-                Activiteit
-              </TabsTrigger>
+            <TabsList className="bg-muted/50 border border-border">
+              <TabsTrigger value="overzicht" className="data-[state=active]:bg-background data-[state=active]:text-foreground">Overzicht</TabsTrigger>
+              <TabsTrigger value="financieel" className="data-[state=active]:bg-background data-[state=active]:text-foreground">Financieel</TabsTrigger>
+              <TabsTrigger value="zorg" className="data-[state=active]:bg-background data-[state=active]:text-foreground">Zorg & Behandeling</TabsTrigger>
+              <TabsTrigger value="documenten" className="data-[state=active]:bg-background data-[state=active]:text-foreground">Documenten</TabsTrigger>
+              <TabsTrigger value="tijdlijn" className="data-[state=active]:bg-background data-[state=active]:text-foreground">Tijdlijn</TabsTrigger>
             </TabsList>
 
             <TabsContent value="overzicht" className="space-y-6 mt-6">
-              {/* Contact Information */}
-              <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
-                <CardHeader>
-                  <div className="flex items-center gap-2">
-                    <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
-                      <User className="h-5 w-5 text-blue-400" />
-                    </div>
-                    <CardTitle className="text-white">Contactgegevens</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
-                        <Mail className="h-3.5 w-3.5" />
-                        Email
-                      </p>
-                      <p className="font-semibold text-white">{client.email}</p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
-                        <Phone className="h-3.5 w-3.5" />
-                        Telefoon
-                      </p>
-                      <p className="font-semibold text-white">{client.telefoon}</p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
-                        <User className="h-3.5 w-3.5" />
-                        Coördinator
-                      </p>
-                      <p className="font-semibold text-white">{client.coordinator}</p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-slate-400 flex items-center gap-2">
-                        <Heart className="h-3.5 w-3.5" />
-                        Mentor
-                      </p>
-                      <p className="font-semibold text-white">{client.mentor || "Niet toegewezen"}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Zorgperiode & Status */}
-              <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
-                <CardHeader>
-                  <div className="flex items-center gap-2">
-                    <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-pink-500/20">
-                      <Calendar className="h-5 w-5 text-purple-400" />
-                    </div>
-                    <CardTitle className="text-white">Zorgperiode & Status</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <div className="space-y-3">
-                      <p className="text-sm font-medium text-slate-400">Zorgperiode</p>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400">Start</span>
-                          <span className="font-semibold text-white">{new Date(client.startDatum).toLocaleDateString('nl-NL')}</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400">Eind</span>
-                          <span className="font-semibold text-white">{new Date(client.eindDatum).toLocaleDateString('nl-NL')}</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400">Herindicatie</span>
-                          <span className="font-semibold text-emerald-400">{new Date(client.herindicatieDatum).toLocaleDateString('nl-NL')}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-3">
-                      <p className="text-sm font-medium text-slate-400">Status Informatie</p>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400">Huidige Status</span>
-                          <Badge 
-                            variant="outline" 
-                            className={`border ${
-                              client.status === "actief" ? "border-green-500/30 text-green-400" :
-                              client.status === "uitstroom" ? "border-blue-500/30 text-blue-400" :
-                              client.status === "pauze" ? "border-amber-500/30 text-amber-400" :
-                              "border-red-500/30 text-red-400"
-                            }`}
-                          >
-                            {client.status === "actief" ? "Actief" :
-                             client.status === "uitstroom" ? "Uitstroom" :
-                             client.status === "pauze" ? "Pauze" : "Beëindigd"}
-                          </Badge>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400">Zorgplan</span>
-                          <Badge 
-                            variant="outline" 
-                            className={`border ${
-                              client.zorgplanStatus === "compleet" ? "border-green-500/30 text-green-400" :
-                              client.zorgplanStatus === "in_behandeling" ? "border-amber-500/30 text-amber-400" :
-                              "border-red-500/30 text-red-400"
-                            }`}
-                          >
-                            {client.zorgplanStatus === "compleet" ? "Compleet" :
-                             client.zorgplanStatus === "in_behandeling" ? "In Behandeling" : "Ontbreekt"}
-                          </Badge>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400">Laatste Contact</span>
-                          <span className="font-semibold text-white">{new Date(client.laatsteContact).toLocaleDateString('nl-NL')}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-3">
-                      <p className="text-sm font-medium text-slate-400">Locatie & Aanbieder</p>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400">Locatie</span>
-                          <span className="font-semibold text-white truncate">{client.locatie}</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400">Hoofdaanbieder</span>
-                          <span className="font-semibold text-white truncate">{client.hoofdaanbieder}</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400">Zorgvorm</span>
-                          <div className="flex items-center gap-1">
-                            <ZorgvormIcon className="h-3.5 w-3.5 text-purple-400" />
-                            <span className="font-semibold text-white">{client.zorgvorm}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Beschikking & Kosten */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Contact Information */}
+                <Card className="bg-muted/50 backdrop-blur-sm border-border">
                   <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="p-2 rounded-lg bg-gradient-to-r from-emerald-500/20 to-green-500/20">
-                          <TrendingUp className="h-5 w-5 text-emerald-400" />
-                        </div>
-                        <CardTitle className="text-white">Beschikking</CardTitle>
+                    <div className="flex items-center gap-2">
+                      <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
+                        <User className="h-5 w-5 text-blue-400" />
                       </div>
-                      <Badge className="bg-slate-800 text-slate-300">
-                        {client.beschikkingsTotaal} {eenheidLabel} totaal
-                      </Badge>
+                      <CardTitle className="text-foreground">Contactgegevens</CardTitle>
                     </div>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-medium text-slate-400">Voortgang</span>
-                          <span className="text-lg font-bold text-white">{Math.round(gebruikPercentage)}%</span>
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                          <Mail className="h-5 w-5 text-blue-400" />
                         </div>
-                        <Progress value={gebruikPercentage} className="h-3 bg-slate-800" />
+                        <div>
+                          <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                            Email
+                            <Badge variant="outline" className="text-[10px] h-5">Privé</Badge>
+                          </p>
+                          <p className="text-foreground">{client.email}</p>
+                        </div>
                       </div>
-                      <div className="grid grid-cols-3 gap-4">
-                        <div className="text-center p-3 bg-slate-800/30 rounded-lg">
-                          <div className="text-2xl font-bold text-green-400">{client.beschikkingsGebruikt}</div>
-                          <div className="text-xs text-slate-400 mt-1">Gebruikt</div>
+
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
+                          <Phone className="h-5 w-5 text-purple-400" />
                         </div>
-                        <div className="text-center p-3 bg-slate-800/30 rounded-lg">
-                          <div className="text-2xl font-bold text-amber-400">{client.beschikkingsTotaal - client.beschikkingsGebruikt}</div>
-                          <div className="text-xs text-slate-400 mt-1">Resterend</div>
+                        <div>
+                          <p className="text-sm font-medium text-muted-foreground">Telefoon</p>
+                          <p className="text-foreground">{client.telefoon}</p>
                         </div>
-                        <div className="text-center p-3 bg-slate-800/30 rounded-lg">
-                          <div className="text-2xl font-bold text-white">{client.beschikkingsTotaal}</div>
-                          <div className="text-xs text-slate-400 mt-1">Totaal</div>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 rounded-lg bg-green-500/10 flex items-center justify-center">
+                          <MapPin className="h-5 w-5 text-green-400" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-muted-foreground">Adres</p>
+                          <p className="text-foreground">Straatnaam 123, 1234 AB, Stad</p>
                         </div>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
-                <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
+                {/* Zorgperiode & Status */}
+                <Card className="bg-muted/50 backdrop-blur-sm border-border">
                   <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
-                          <Activity className="h-5 w-5 text-blue-400" />
-                        </div>
-                        <CardTitle className="text-white">Zorgkosten</CardTitle>
+                    <div className="flex items-center gap-2">
+                      <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-pink-500/20">
+                        <Calendar className="h-5 w-5 text-purple-400" />
                       </div>
-                      <Badge className={`${kostenPercentage > 90 ? 'bg-red-500/10 text-red-400' : 'bg-blue-500/10 text-blue-400'}`}>
-                        {Math.round(kostenPercentage)}% van limiet
-                      </Badge>
+                      <CardTitle className="text-foreground">Zorgperiode & Status</CardTitle>
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="space-y-4">
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-medium text-slate-400">Kosten vs Limiet</span>
-                          <span className="text-lg font-bold text-white">€{client.zorgkosten.toLocaleString('nl-NL')}</span>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      <div className="space-y-3">
+                        <p className="text-sm font-medium text-muted-foreground">Zorgperiode</p>
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">Start</span>
+                            <span className="font-semibold text-foreground">{new Date(client.startDatum).toLocaleDateString('nl-NL')}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">Eind</span>
+                            <span className="font-semibold text-foreground">{new Date(client.eindDatum).toLocaleDateString('nl-NL')}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">Herindicatie</span>
+                            <span className="font-semibold text-emerald-400">{new Date(client.herindicatieDatum).toLocaleDateString('nl-NL')}</span>
+                          </div>
                         </div>
-                        <Progress value={kostenPercentage} className="h-3 bg-slate-800" />
                       </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="text-center p-3 bg-slate-800/30 rounded-lg">
-                          <div className="text-2xl font-bold text-white">€{client.zorgkosten.toLocaleString('nl-NL')}</div>
-                          <div className="text-xs text-slate-400 mt-1">Huidige Kosten</div>
+
+                      <div className="space-y-3">
+                        <p className="text-sm font-medium text-muted-foreground">Status Informatie</p>
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">Huidige Status</span>
+                            <Badge
+                              variant="outline"
+                              className={`border ${client.status === "actief" ? "border-green-500/30 text-green-400" :
+                                client.status === "uitstroom" ? "border-blue-500/30 text-blue-400" :
+                                  client.status === "pauze" ? "border-amber-500/30 text-amber-400" :
+                                    "border-red-500/30 text-red-400"
+                                }`}
+                            >
+                              {client.status === "actief" ? "Actief" :
+                                client.status === "uitstroom" ? "Uitstroom" :
+                                  client.status === "pauze" ? "Pauze" : "Beëindigd"}
+                            </Badge>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">Zorgplan</span>
+                            <Badge
+                              variant="outline"
+                              className={`border ${client.zorgplanStatus === "compleet" ? "border-green-500/30 text-green-400" :
+                                client.zorgplanStatus === "in_behandeling" ? "border-amber-500/30 text-amber-400" :
+                                  "border-red-500/30 text-red-400"
+                                }`}
+                            >
+                              {client.zorgplanStatus === "compleet" ? "Compleet" :
+                                client.zorgplanStatus === "in_behandeling" ? "In Behandeling" : "Ontbreekt"}
+                            </Badge>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">Laatste Contact</span>
+                            <span className="font-semibold text-foreground">{new Date(client.laatsteContact).toLocaleDateString('nl-NL')}</span>
+                          </div>
                         </div>
-                        <div className="text-center p-3 bg-slate-800/30 rounded-lg">
-                          <div className="text-2xl font-bold text-emerald-400">€{client.zorgkostenLimiet.toLocaleString('nl-NL')}</div>
-                          <div className="text-xs text-slate-400 mt-1">Maandelijkse Limiet</div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <p className="text-sm font-medium text-muted-foreground">Locatie & Aanbieder</p>
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">Locatie</span>
+                            <span className="font-semibold text-foreground truncate">{client.locatie}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">Hoofdaanbieder</span>
+                            <span className="font-semibold text-foreground truncate">{client.hoofdaanbieder}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">Zorgvorm</span>
+                            <div className="flex items-center gap-1">
+                              <ZorgvormIcon className="h-3.5 w-3.5 text-purple-400" />
+                              <span className="font-semibold text-foreground">{client.zorgvorm}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="financieel" className="mt-6">
+              <div className="grid md:grid-cols-2 gap-6">
+                <Card className="bg-muted/50 backdrop-blur-sm border-border">
+                  <CardHeader>
+                    <CardTitle className="text-foreground">Budget Overzicht</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-6">
+                      <div>
+                        <div className="flex justify-between mb-2">
+                          <span className="text-sm font-medium text-muted-foreground">Totaal Budget</span>
+                          <span className="text-sm font-bold text-foreground">€ {client.budget.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between mb-2">
+                          <span className="text-sm font-medium text-muted-foreground">Verbruikt</span>
+                          <span className="text-sm font-bold text-blue-400">€ 45.250</span>
+                        </div>
+                        <div className="flex justify-between mb-4">
+                          <span className="text-sm font-medium text-muted-foreground">Resterend</span>
+                          <span className="text-sm font-bold text-green-400">€ {(client.budget - 45250).toLocaleString()}</span>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex justify-between text-xs">
+                            <span className="text-sm font-medium text-muted-foreground">Voortgang</span>
+                            <span className="text-foreground">{gebruikPercentage.toFixed(1)}%</span>
+                          </div>
+                          <Progress value={gebruikPercentage} className="h-3 bg-muted" />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="text-center p-3 bg-muted rounded-lg">
+                          <div className="text-xs text-muted-foreground">Gem. per maand</div>
+                          <div className="text-lg font-bold text-foreground">€ 3.750</div>
+                        </div>
+                        <div className="text-center p-3 bg-muted rounded-lg">
+                          <div className="text-xs text-muted-foreground">Prognose</div>
+                          <div className="text-lg font-bold text-foreground">€ 52.000</div>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-muted/50 backdrop-blur-sm border-border">
+                  <CardHeader>
+                    <CardTitle className="text-foreground">Kostenverdeling</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-6">
+                      <div>
+                        <div className="flex justify-between mb-2">
+                          <span className="text-sm font-medium text-muted-foreground">Personeelskosten</span>
+                          <span className="text-sm font-bold text-foreground">€ 32.500</span>
+                        </div>
+                        <Progress value={70} className="h-2 bg-muted mb-4" />
+                      </div>
+                      <div>
+                        <div className="flex justify-between mb-2">
+                          <span className="text-sm font-medium text-muted-foreground">Verblijfskosten</span>
+                          <span className="text-sm font-bold text-foreground">€ 12.750</span>
+                        </div>
+                        <Progress value={30} className="h-2 bg-muted mb-4" />
+                      </div>
+
+                      <div className="mt-6 pt-6 border-t border-border">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <AlertTriangle className="h-5 w-5 text-yellow-500" />
+                            <span className="text-sm font-medium text-muted-foreground">Kosten vs Limiet</span>
+                          </div>
+                          <Badge variant="outline" className="border-yellow-500/50 text-yellow-500">
+                            Let op
+                          </Badge>
+                        </div>
+                        <div className="mt-3">
+                          <Progress value={kostenPercentage} className="h-3 bg-muted" />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4 mt-4">
+                          <div className="text-center p-3 bg-muted rounded-lg">
+                            <div className="text-xs text-muted-foreground">Huidige kosten</div>
+                            <div className="text-lg font-bold text-foreground">€ {client.zorgkosten.toLocaleString()}</div>
+                          </div>
+                          <div className="text-center p-3 bg-muted rounded-lg">
+                            <div className="text-xs text-muted-foreground">Limiet</div>
+                            <div className="text-lg font-bold text-foreground">€ {client.zorgkostenLimiet.toLocaleString()}</div>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -411,15 +415,15 @@ export function ClientDetailsDialog({
             </TabsContent>
 
             <TabsContent value="zorg" className="space-y-6 mt-6">
-              <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
+              <Card className="bg-muted/50 backdrop-blur-sm border-border">
                 <CardHeader>
                   <div className="flex items-center gap-2">
                     <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-pink-500/20">
                       <Shield className="h-5 w-5 text-purple-400" />
                     </div>
                     <div>
-                      <CardTitle className="text-white">Zorgplan & Behandeling</CardTitle>
-                      <CardDescription className="text-slate-400">
+                      <CardTitle className="text-foreground">Zorgplan & Behandeling</CardTitle>
+                      <CardDescription className="text-muted-foreground">
                         Overzicht van zorgplan en behandeltraject
                       </CardDescription>
                     </div>
@@ -428,23 +432,23 @@ export function ClientDetailsDialog({
                 <CardContent className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-4">
-                      <h4 className="font-semibold text-white">Doelstellingen</h4>
+                      <h4 className="font-semibold text-foreground">Doelstellingen</h4>
                       <div className="space-y-3">
                         {["Zelfredzaamheid verbeteren", "Sociale integratie", "Dagstructuur opbouwen", "Traumaverwerking"].map((doel, index) => (
-                          <div key={index} className="flex items-center gap-3 p-3 bg-slate-800/30 rounded-lg">
+                          <div key={index} className="flex items-center gap-3 p-3 bg-muted rounded-lg">
                             <CheckCircle className="h-4 w-4 text-green-400" />
-                            <span className="text-sm text-white">{doel}</span>
+                            <span className="text-sm text-foreground">{doel}</span>
                           </div>
                         ))}
                       </div>
                     </div>
                     <div className="space-y-4">
-                      <h4 className="font-semibold text-white">Interventies</h4>
+                      <h4 className="font-semibold text-foreground">Interventies</h4>
                       <div className="space-y-3">
                         {["Wekelijkse therapie", "Groepssessies", "Begeleid wonen", "Gezinsondersteuning"].map((interventie, index) => (
-                          <div key={index} className="flex items-center gap-3 p-3 bg-slate-800/30 rounded-lg">
+                          <div key={index} className="flex items-center gap-3 p-3 bg-muted rounded-lg">
                             <Activity className="h-4 w-4 text-blue-400" />
-                            <span className="text-sm text-white">{interventie}</span>
+                            <span className="text-sm text-foreground">{interventie}</span>
                           </div>
                         ))}
                       </div>
@@ -454,92 +458,94 @@ export function ClientDetailsDialog({
               </Card>
             </TabsContent>
 
-            <TabsContent value="documenten" className="space-y-6 mt-6">
-              <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
+            <TabsContent value="documenten" className="mt-6">
+              <Card className="bg-muted/50 backdrop-blur-sm border-border">
                 <CardHeader>
-                  <div className="flex items-center gap-2">
-                    <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
-                      <FileText className="h-5 w-5 text-blue-400" />
-                    </div>
+                  <div className="flex justify-between items-center">
                     <div>
-                      <CardTitle className="text-white">Documenten</CardTitle>
-                      <CardDescription className="text-slate-400">
-                        Alle beschikbare documenten en rapportages
+                      <CardTitle className="text-foreground">Dossier Documenten</CardTitle>
+                      <CardDescription className="text-muted-foreground">
+                        Beheer alle documenten voor {client.naam}
                       </CardDescription>
                     </div>
+                    <Button>
+                      <Upload className="mr-2 h-4 w-4" />
+                      Uploaden
+                    </Button>
                   </div>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {[
-                      { title: "Zorgplan", date: "15-11-2024", status: "compleet" },
-                      { title: "Intake Rapportage", date: "01-11-2024", status: "compleet" },
-                      { title: "Maandrapport December", date: "05-01-2025", status: "compleet" },
-                      { title: "Evaluatie Q4 2024", date: "20-12-2024", status: "compleet" },
-                      { title: "Behandelovereenkomst", date: "01-11-2024", status: "compleet" },
-                      { title: "Toestemmingsformulieren", date: "01-11-2024", status: "compleet" },
+                      { name: 'Indicatiebesluit.pdf', date: '12-03-2024', type: 'Besluit' },
+                      { name: 'Zorgplan_v2.docx', date: '10-03-2024', type: 'Plan' },
+                      { name: 'Intake_Verslag.pdf', date: '01-03-2024', type: 'Verslag' },
+                      { name: 'ID_Kaart_Kopie.jpg', date: '01-03-2024', type: 'ID' },
+                      { name: 'Medicatie_Overzicht.pdf', date: '15-02-2024', type: 'Medisch' },
                     ].map((doc, index) => (
-                      <div key={index} className="p-4 bg-slate-800/30 rounded-lg border border-slate-700 hover:border-blue-500/30 transition-colors">
-                        <div className="flex items-start justify-between mb-2">
+                      <div key={index} className="flex items-center gap-3 p-3 bg-muted rounded-lg border border-border hover:border-blue-500/30 transition-colors group">
+                        <div className="h-10 w-10 bg-blue-500/10 rounded flex items-center justify-center">
                           <FileText className="h-5 w-5 text-blue-400" />
-                          <Badge className="text-xs bg-green-500/10 text-green-400 border-green-500/30">
-                            {doc.status}
-                          </Badge>
                         </div>
-                        <h5 className="font-semibold text-white mb-1">{doc.title}</h5>
-                        <p className="text-xs text-slate-400">Aangemaakt: {doc.date}</p>
-                        <div className="flex gap-2 mt-3">
-                          <Button size="sm" variant="outline" className="flex-1 border-slate-700 text-slate-300 hover:text-white">
-                            <Eye className="h-3.5 w-3.5 mr-2" />
-                            Bekijken
-                          </Button>
-                          <Button size="sm" variant="outline" className="flex-1 border-slate-700 text-slate-300 hover:text-white">
-                            <Download className="h-3.5 w-3.5 mr-2" />
-                            Download
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-foreground truncate">{doc.name}</p>
+                          <p className="text-xs text-muted-foreground">Aangemaakt: {doc.date}</p>
+                        </div>
+                        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Button size="sm" variant="ghost" className="h-8 w-8 p-0">
+                            <Download className="h-4 w-4 text-muted-foreground hover:text-foreground" />
                           </Button>
                         </div>
                       </div>
                     ))}
+
+                    {/* Upload Placeholder */}
+                    <div className="flex flex-col items-center justify-center p-3 bg-muted/50 rounded-lg border border-dashed border-border hover:border-blue-500/50 hover:bg-blue-500/5 transition-all cursor-pointer">
+                      <Upload className="h-8 w-8 text-muted-foreground mb-2" />
+                      <span className="text-sm font-medium text-muted-foreground">Nieuw bestand</span>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
             </TabsContent>
 
-            <TabsContent value="activiteit" className="space-y-6 mt-6">
-              <Card className="bg-slate-900/50 backdrop-blur-sm border-slate-800">
+            <TabsContent value="tijdlijn" className="mt-6">
+              <Card className="bg-muted/50 backdrop-blur-sm border-border">
                 <CardHeader>
-                  <div className="flex items-center gap-2">
-                    <div className="p-2 rounded-lg bg-gradient-to-r from-amber-500/20 to-yellow-500/20">
-                      <Activity className="h-5 w-5 text-amber-400" />
-                    </div>
+                  <div className="flex justify-between items-center">
                     <div>
-                      <CardTitle className="text-white">Recent Activiteit</CardTitle>
-                      <CardDescription className="text-slate-400">
-                        Overzicht van recente activiteiten en updates
+                      <CardTitle className="text-foreground">Activiteiten Logboek</CardTitle>
+                      <CardDescription className="text-muted-foreground">
+                        Recente activiteiten en wijzigingen
                       </CardDescription>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" className="border-input text-muted-foreground hover:text-foreground">
+                        Filteren
+                      </Button>
+                      <Button size="sm" variant="outline" className="border-input text-muted-foreground hover:text-foreground">
+                        Exporteren
+                      </Button>
                     </div>
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4">
+                  <div className="relative pl-4 border-l-2 border-border space-y-8">
                     {[
-                      { action: "Zorgplan bijgewerkt", user: "Dr. Sarah van der Berg", time: "2 uur geleden", type: "update" },
-                      { action: "Evaluatiegesprek", user: "Lisa van Dijk", time: "1 dag geleden", type: "meeting" },
-                      { action: "Kostenrapportage", user: "Systeem", time: "3 dagen geleden", type: "report" },
-                      { action: "Herindicatie gepland", user: "Dr. Mohammed El-Amin", time: "1 week geleden", type: "planning" },
-                      { action: "Behandelovereenkomst getekend", user: "Systeem", time: "2 weken geleden", type: "document" },
+                      { title: 'Zorgplan geüpdatet', time: 'Vandaag, 14:30', user: 'Dr. J. van de Berg', type: 'Zorg' },
+                      { title: 'Nieuw document toegevoegd', time: 'Gisteren, 09:15', user: 'Admin', type: 'Document' },
+                      { title: 'Status gewijzigd naar Actief', time: '12-03-2024', user: 'Systeem', type: 'Status' },
+                      { title: 'Intake gesprek afgerond', time: '10-03-2024', user: 'M. Jansen', type: 'Afspraak' },
                     ].map((activity, index) => (
-                      <div key={index} className="flex items-center gap-4 p-3 bg-slate-800/30 rounded-lg border-l-4 border-l-blue-500">
-                        <div className="p-2 rounded-lg bg-blue-500/10">
-                          <Activity className="h-4 w-4 text-blue-400" />
+                      <div key={index} className="relative">
+                        <div className="absolute -left-[21px] top-0 h-4 w-4 rounded-full bg-blue-500 border-4 border-background" />
+                        <div className="p-4 bg-muted rounded-lg border border-border hover:border-blue-500/30 transition-colors">
+                          <div className="flex justify-between items-start mb-1">
+                            <p className="font-medium text-foreground">{activity.title}</p>
+                            <Badge variant="secondary" className="text-[10px]">{activity.type}</Badge>
+                          </div>
+                          <p className="text-sm text-muted-foreground">Door {activity.user} • {activity.time}</p>
                         </div>
-                        <div className="flex-1">
-                          <p className="font-medium text-white">{activity.action}</p>
-                          <p className="text-sm text-slate-400">Door {activity.user} • {activity.time}</p>
-                        </div>
-                        <Badge variant="outline" className="border-slate-700 text-slate-400">
-                          {activity.type}
-                        </Badge>
                       </div>
                     ))}
                   </div>
@@ -549,26 +555,22 @@ export function ClientDetailsDialog({
           </Tabs>
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap gap-3 pt-6 border-t border-slate-800">
-            <Button variant="outline" className="border-slate-700 text-slate-300 hover:text-white">
-              <Edit className="h-4 w-4 mr-2" />
-              Bewerken
+          <div className="flex flex-wrap gap-3 pt-6 border-t border-border">
+            <Button variant="outline" className="border-input text-muted-foreground hover:text-foreground">
+              <Download className="mr-2 h-4 w-4" />
+              Download Dossier
             </Button>
-            <Button variant="outline" className="border-slate-700 text-slate-300 hover:text-white">
-              <Printer className="h-4 w-4 mr-2" />
-              Printen
+            <Button variant="outline" className="border-input text-muted-foreground hover:text-foreground">
+              <Printer className="mr-2 h-4 w-4" />
+              Afdrukken
             </Button>
-            <Button variant="outline" className="border-slate-700 text-slate-300 hover:text-white">
-              <Share2 className="h-4 w-4 mr-2" />
-              Delen
+            <div className="flex-1" />
+            <Button variant="destructive" onClick={() => onOpenChange(false)}>
+              Sluiten
             </Button>
-            <Button variant="outline" className="border-slate-700 text-slate-300 hover:text-white">
-              <Download className="h-4 w-4 mr-2" />
-              Export Dossier
-            </Button>
-            <Button className="ml-auto bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
-              <BookOpen className="h-4 w-4 mr-2" />
-              Volledig Dossier
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+              <Edit className="mr-2 h-4 w-4" />
+              Bewerk Dossier
             </Button>
           </div>
         </motion.div>

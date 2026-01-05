@@ -2,6 +2,7 @@
 
 import { SnackbarProvider } from "notistack";
 import { ReactNode } from "react";
+import { ThemeProvider } from "./theme-provider";
 
 interface ClientProvidersProps {
     children: ReactNode;
@@ -9,15 +10,17 @@ interface ClientProvidersProps {
 
 export function ClientProviders({ children }: ClientProvidersProps) {
     return (
-        <SnackbarProvider
-            maxSnack={3}
-            anchorOrigin={{
-                vertical: "bottom",
-                horizontal: "right",
-            }}
-            autoHideDuration={4000}
-        >
-            {children}
-        </SnackbarProvider>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+            <SnackbarProvider
+                maxSnack={3}
+                anchorOrigin={{
+                    vertical: "bottom",
+                    horizontal: "right",
+                }}
+                autoHideDuration={4000}
+            >
+                {children}
+            </SnackbarProvider>
+        </ThemeProvider>
     );
 }

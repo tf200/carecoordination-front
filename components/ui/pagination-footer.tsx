@@ -28,9 +28,9 @@ export function PaginationFooter({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-800"
+            className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200 dark:border-slate-800"
         >
-            <div className="text-sm text-slate-400">
+            <div className="text-sm text-slate-600 dark:text-slate-400">
                 Toon {itemsOnPage} van {totalItems} {itemLabel}
                 {totalPages > 1 && ` (Pagina ${currentPage} van ${totalPages})`}
             </div>
@@ -41,7 +41,7 @@ export function PaginationFooter({
                         size="sm"
                         onClick={() => onPageChange(currentPage - 1)}
                         disabled={currentPage <= 1}
-                        className="border-slate-700 text-slate-300 hover:text-white disabled:opacity-50"
+                        className="border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white disabled:opacity-50 hover:bg-slate-100 dark:hover:bg-slate-800"
                     >
                         <ChevronLeft className="h-4 w-4" />
                         Vorige
@@ -65,8 +65,8 @@ export function PaginationFooter({
                                     size="sm"
                                     onClick={() => onPageChange(pageNum)}
                                     className={currentPage === pageNum
-                                        ? "bg-purple-600 hover:bg-purple-700"
-                                        : "border-slate-700 text-slate-300 hover:text-white"
+                                        ? "bg-purple-600 hover:bg-purple-700 text-white"
+                                        : "border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
                                     }
                                 >
                                     {pageNum}
@@ -79,7 +79,7 @@ export function PaginationFooter({
                         size="sm"
                         onClick={() => onPageChange(currentPage + 1)}
                         disabled={currentPage >= totalPages}
-                        className="border-slate-700 text-slate-300 hover:text-white disabled:opacity-50"
+                        className="border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white disabled:opacity-50 hover:bg-slate-100 dark:hover:bg-slate-800"
                     >
                         Volgende
                         <ChevronRight className="h-4 w-4" />

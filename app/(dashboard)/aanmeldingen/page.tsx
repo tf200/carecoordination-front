@@ -328,17 +328,17 @@ function AanmeldingenPage() {
           className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
         >
           <div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+            <h1 className="text-3xl font-bold text-foreground">
               Aanmeldingen Beheer
             </h1>
-            <p className="text-slate-400 mt-2">
+            <p className="text-muted-foreground mt-2">
               Beheer alle clientaanmeldingen op één centrale plek
             </p>
           </div>
           <div className="flex items-center gap-3">
             <Button
               variant="outline"
-              className="border-slate-700 text-slate-300 hover:text-white"
+              className="border-border text-foreground hover:bg-accent hover:text-accent-foreground"
               onClick={() => handleExport("excel")}
             >
               <Download className="h-4 w-4 mr-2" />
@@ -361,31 +361,30 @@ function AanmeldingenPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
-        >
-          <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <Card className="bg-card border-border">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-400">Totaal Aanmeldingen</p>
-                  <p className="text-3xl font-bold text-white mt-2">{totalAanmeldingen}</p>
-                  <p className="text-xs text-slate-500 mt-1">Dit jaar</p>
+                  <p className="text-sm text-muted-foreground">Totaal Aanmeldingen</p>
+                  <p className="text-3xl font-bold text-foreground mt-2">{totalAanmeldingen}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Dit jaar</p>
                 </div>
-                <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
+                <div className="p-3 rounded-xl bg-blue-500/20">
                   <Users className="h-6 w-6 text-blue-400" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+          <Card className="bg-card border-border">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-400">Voltooid</p>
-                  <p className="text-3xl font-bold text-white mt-2">{stats.completed}</p>
+                  <p className="text-sm text-muted-foreground">Voltooid</p>
+                  <p className="text-3xl font-bold text-foreground mt-2">{stats.completed}</p>
                   <div className="flex items-center gap-2 mt-1">
-                    <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
+                    <div className="h-1.5 flex-1 bg-muted/50 rounded-full overflow-hidden">
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${completionRate}%` }}
@@ -396,37 +395,37 @@ function AanmeldingenPage() {
                     <span className="text-xs text-green-400">{completionRate}%</span>
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20">
+                <div className="p-3 rounded-xl bg-green-500/20">
                   <CheckCircle className="h-6 w-6 text-green-400" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+          <Card className="bg-card border-border">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-400">Bijlagen</p>
-                  <p className="text-3xl font-bold text-white mt-2">{attachmentStats.total}</p>
-                  <p className="text-xs text-slate-500 mt-1">Gemiddeld {attachmentStats.average} per aanmelding</p>
+                  <p className="text-sm text-muted-foreground">Bijlagen</p>
+                  <p className="text-3xl font-bold text-foreground mt-2">{attachmentStats.total}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Gemiddeld {attachmentStats.average} per aanmelding</p>
                 </div>
-                <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
+                <div className="p-3 rounded-xl bg-blue-500/20">
                   <FileCheck className="h-6 w-6 text-blue-400" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+          <Card className="bg-card border-border">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-slate-400">In Behandeling</p>
-                  <p className="text-3xl font-bold text-white mt-2">{stats.pending}</p>
-                  <p className="text-xs text-slate-500 mt-1">Wachten op actie</p>
+                  <p className="text-sm text-muted-foreground">In Behandeling</p>
+                  <p className="text-3xl font-bold text-foreground mt-2">{stats.pending}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Wachten op actie</p>
                 </div>
-                <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-500/20">
+                <div className="p-3 rounded-xl bg-amber-500/20">
                   <Clock className="h-6 w-6 text-amber-400" />
                 </div>
               </div>
@@ -444,47 +443,47 @@ function AanmeldingenPage() {
           {/* Search and Filters */}
           <div className="flex-1 flex flex-col md:flex-row gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/70" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Zoek op cliëntnaam, verwijzer of organisatie..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 bg-slate-800/50 border-slate-700 text-white placeholder:text-white/70"
+                className="pl-10 bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
               />
             </div>
 
             <div className="flex gap-3">
               <Select value={statusFilter} onValueChange={(value: string) => setStatusFilter(value as StatusFilter)}>
-                <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
+                <SelectTrigger className="w-full md:w-[180px] bg-muted/50 border-input text-foreground">
                   <Filter className="h-4 w-4 mr-2" />
                   <SelectValue placeholder="Status filter" />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-700">
-                  <SelectItem value="alle" className="text-white hover:bg-slate-800">
+                <SelectContent className="bg-card border-border">
+                  <SelectItem value="alle" className="text-foreground hover:bg-accent">
                     Alle statussen
                   </SelectItem>
-                  <SelectItem value="pending" className="text-white hover:bg-slate-800">
+                  <SelectItem value="pending" className="text-foreground hover:bg-accent">
                     In behandeling
                   </SelectItem>
-                  <SelectItem value="completed" className="text-white hover:bg-slate-800">
+                  <SelectItem value="completed" className="text-foreground hover:bg-accent">
                     Voltooid
                   </SelectItem>
                 </SelectContent>
               </Select>
 
               <Select value={intakeFilter} onValueChange={(value: string) => setIntakeFilter(value as IntakeFilter)}>
-                <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-700 text-white">
+                <SelectTrigger className="w-full md:w-[180px] bg-muted/50 border-input text-foreground">
                   <ClipboardCheck className="h-4 w-4 mr-2" />
                   <SelectValue placeholder="Intake filter" />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-700">
-                  <SelectItem value="alle" className="text-white hover:bg-slate-800">
+                <SelectContent className="bg-card border-border">
+                  <SelectItem value="alle" className="text-foreground hover:bg-accent">
                     Alle intakes
                   </SelectItem>
-                  <SelectItem value="completed" className="text-white hover:bg-slate-800">
+                  <SelectItem value="completed" className="text-foreground hover:bg-accent">
                     Intake voltooid
                   </SelectItem>
-                  <SelectItem value="pending" className="text-white hover:bg-slate-800">
+                  <SelectItem value="pending" className="text-foreground hover:bg-accent">
                     Intake ontbreekt
                   </SelectItem>
                 </SelectContent>
@@ -539,7 +538,7 @@ function AanmeldingenPage() {
                     whileHover={{ y: -5 }}
                     className="group"
                   >
-                    <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800 overflow-hidden hover:border-purple-500/30 transition-all duration-300">
+                    <Card className="bg-card border-border overflow-hidden hover:border-sidebar-primary/50 transition-all duration-300">
                       <CardContent className="p-0">
                         <div className="flex">
                           {/* Status Sidebar */}
@@ -560,7 +559,7 @@ function AanmeldingenPage() {
                                       </Avatar>
                                       <div>
                                         <div className="flex items-center gap-3">
-                                          <h3 className="text-xl font-semibold text-white group-hover:text-purple-300 transition-colors">
+                                          <h3 className="text-xl font-semibold text-foreground group-hover:text-primary transition-colors">
                                             {aanmelding.firstName} {aanmelding.lastName}
                                           </h3>
                                           <Badge
@@ -584,11 +583,11 @@ function AanmeldingenPage() {
                                             )}
                                           </Badge>
                                         </div>
-                                        <p className="text-sm text-slate-400 flex items-center gap-2 mt-1">
+                                        <p className="text-sm text-muted-foreground flex items-center gap-2 mt-1">
                                           <Calendar className="h-3.5 w-3.5" />
                                           Aangemeld op {formatDate(aanmelding.registrationDate)}
                                         </p>
-                                        <p className="text-sm text-slate-400 flex items-center gap-2 mt-1">
+                                        <p className="text-sm text-muted-foreground flex items-center gap-2 mt-1">
                                           ID: {aanmelding.id}
                                         </p>
                                       </div>
@@ -597,77 +596,77 @@ function AanmeldingenPage() {
                                     {/* Client & Referrer Info */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-3">
                                       <div className="space-y-1">
-                                        <p className="text-sm font-medium text-purple-300 flex items-center gap-2">
+                                        <p className="text-sm font-medium text-purple-400 flex items-center gap-2">
                                           <User className="h-3.5 w-3.5" />
                                           BSN
                                         </p>
-                                        <p className="font-semibold text-white truncate">
+                                        <p className="font-semibold text-foreground truncate">
                                           {aanmelding.bsn}
                                         </p>
                                       </div>
                                       <div className="space-y-1">
-                                        <p className="text-sm font-medium text-purple-300 flex items-center gap-2">
+                                        <p className="text-sm font-medium text-purple-400 flex items-center gap-2">
                                           <Calendar className="h-3.5 w-3.5" />
                                           Geboortedatum
                                         </p>
-                                        <p className="font-semibold text-white">
+                                        <p className="font-semibold text-foreground">
                                           {formatDate(aanmelding.dateOfBirth)}
                                         </p>
                                       </div>
                                       <div className="space-y-1">
-                                        <p className="text-sm font-medium text-purple-300 flex items-center gap-2">
+                                        <p className="text-sm font-medium text-purple-400 flex items-center gap-2">
                                           <Building className="h-3.5 w-3.5" />
                                           Verwijzer
                                         </p>
-                                        <p className="font-semibold text-white truncate">
+                                        <p className="font-semibold text-foreground truncate">
                                           {aanmelding.orgName || "Directe aanmelding"}
                                         </p>
                                       </div>
                                       <div className="space-y-1">
-                                        <p className="text-sm font-medium text-purple-300 flex items-center gap-2">
+                                        <p className="text-sm font-medium text-purple-400 flex items-center gap-2">
                                           <Heart className="h-3.5 w-3.5" />
                                           Zorgvorm
                                         </p>
-                                        <p className="font-semibold text-white truncate">
+                                        <p className="font-semibold text-foreground truncate">
                                           {CareTypeLabels[aanmelding.careType] || aanmelding.careType}
                                         </p>
                                       </div>
                                     </div>
 
                                     {/* Additional Info */}
-                                    <div className="space-y-2 pt-4 border-t border-slate-800">
+                                    <div className="space-y-2 pt-4 border-t border-border">
                                       <div className="flex flex-wrap gap-4">
                                         <div className="flex items-center gap-2">
-                                          <p className="text-sm font-medium text-slate-400">Reden:</p>
+                                          <p className="text-sm font-medium text-muted-foreground">Reden:</p>
                                           <Badge variant="secondary" className="text-xs px-2.5 py-1 bg-purple-500/10 text-purple-400 border-purple-500/20">
                                             {aanmelding.registrationReason}
                                           </Badge>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                          <FileCheck className="h-3.5 w-3.5 text-slate-400" />
-                                          <p className="text-sm text-slate-400">
+                                          <FileCheck className="h-3.5 w-3.5 text-muted-foreground" />
+                                          <p className="text-sm text-muted-foreground">
                                             {aanmelding.numberOfAttachments} bijlage{aanmelding.numberOfAttachments !== 1 ? 'n' : ''}
                                           </p>
                                         </div>
                                         {aanmelding.orgContactPerson && (
                                           <div className="flex items-center gap-2">
-                                            <User className="h-3.5 w-3.5 text-slate-400" />
-                                            <p className="text-sm text-slate-400">
+                                            <User className="h-3.5 w-3.5 text-muted-foreground" />
+                                            <p className="text-sm text-muted-foreground">
                                               Contact: {aanmelding.orgContactPerson}
                                             </p>
                                           </div>
                                         )}
                                         {aanmelding.orgPhoneNumber && (
                                           <div className="flex items-center gap-2">
-                                            <Phone className="h-3.5 w-3.5 text-slate-400" />
-                                            <p className="text-sm text-slate-400">
+                                            <Phone className="h-3.5 w-3.5 text-muted-foreground" />
+                                            <p className="text-sm text-muted-foreground">
                                               {aanmelding.orgPhoneNumber}
                                             </p>
                                           </div>
                                         )}
                                       </div>
                                       {aanmelding.additionalNotes && (
-                                        <p className="text-sm text-slate-500 italic mt-2">
+                                        <p className="text-sm text-muted-foreground italic mt-2">
                                           "{aanmelding.additionalNotes}"
                                         </p>
                                       )}
@@ -681,7 +680,7 @@ function AanmeldingenPage() {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className="flex-1 lg:flex-none bg-slate-800/50 text-blue-400 border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-300"
+                                  className="flex-1 lg:flex-none border-blue-500/30 text-blue-400 hover:bg-blue-500/10 hover:text-blue-300"
                                 >
                                   <Eye className="h-3.5 w-3.5 mr-2" />
                                   Bekijken
@@ -690,7 +689,7 @@ function AanmeldingenPage() {
                                   variant="outline"
                                   size="sm"
                                   onClick={() => handleEdit(aanmelding)}
-                                  className="flex-1 lg:flex-none bg-slate-800/50 text-slate-300 border-slate-700 hover:bg-slate-700 hover:text-white"
+                                  className="flex-1 lg:flex-none border-border hover:bg-accent hover:text-foreground text-foreground"
                                 >
                                   <Edit className="h-3.5 w-3.5 mr-2" />
                                   Bewerken
@@ -699,7 +698,7 @@ function AanmeldingenPage() {
                                   variant="outline"
                                   size="sm"
                                   onClick={() => handleDelete(aanmelding)}
-                                  className="flex-1 lg:flex-none bg-slate-800/50 text-red-400 border-red-500/30 hover:bg-red-500/10 hover:text-red-300"
+                                  className="flex-1 lg:flex-none border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300"
                                 >
                                   <Trash2 className="h-3.5 w-3.5 mr-2" />
                                   Verwijderen
@@ -743,10 +742,10 @@ function AanmeldingenPage() {
         open={!!deleteConfirmRegistration}
         onOpenChange={() => setDeleteConfirmRegistration(null)}
       >
-        <DialogContent className="bg-slate-900 border-slate-800">
+        <DialogContent className="bg-card border-border">
           <DialogHeader>
-            <DialogTitle className="text-white">Aanmelding Verwijderen</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogTitle className="text-foreground">Aanmelding Verwijderen</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
               Weet je zeker dat je de aanmelding van &quot;{deleteConfirmRegistration?.firstName} {deleteConfirmRegistration?.lastName}&quot;
               wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.
             </DialogDescription>
@@ -756,7 +755,7 @@ function AanmeldingenPage() {
               variant="outline"
               onClick={() => setDeleteConfirmRegistration(null)}
               disabled={isDeleting}
-              className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800"
+              className="border-border text-foreground hover:bg-accent"
             >
               Annuleren
             </Button>
