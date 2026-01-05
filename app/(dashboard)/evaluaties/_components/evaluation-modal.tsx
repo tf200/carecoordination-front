@@ -370,10 +370,10 @@ export function EvaluationModal({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="!w-[98vw] !max-w-[98vw] max-h-[98vh] overflow-hidden bg-slate-900 border-slate-700 p-0">
+            <DialogContent className="!w-[98vw] !max-w-[98vw] max-h-[98vh] overflow-hidden bg-background border-border p-0">
                 <div className="flex flex-col h-[98vh]">
                     {/* Header */}
-                    <DialogHeader className="px-6 pt-6 pb-4 border-b border-slate-700">
+                    <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
                         <div className="flex items-center gap-2">
                             {!clientId && selectedClient && (
                                 <Button
@@ -385,17 +385,17 @@ export function EvaluationModal({
                                         setGoalProgress([]);
                                         setLastEvaluation(null);
                                     }}
-                                    className="mr-2 h-8 w-8 text-slate-400 hover:text-white hover:bg-slate-800 rounded-full"
+                                    className="mr-2 h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-accent rounded-full"
                                     title="Kies een andere cliënt"
                                 >
                                     <ArrowLeft className="h-4 w-4" />
                                 </Button>
                             )}
                             <div>
-                                <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+                                <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-purple-600/50 bg-clip-text text-transparent">
                                     {editEvaluationId ? "Evaluatie Bewerken" : (draftId ? "Concept Indienen" : `Nieuwe Evaluatie ${activeClientFullName ? `voor ${activeClientFullName}` : ""}`)}
                                 </DialogTitle>
-                                <DialogDescription className="text-slate-400">
+                                <DialogDescription className="text-muted-foreground">
                                     Beoordeel de voortgang van de cliënt op elk doel
                                 </DialogDescription>
                             </div>
@@ -406,21 +406,21 @@ export function EvaluationModal({
                     <div className="flex-1 overflow-hidden relative">
                         {/* Client Search Screen - Show if no active client */}
                         {!activeClientId && (
-                            <div className="absolute inset-0 z-20 bg-slate-900 p-8 flex flex-col items-center justify-start pt-20">
+                            <div className="absolute inset-0 z-20 bg-background p-8 flex flex-col items-center justify-start pt-20">
                                 <div className="w-full max-w-md space-y-6">
                                     <div className="text-center space-y-2">
                                         <div className="p-4 bg-purple-500/10 rounded-full inline-block mb-2">
-                                            <User className="h-8 w-8 text-purple-400" />
+                                            <User className="h-8 w-8 text-purple-500" />
                                         </div>
-                                        <h3 className="text-xl font-bold text-white">Selecteer een cliënt</h3>
-                                        <p className="text-slate-400 text-sm">Zoek een cliënt om een evaluatie te starten</p>
+                                        <h3 className="text-xl font-bold text-foreground">Selecteer een cliënt</h3>
+                                        <p className="text-muted-foreground text-sm">Zoek een cliënt om een evaluatie te starten</p>
                                     </div>
 
                                     <div className="relative">
                                         <div className="relative">
-                                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                             <Input
-                                                className="pl-9 h-12 bg-slate-800/50 border-slate-700 text-lg"
+                                                className="pl-9 h-12 bg-muted/50 border-input text-lg"
                                                 placeholder="Zoek op naam..."
                                                 value={clientSearchQuery}
                                                 onChange={(e) => {
@@ -433,18 +433,18 @@ export function EvaluationModal({
 
                                         {/* Client List Dropdown */}
                                         {showClientList && filteredClients.length > 0 && (
-                                            <div className="absolute w-full mt-2 bg-slate-800 border border-slate-700 rounded-lg shadow-xl max-h-60 overflow-y-auto z-50">
+                                            <div className="absolute w-full mt-2 bg-popover border border-border rounded-lg shadow-xl max-h-60 overflow-y-auto z-50">
                                                 {filteredClients.map(client => (
                                                     <button
                                                         key={client.id}
-                                                        className="w-full text-left p-3 hover:bg-slate-700 transition-colors flex items-center justify-between border-b border-slate-700/50 last:border-0"
+                                                        className="w-full text-left p-3 hover:bg-accent transition-colors flex items-center justify-between border-b border-border/50 last:border-0"
                                                         onClick={() => handleClientSelect(client)}
                                                     >
                                                         <div>
-                                                            <div className="font-medium text-white">{getFullName(client)}</div>
-                                                            <div className="text-xs text-slate-400">{client.locationName}</div>
+                                                            <div className="font-medium text-foreground">{getFullName(client)}</div>
+                                                            <div className="text-xs text-muted-foreground">{client.locationName}</div>
                                                         </div>
-                                                        <Badge variant="outline" className="text-xs bg-slate-900/50 border-slate-600 text-slate-400">
+                                                        <Badge variant="outline" className="text-xs bg-muted/50 border-border text-muted-foreground">
                                                             Selecteer
                                                         </Badge>
                                                     </button>
@@ -457,10 +457,10 @@ export function EvaluationModal({
                         )}
 
                         {loading ? (
-                            <div className="absolute inset-0 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm z-10">
+                            <div className="absolute inset-0 flex items-center justify-center bg-background/50 backdrop-blur-sm z-10">
                                 <div className="text-center">
-                                    <Loader2 className="h-10 w-10 text-purple-400 animate-spin mx-auto mb-3" />
-                                    <p className="text-slate-400">Cliëntgegevens en doelen laden...</p>
+                                    <Loader2 className="h-10 w-10 text-purple-500 animate-spin mx-auto mb-3" />
+                                    <p className="text-muted-foreground">Cliëntgegevens en doelen laden...</p>
                                 </div>
                             </div>
                         ) : (
@@ -473,22 +473,22 @@ export function EvaluationModal({
                                             animate={{ opacity: 1, x: 0 }}
                                             className="h-full"
                                         >
-                                            <Card className="bg-gradient-to-br from-slate-800/50 to-slate-700/50 border-slate-700 h-full flex flex-col">
+                                            <Card className="bg-muted/10 border-border h-full flex flex-col">
                                                 <CardHeader className="pb-4">
                                                     <div className="flex items-center justify-between">
                                                         <div className="flex items-center gap-2">
-                                                            <Clock className="h-5 w-5 text-purple-400" />
-                                                            <CardTitle className="text-xl text-purple-400">
+                                                            <Clock className="h-5 w-5 text-purple-500" />
+                                                            <CardTitle className="text-xl text-purple-500">
                                                                 Vorige Evaluatie
                                                             </CardTitle>
                                                         </div>
-                                                        <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30">
+                                                        <Badge className="bg-purple-500/10 text-purple-500 border-purple-500/20">
                                                             {formatDate(lastEvaluation.evaluationDate)}
                                                         </Badge>
                                                     </div>
                                                 </CardHeader>
                                                 <CardContent className="space-y-4 flex-1">
-                                                    <div className="flex items-center gap-2 text-sm text-slate-400">
+                                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                                         <User className="h-4 w-4" />
                                                         <span>
                                                             Coördinator: {lastEvaluation.coordinator.firstName}{" "}
@@ -497,24 +497,24 @@ export function EvaluationModal({
                                                     </div>
 
                                                     {lastEvaluation.overallNotes && (
-                                                        <div className="bg-slate-800/50 rounded-lg p-4">
-                                                            <p className="text-sm text-slate-500 mb-2 font-medium">Algemene notities</p>
-                                                            <p className="text-sm text-slate-300 leading-relaxed">
+                                                        <div className="bg-muted/30 rounded-lg p-4">
+                                                            <p className="text-sm text-muted-foreground mb-2 font-medium">Algemene notities</p>
+                                                            <p className="text-sm text-foreground leading-relaxed">
                                                                 {lastEvaluation.overallNotes}
                                                             </p>
                                                         </div>
                                                     )}
 
                                                     <div className="space-y-3">
-                                                        <p className="text-sm text-slate-500 font-medium">Voortgang doelen</p>
+                                                        <p className="text-sm text-muted-foreground font-medium">Voortgang doelen</p>
                                                         <div className="space-y-3">
                                                             {lastEvaluation.goalProgress.map((goal) => (
                                                                 <div
                                                                     key={goal.goalId}
-                                                                    className="bg-slate-800/50 rounded-lg p-4 space-y-2"
+                                                                    className="bg-muted/30 rounded-lg p-4 space-y-2"
                                                                 >
                                                                     <div className="flex items-center justify-between gap-2">
-                                                                        <span className="text-base text-white font-medium">
+                                                                        <span className="text-base text-foreground font-medium">
                                                                             {goal.goalTitle}
                                                                         </span>
                                                                         <Badge
@@ -526,7 +526,7 @@ export function EvaluationModal({
                                                                         </Badge>
                                                                     </div>
                                                                     {goal.progressNotes && (
-                                                                        <p className="text-sm text-slate-400 leading-relaxed">
+                                                                        <p className="text-sm text-muted-foreground leading-relaxed">
                                                                             {goal.progressNotes}
                                                                         </p>
                                                                     )}
@@ -539,11 +539,11 @@ export function EvaluationModal({
                                         </motion.div>
                                     ) : (
                                         <div className="h-full flex flex-col">
-                                            <Card className="bg-gradient-to-br from-slate-800/50 to-slate-700/50 border-slate-700 h-full flex items-center justify-center">
+                                            <Card className="bg-muted/10 border-border h-full flex items-center justify-center">
                                                 <CardContent className="text-center py-12">
-                                                    <AlertCircle className="h-12 w-12 text-slate-600 mx-auto mb-4" />
-                                                    <p className="text-slate-400 text-lg">Geen eerdere evaluatie beschikbaar</p>
-                                                    <p className="text-slate-500 text-sm mt-2">Dit is de eerste evaluatie voor deze cliënt</p>
+                                                    <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                                                    <p className="text-muted-foreground text-lg">Geen eerdere evaluatie beschikbaar</p>
+                                                    <p className="text-muted-foreground text-sm mt-2">Dit is de eerste evaluatie voor deze cliënt</p>
                                                 </CardContent>
                                             </Card>
                                         </div>
@@ -557,16 +557,16 @@ export function EvaluationModal({
                                         animate={{ opacity: 1, x: 0 }}
                                         className="space-y-5"
                                     >
-                                        <div className="flex items-center gap-2 pb-3 border-b border-slate-700">
-                                            <TrendingUp className="h-6 w-6 text-emerald-400" />
-                                            <h3 className="text-xl font-semibold text-emerald-400">
+                                        <div className="flex items-center gap-2 pb-3 border-b border-border">
+                                            <TrendingUp className="h-6 w-6 text-emerald-500" />
+                                            <h3 className="text-xl font-semibold text-emerald-500">
                                                 {editEvaluationId ? "Evaluatie Bewerken" : (draftId ? "Concept Indienen" : "Nieuwe Evaluatie")}
                                             </h3>
                                         </div>
 
                                         {/* Evaluation Date */}
                                         <div className="space-y-2">
-                                            <Label htmlFor="eval-date" className="text-slate-300 text-sm font-medium">
+                                            <Label htmlFor="eval-date" className="text-muted-foreground text-sm font-medium">
                                                 <div className="flex items-center gap-2">
                                                     <Calendar className="h-4 w-4" />
                                                     Evaluatiedatum
@@ -577,13 +577,13 @@ export function EvaluationModal({
                                                 type="date"
                                                 value={evaluationDate}
                                                 onChange={(e) => setEvaluationDate(e.target.value)}
-                                                className="bg-slate-800/50 border-slate-700 text-white h-11 [color-scheme:dark]"
+                                                className="bg-muted/50 border-input text-foreground h-11"
                                             />
                                         </div>
 
                                         {/* Goals Progress */}
                                         <div className="space-y-3">
-                                            <Label className="text-slate-300 text-sm font-medium">
+                                            <Label className="text-muted-foreground text-sm font-medium">
                                                 <div className="flex items-center gap-2">
                                                     <Target className="h-4 w-4" />
                                                     Doelen Beoordeling
@@ -591,8 +591,8 @@ export function EvaluationModal({
                                             </Label>
 
                                             {goalProgress.length === 0 ? (
-                                                <div className="p-6 bg-slate-800/30 border border-slate-700 rounded-lg text-center">
-                                                    <p className="text-slate-400 text-sm">Geen doelen gevonden voor deze cliënt.</p>
+                                                <div className="p-6 bg-muted/30 border border-border rounded-lg text-center">
+                                                    <p className="text-muted-foreground text-sm">Geen doelen gevonden voor deze cliënt.</p>
                                                 </div>
                                             ) : (
                                                 <div className="space-y-3">
@@ -603,17 +603,17 @@ export function EvaluationModal({
                                                             animate={{ opacity: 1, y: 0 }}
                                                             transition={{ delay: index * 0.05 }}
                                                         >
-                                                            <Card className="bg-slate-800/30 border-slate-700">
+                                                            <Card className="bg-muted/10 border-border">
                                                                 <CardContent className="p-4 space-y-3">
-                                                                    <h4 className="text-sm font-medium text-white flex items-center gap-2">
-                                                                        <CheckCircle2 className="h-4 w-4 text-purple-400" />
+                                                                    <h4 className="text-sm font-medium text-foreground flex items-center gap-2">
+                                                                        <CheckCircle2 className="h-4 w-4 text-purple-500" />
                                                                         {goal._goalTitle || "Doel"}
                                                                     </h4>
 
                                                                     <div className="space-y-2">
                                                                         <Label
                                                                             htmlFor={`status-${goal.goalId}`}
-                                                                            className="text-xs text-slate-400"
+                                                                            className="text-xs text-muted-foreground"
                                                                         >
                                                                             Status
                                                                         </Label>
@@ -628,11 +628,11 @@ export function EvaluationModal({
                                                                         >
                                                                             <SelectTrigger
                                                                                 id={`status-${goal.goalId}`}
-                                                                                className="bg-slate-800/50 border-slate-600 text-white h-10"
+                                                                                className="bg-muted/50 border-input text-foreground h-10"
                                                                             >
                                                                                 <SelectValue />
                                                                             </SelectTrigger>
-                                                                            <SelectContent className="bg-slate-800 border-slate-700">
+                                                                            <SelectContent className="bg-popover border-border">
                                                                                 {(Object.entries(GoalProgressStatusLabels) as [GoalStatus, string][]).map(([status, label]) => {
                                                                                     const config = GoalProgressStatusColors[status];
                                                                                     // Infer dot color from text color (e.g. text-blue-400 -> bg-blue-400)
@@ -642,7 +642,7 @@ export function EvaluationModal({
                                                                                         <SelectItem
                                                                                             key={status}
                                                                                             value={status}
-                                                                                            className="text-white hover:bg-slate-700"
+                                                                                            className="text-foreground hover:bg-accent"
                                                                                         >
                                                                                             <div className="flex items-center gap-2">
                                                                                                 <div className={`w-2 h-2 rounded-full ${dotColor}`} />
@@ -658,7 +658,7 @@ export function EvaluationModal({
                                                                     <div className="space-y-2">
                                                                         <Label
                                                                             htmlFor={`notes-${goal.goalId}`}
-                                                                            className="text-xs text-slate-400"
+                                                                            className="text-xs text-muted-foreground"
                                                                         >
                                                                             Voortgangsnotities
                                                                         </Label>
@@ -672,7 +672,7 @@ export function EvaluationModal({
                                                                                     e.target.value
                                                                                 )
                                                                             }
-                                                                            className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-500 min-h-[70px] resize-none text-sm"
+                                                                            className="bg-muted/50 border-input text-foreground placeholder:text-muted-foreground min-h-[70px] resize-none text-sm"
                                                                         />
                                                                     </div>
                                                                 </CardContent>
@@ -686,7 +686,7 @@ export function EvaluationModal({
 
                                         {/* Overall Notes */}
                                         <div className="space-y-2">
-                                            <Label htmlFor="overall-notes" className="text-slate-300 text-sm font-medium">
+                                            <Label htmlFor="overall-notes" className="text-muted-foreground text-sm font-medium">
                                                 <div className="flex items-center gap-2">
                                                     <FileText className="h-4 w-4" />
                                                     Algemene Notities
@@ -697,17 +697,17 @@ export function EvaluationModal({
                                                 placeholder="Voeg algemene observaties of aanbevelingen toe..."
                                                 value={overallNotes}
                                                 onChange={(e) => setOverallNotes(e.target.value)}
-                                                className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 min-h-[100px] text-sm"
+                                                className="bg-muted/50 border-input text-foreground placeholder:text-muted-foreground min-h-[100px] text-sm"
                                             />
                                         </div>
 
                                         {/* Action Buttons */}
-                                        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-700 sticky bottom-0 bg-slate-900 pb-2">
+                                        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border sticky bottom-0 bg-background pb-2">
                                             <Button
                                                 variant="outline"
                                                 onClick={() => onOpenChange(false)}
                                                 disabled={isSubmitting}
-                                                className="border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
+                                                className="border-border text-muted-foreground hover:bg-accent hover:text-foreground"
                                             >
                                                 Annuleren
                                             </Button>
@@ -716,7 +716,7 @@ export function EvaluationModal({
                                                     variant="secondary"
                                                     onClick={handleSaveDraft}
                                                     disabled={isSubmitting}
-                                                    className="bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700"
+                                                    className="bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground border border-border"
                                                 >
                                                     {isSubmitting ? (
                                                         <Loader2 className="h-4 w-4 mr-2 animate-spin" />

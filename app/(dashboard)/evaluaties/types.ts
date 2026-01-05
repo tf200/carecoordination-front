@@ -78,7 +78,7 @@ export const GoalProgressStatusLabels: Record<GoalProgressStatus, string> = {
 };
 
 export const GoalProgressStatusColors: Record<GoalProgressStatus, { color: string; bgColor: string; borderColor: string }> = {
-  not_started: { color: 'text-slate-400', bgColor: 'bg-slate-500/10', borderColor: 'border-slate-500/30' },
+  not_started: { color: 'text-muted-foreground', bgColor: 'bg-muted', borderColor: 'border-border' },
   starting: { color: 'text-blue-400', bgColor: 'bg-blue-500/10', borderColor: 'border-blue-500/30' },
   in_progress: { color: 'text-cyan-400', bgColor: 'bg-cyan-500/10', borderColor: 'border-cyan-500/30' },
   on_track: { color: 'text-emerald-400', bgColor: 'bg-emerald-500/10', borderColor: 'border-emerald-500/30' },
@@ -86,7 +86,7 @@ export const GoalProgressStatusColors: Record<GoalProgressStatus, { color: strin
   stagnant: { color: 'text-orange-400', bgColor: 'bg-orange-500/10', borderColor: 'border-orange-500/30' },
   deteriorating: { color: 'text-red-400', bgColor: 'bg-red-500/10', borderColor: 'border-red-500/30' },
   adjusted: { color: 'text-indigo-400', bgColor: 'bg-indigo-500/10', borderColor: 'border-indigo-500/30' },
-  not_applicable: { color: 'text-slate-500', bgColor: 'bg-slate-500/5', borderColor: 'border-slate-500/20' },
+  not_applicable: { color: 'text-muted-foreground', bgColor: 'bg-muted/50', borderColor: 'border-border/50' },
   achieved: { color: 'text-emerald-500', bgColor: 'bg-emerald-500/20', borderColor: 'border-emerald-500/40' },
 };
 

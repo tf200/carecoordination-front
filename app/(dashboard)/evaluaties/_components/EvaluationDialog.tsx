@@ -287,11 +287,11 @@ export function EvaluationDialog({
                         >
                             <DialogHeader>
                                 <div className="flex items-center gap-3">
-                                    <div className="p-2.5 rounded-xl bg-gradient-to-r from-purple-500/20 to-pink-500/20">
-                                        <ClipboardCheck className="w-6 h-6 text-purple-400" />
+                                    <div className="p-2.5 rounded-xl bg-gradient-to-r from-purple-500/10 to-pink-500/10">
+                                        <ClipboardCheck className="w-6 h-6 text-purple-500" />
                                     </div>
                                     <div>
-                                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-purple-400/50 bg-clip-text text-transparent">
+                                        <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-purple-600/70 bg-clip-text text-transparent">
                                             Nieuwe Evaluatie
                                         </DialogTitle>
                                         <DialogDescription className="text-muted-foreground mt-1">
@@ -305,7 +305,7 @@ export function EvaluationDialog({
 
                             {loadingData ? (
                                 <div className="py-12 text-center">
-                                    <Loader2 className="h-8 w-8 text-purple-400 animate-spin mx-auto mb-4" />
+                                    <Loader2 className="h-8 w-8 text-purple-500 animate-spin mx-auto mb-4" />
                                     <p className="text-muted-foreground">Gegevens laden...</p>
                                 </div>
                             ) : (
@@ -313,7 +313,7 @@ export function EvaluationDialog({
                                     {/* Client Selection */}
                                     <div className="space-y-3">
                                         <div className="flex items-center gap-2">
-                                            <User className="h-4 w-4 text-blue-400" />
+                                            <User className="h-4 w-4 text-blue-500" />
                                             <Label className="text-sm font-medium text-muted-foreground">
                                                 Selecteer Cliënt *
                                             </Label>
@@ -348,7 +348,7 @@ export function EvaluationDialog({
                                                                 </span>
                                                             </div>
                                                             {client.goals && (
-                                                                <span className="text-xs text-purple-400">
+                                                                <span className="text-xs text-purple-500">
                                                                     {client.goals.length} doelen
                                                                 </span>
                                                             )}
@@ -372,7 +372,7 @@ export function EvaluationDialog({
                                     <div className="space-y-2">
                                         <Label className="text-sm font-medium text-muted-foreground">
                                             <div className="flex items-center gap-2">
-                                                <Calendar className="h-4 w-4 text-blue-400" />
+                                                <Calendar className="h-4 w-4 text-blue-500" />
                                                 Evaluatiedatum *
                                             </div>
                                         </Label>
@@ -380,7 +380,7 @@ export function EvaluationDialog({
                                             type="date"
                                             value={evaluationDate}
                                             onChange={(e) => setEvaluationDate(e.target.value)}
-                                            className="bg-muted/50 border-input text-foreground h-11 [color-scheme:dark]"
+                                            className="bg-muted/50 border-input text-foreground h-11"
                                             disabled={isSubmitting}
                                         />
                                     </div>
@@ -389,7 +389,7 @@ export function EvaluationDialog({
                                     {selectedClient && goalProgress.length > 0 && (
                                         <div className="space-y-4">
                                             <div className="flex items-center gap-2">
-                                                <Target className="h-4 w-4 text-purple-400" />
+                                                <Target className="h-4 w-4 text-purple-500" />
                                                 <Label className="text-sm font-medium text-muted-foreground">
                                                     Doelen Voortgang ({goalProgress.length})
                                                 </Label>
@@ -449,14 +449,14 @@ export function EvaluationDialog({
 
                                     {selectedClient && loadingGoals && (
                                         <div className="p-4 text-center">
-                                            <Loader2 className="h-6 w-6 text-purple-400 animate-spin mx-auto mb-2" />
+                                            <Loader2 className="h-6 w-6 text-purple-500 animate-spin mx-auto mb-2" />
                                             <p className="text-sm text-muted-foreground">Doelen laden...</p>
                                         </div>
                                     )}
 
                                     {selectedClient && !loadingGoals && goalProgress.length === 0 && (
-                                        <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
-                                            <p className="text-amber-400 text-sm">
+                                        <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+                                            <p className="text-amber-500 text-sm">
                                                 Geen doelen gevonden voor deze cliënt. Er is mogelijk nog geen intake of eerdere evaluatie afgerond.
                                             </p>
                                         </div>
@@ -493,7 +493,7 @@ export function EvaluationDialog({
                                             onClick={() => handleSubmit(true)}
                                             variant="outline"
                                             disabled={isSubmitting || !selectedClient || goalProgress.length === 0}
-                                            className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10"
+                                            className="border-amber-500/30 text-amber-500 hover:bg-amber-500/10"
                                         >
                                             {isSubmitting ? (
                                                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />

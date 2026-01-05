@@ -57,7 +57,7 @@ export default function Topbar() {
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className="sticky top-0 z-50 flex items-center justify-between h-16 px-6 bg-white/80 dark:bg-gradient-to-r dark:from-slate-900/90 dark:to-slate-950/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 transition-colors duration-300"
+      className="sticky top-0 z-50 flex items-center justify-between h-16 px-6 bg-background/80 backdrop-blur-xl border-b border-border transition-colors duration-300"
     >
       {/* Left Section */}
       <div className="flex items-center gap-6">
@@ -66,10 +66,10 @@ export default function Topbar() {
           whileHover={{ scale: 1.02 }}
           className="relative hidden lg:block"
         >
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search anything..."
-            className="w-64 pl-10 bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
+            className="w-64 pl-10 bg-muted/50 border-input text-foreground placeholder:text-muted-foreground"
           />
         </motion.div>
       </div>
@@ -83,7 +83,7 @@ export default function Topbar() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="text-muted-foreground hover:text-foreground hover:bg-accent"
               >
                 {mounted && (
                   <>
@@ -97,24 +97,24 @@ export default function Topbar() {
               </Button>
             </motion.div>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-40 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700">
+          <DropdownMenuContent align="end" className="w-40 bg-popover border-border">
             <DropdownMenuItem
               onClick={() => setTheme("light")}
-              className={`cursor-pointer ${theme === "light" ? "bg-slate-100 dark:bg-slate-800" : ""} text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50`}
+              className={`cursor-pointer ${theme === "light" ? "bg-accent" : ""} text-muted-foreground hover:text-foreground hover:bg-accent`}
             >
               <Sun className="mr-2 h-4 w-4" />
               <span>Light</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => setTheme("dark")}
-              className={`cursor-pointer ${theme === "dark" ? "bg-slate-100 dark:bg-slate-800" : ""} text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50`}
+              className={`cursor-pointer ${theme === "dark" ? "bg-accent" : ""} text-muted-foreground hover:text-foreground hover:bg-accent`}
             >
               <Moon className="mr-2 h-4 w-4" />
               <span>Dark</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => setTheme("system")}
-              className={`cursor-pointer ${theme === "system" ? "bg-slate-100 dark:bg-slate-800" : ""} text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50`}
+              className={`cursor-pointer ${theme === "system" ? "bg-accent" : ""} text-muted-foreground hover:text-foreground hover:bg-accent`}
             >
               <Monitor className="mr-2 h-4 w-4" />
               <span>System</span>
@@ -129,7 +129,7 @@ export default function Topbar() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="relative text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="relative text-muted-foreground hover:text-foreground hover:bg-accent"
               >
                 <Bell className="h-4 w-4" />
                 {notifications > 0 && (
@@ -146,20 +146,20 @@ export default function Topbar() {
               </Button>
             </motion.div>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700">
-            <DropdownMenuLabel className="text-slate-900 dark:text-white">
+          <DropdownMenuContent align="end" className="w-80 bg-popover border-border">
+            <DropdownMenuLabel className="text-foreground">
               <div className="flex items-center justify-between">
                 <span>Notifications</span>
                 <Badge
                   variant="secondary"
-                  className="cursor-pointer text-xs hover:bg-slate-200 dark:hover:bg-slate-800"
+                  className="cursor-pointer text-xs hover:bg-accent"
                   onClick={() => setNotifications(0)}
                 >
                   Mark all read
                 </Badge>
               </div>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+            <DropdownMenuSeparator className="bg-border" />
             <AnimatePresence>
               {notificationsList.map((notification, index) => (
                 <motion.div
@@ -170,7 +170,7 @@ export default function Topbar() {
                   transition={{ delay: index * 0.1 }}
                 >
                   <DropdownMenuItem
-                    className={`flex flex-col items-start p-3 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800/50 ${notification.unread ? "border-l-2 border-purple-500" : ""
+                    className={`flex flex-col items-start p-3 cursor-pointer hover:bg-accent ${notification.unread ? "border-l-2 border-purple-500" : ""
                       }`}
                     onClick={() => {
                       if (notification.unread) {
@@ -179,24 +179,24 @@ export default function Topbar() {
                     }}
                   >
                     <div className="flex items-start justify-between w-full">
-                      <p className="text-sm text-slate-900 dark:text-white">{notification.text}</p>
+                      <p className="text-sm text-foreground">{notification.text}</p>
                       {notification.unread && (
                         <div className="h-2 w-2 bg-purple-500 rounded-full" />
                       )}
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{notification.time}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{notification.time}</p>
                   </DropdownMenuItem>
                 </motion.div>
               ))}
             </AnimatePresence>
-            <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
-            <DropdownMenuItem className="justify-center text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50">
+            <DropdownMenuSeparator className="bg-border" />
+            <DropdownMenuItem className="justify-center text-muted-foreground hover:text-foreground hover:bg-accent">
               View all notifications
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Separator orientation="vertical" className="h-6 bg-slate-200 dark:bg-slate-700" />
+        <Separator orientation="vertical" className="h-6 bg-border" />
 
         {/* User Menu */}
         <DropdownMenu>
@@ -204,7 +204,7 @@ export default function Topbar() {
             <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer"
+              className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-accent cursor-pointer"
             >
               <Avatar className="h-8 w-8 border border-purple-500/30">
                 <AvatarImage src="/api/placeholder/32/32" />
@@ -213,38 +213,38 @@ export default function Topbar() {
                 </AvatarFallback>
               </Avatar>
               <div className="hidden md:block">
-                <p className="text-sm font-medium text-slate-900 dark:text-white">John Doe</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Administrator</p>
+                <p className="text-sm font-medium text-foreground">John Doe</p>
+                <p className="text-xs text-muted-foreground">Administrator</p>
               </div>
-              <ChevronDown className="h-4 w-4 text-slate-500 dark:text-slate-400 hidden md:block" />
+              <ChevronDown className="h-4 w-4 text-muted-foreground hidden md:block" />
             </motion.div>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700">
-            <DropdownMenuLabel className="text-slate-900 dark:text-white">
+          <DropdownMenuContent align="end" className="w-56 bg-popover border-border">
+            <DropdownMenuLabel className="text-foreground">
               <div className="flex flex-col space-y-1">
                 <p className="text-sm font-medium leading-none">John Doe</p>
-                <p className="text-xs leading-none text-slate-500 dark:text-slate-400">john@example.com</p>
+                <p className="text-xs leading-none text-muted-foreground">john@example.com</p>
               </div>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
-            <DropdownMenuItem className="text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer">
+            <DropdownMenuSeparator className="bg-border" />
+            <DropdownMenuItem className="text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer">
               <User className="mr-2 h-4 w-4" />
               <span>Profile</span>
             </DropdownMenuItem>
-            <DropdownMenuItem className="text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer">
+            <DropdownMenuItem className="text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer">
               <Mail className="mr-2 h-4 w-4" />
               <span>Inbox</span>
               <Badge className="ml-auto bg-gradient-to-r from-purple-600 to-pink-600">5</Badge>
             </DropdownMenuItem>
-            <DropdownMenuItem className="text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer">
+            <DropdownMenuItem className="text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer">
               <Settings className="mr-2 h-4 w-4" />
               <span>Settings</span>
             </DropdownMenuItem>
-            <DropdownMenuItem className="text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer">
+            <DropdownMenuItem className="text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer">
               <HelpCircle className="mr-2 h-4 w-4" />
               <span>Support</span>
             </DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+            <DropdownMenuSeparator className="bg-border" />
             <motion.div whileHover={{ scale: 1.02 }}>
               <DropdownMenuItem className="text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 cursor-pointer">
                 <span>Log out</span>
