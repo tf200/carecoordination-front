@@ -44,6 +44,7 @@ import {
 
 const navItems = [
   // { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard", badge: null },
+  { icon: Calendar, label: "Agenda", href: "/agenda", badge: null },
   { icon: Home, label: "Aanmeldingen", href: "/aanmeldingen", badge: "3" },
   { icon: FileText, label: "Intake", href: "/intakes", badge: null },
   { icon: Calendar, label: "Wachtlijst", href: "/wachtlijst", badge: null },
