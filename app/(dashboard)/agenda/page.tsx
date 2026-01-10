@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import {
@@ -16,6 +16,7 @@ import {
     List,
     CalendarDays,
     ArrowLeft,
+    Trash2,
 } from "lucide-react";
 import {
     format,
@@ -59,6 +60,16 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import {
     Command,
     CommandEmpty,
@@ -72,8 +83,14 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
-import { ChevronsUpDown, Check, X } from "lucide-react";
+import { ChevronsUpDown, Check, X, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getCalendarView, getAppointment, getReminder, updateAppointment, updateReminder, deleteAppointment, deleteReminder } from "@/lib/services/calendar";
+import { CalendarEventDTO, AppointmentDetail, ReminderDetail, AppointmentStatus, AppointmentType, Participant, ParticipantType } from "./types";
+import { CreateEventDialog } from "./_components/CreateEventDialog";
+import { useSnackbar } from "notistack";
+import { getEmployees } from "@/lib/services/employees";
+import { getInCareClients } from "@/lib/services/in-care";
 
 // ===========================================
 // Types
@@ -90,6 +107,7 @@ interface CalendarEvent {
     startTime: string;
     endTime: string;
     type: EventType;
+    apiType?: string; // "appointment" | "reminder" from API
     clientName?: string;
     location?: string;
     participants?: string[];
@@ -175,17 +193,33 @@ const generateDemoEvents = (): CalendarEvent[] => {
             clientName: "Karel Smit",
             location: "Thuisadres",
         },
-        {
-            id: "8",
-            title: "Evaluatie: Maria Hendriks",
-            startTime: format(addDays(addHours(today, 11), 2), "yyyy-MM-dd'T'HH:mm:ss"),
-            endTime: format(addDays(addHours(today, 12), 2), "yyyy-MM-dd'T'HH:mm:ss"),
-            type: "evaluation",
-            clientName: "Maria Hendriks",
-            location: "Locatie Noord",
-        },
     ];
 };
+
+// Helper to map API event type to internal EventType
+const mapEventType = (apiType?: string): EventType => {
+    const typeMap: Record<string, EventType> = {
+        evaluation: "evaluation",
+        intake: "intake",
+        meeting: "meeting",
+        visit: "visit",
+    };
+    return typeMap[apiType?.toLowerCase() || ""] || "other";
+};
+
+// Helper to map CalendarEventDTO to CalendarEvent
+const mapDTOToEvent = (dto: CalendarEventDTO): CalendarEvent => ({
+    id: dto.id,
+    title: dto.title,
+    description: dto.extendedProps?.description,
+    startTime: dto.start,
+    endTime: dto.end,
+    type: mapEventType(dto.extendedProps?.type || dto.type),
+    apiType: dto.type, // Capture the original API type
+    location: dto.extendedProps?.location,
+    clientName: undefined,
+    participants: undefined,
+});
 
 const coordinators = [
     { id: "all", name: "Alle Coördinatoren" },
@@ -259,13 +293,13 @@ function getInitials(name: string): string {
 interface EventCardProps {
     event: CalendarEvent;
     compact?: boolean;
-    onClick?: () => void;
+    onClick?: (e?: React.MouseEvent) => void;
 }
 
 function EventCard({ event, compact = false, onClick }: EventCardProps) {
     const config = eventTypeConfig[event.type];
-    const startDate = parseISO(event.startTime);
-    const endDate = parseISO(event.endTime);
+    const startDate = parseISO(event.startTime || new Date().toISOString());
+    const endDate = parseISO(event.endTime || event.startTime || new Date().toISOString());
 
     if (compact) {
         return (
@@ -320,112 +354,706 @@ interface EventDetailDialogProps {
     event: CalendarEvent | null;
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    onSuccess?: () => void;
 }
 
-function EventDetailDialog({ event, open, onOpenChange }: EventDetailDialogProps) {
+function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetailDialogProps) {
+    const { enqueueSnackbar } = useSnackbar();
+    const [isLoading, setIsLoading] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    const [appointmentData, setAppointmentData] = useState<AppointmentDetail | null>(null);
+    const [reminderData, setReminderData] = useState<ReminderDetail | null>(null);
+
+    // Edit form state
+    const [editTitle, setEditTitle] = useState("");
+    const [editDescription, setEditDescription] = useState("");
+    const [editStartTime, setEditStartTime] = useState("");
+    const [editEndTime, setEditEndTime] = useState("");
+    const [editLocation, setEditLocation] = useState("");
+    const [editStatus, setEditStatus] = useState<AppointmentStatus>("confirmed");
+    const [editType, setEditType] = useState<AppointmentType>("general");
+    const [editParticipants, setEditParticipants] = useState<Participant[]>([]);
+    const [coordinatorsOpen, setCoordinatorsOpen] = useState(false);
+    const [clientsOpen, setClientsOpen] = useState(false);
+    const [editIsCompleted, setEditIsCompleted] = useState(false);
+
+    // Participants data
+    interface ParticipantOption {
+        id: string;
+        name: string;
+        type: ParticipantType;
+    }
+    const [participantOptions, setParticipantOptions] = useState<ParticipantOption[]>([]);
+    const [isLoadingParticipants, setIsLoadingParticipants] = useState(false);
+
+    const appointmentTypeLabels: Record<AppointmentType, string> = {
+        general: "Algemeen",
+        meeting: "Vergadering",
+        evaluation: "Evaluatie",
+        intake: "Intake",
+        visit: "Huisbezoek",
+    };
+
+    const appointmentStatusLabels: Record<AppointmentStatus, string> = {
+        confirmed: "Bevestigd",
+        tentative: "Voorlopig",
+        cancelled: "Geannuleerd",
+    };
+
+    // Fetch data when dialog opens
+    useEffect(() => {
+        if (open && event) {
+            setIsLoading(true);
+            setAppointmentData(null);
+            setReminderData(null);
+            setIsEditing(false);
+
+            if (event.apiType === "reminder") {
+                getReminder(event.id)
+                    .then((data) => {
+                        setReminderData(data);
+                        // Pre-fill reminder edit form
+                        setEditIsCompleted(data.isCompleted || false);
+                    })
+                    .catch(console.error)
+                    .finally(() => setIsLoading(false));
+            } else {
+                getAppointment(event.id)
+                    .then((data) => {
+                        setAppointmentData(data);
+                        // Pre-fill edit form
+                        setEditTitle(data.title || "");
+                        setEditDescription(data.description || "");
+                        setEditStartTime(data.startTime ? new Date(data.startTime).toISOString().slice(0, 16) : "");
+                        setEditEndTime(data.endTime ? new Date(data.endTime).toISOString().slice(0, 16) : "");
+                        setEditLocation(data.location || "");
+                        setEditStatus(data.status || "confirmed");
+                        setEditType(data.type || "general");
+                        setEditParticipants(data.participants || []);
+                    })
+                    .catch(console.error)
+                    .finally(() => setIsLoading(false));
+            }
+
+            // Fetch participant options
+            if (participantOptions.length === 0) {
+                setIsLoadingParticipants(true);
+                Promise.all([
+                    getEmployees({ page: 1, page_size: 100 }),
+                    getInCareClients({ page: 1, page_size: 100 }),
+                ])
+                    .then(([employeesRes, clientsRes]) => {
+                        const employees: ParticipantOption[] = (employeesRes.data || []).map((e) => ({
+                            id: e.id,
+                            name: `${e.firstName} ${e.lastName}`,
+                            type: "employee" as ParticipantType,
+                        }));
+                        const clients: ParticipantOption[] = (clientsRes.data || []).map((c) => ({
+                            id: c.id,
+                            name: `${c.firstName} ${c.lastName}`,
+                            type: "client" as ParticipantType,
+                        }));
+                        setParticipantOptions([...employees, ...clients]);
+                    })
+                    .catch(console.error)
+                    .finally(() => setIsLoadingParticipants(false));
+            }
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open, event?.id, event?.apiType]);
+
+    const toggleParticipant = (participant: ParticipantOption) => {
+        setEditParticipants((prev) => {
+            const exists = prev.some((p) => p.id === participant.id && p.type === participant.type);
+            if (exists) {
+                return prev.filter((p) => !(p.id === participant.id && p.type === participant.type));
+            }
+            return [...prev, { id: participant.id, type: participant.type }];
+        });
+    };
+
+    const removeParticipant = (participant: Participant) => {
+        setEditParticipants((prev) =>
+            prev.filter((p) => !(p.id === participant.id && p.type === participant.type))
+        );
+    };
+
+    const getParticipantName = (participant: Participant): string => {
+        const found = participantOptions.find((p) => p.id === participant.id && p.type === participant.type);
+        return found?.name || participant.id;
+    };
+
+    const handleSave = async () => {
+        if (!event || !appointmentData) return;
+
+        setIsSaving(true);
+        try {
+            await updateAppointment(event.id, {
+                title: editTitle,
+                description: editDescription || undefined,
+                startTime: new Date(editStartTime).toISOString(),
+                endTime: new Date(editEndTime).toISOString(),
+                location: editLocation || undefined,
+                status: editStatus,
+                type: editType,
+                participants: editParticipants.length > 0 ? editParticipants : undefined,
+            });
+            enqueueSnackbar("Afspraak succesvol bijgewerkt!", { variant: "success" });
+            setIsEditing(false);
+            onOpenChange(false);
+            onSuccess?.();
+        } catch (error) {
+            console.error("Failed to update appointment:", error);
+            enqueueSnackbar("Kon afspraak niet bijwerken", { variant: "error" });
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleSaveReminder = async () => {
+        if (!event || !reminderData) return;
+
+        setIsSaving(true);
+        try {
+            await updateReminder(event.id, {
+                isCompleted: editIsCompleted,
+            });
+            enqueueSnackbar("Herinnering succesvol bijgewerkt!", { variant: "success" });
+            setIsEditing(false);
+            onOpenChange(false);
+            onSuccess?.();
+        } catch (error) {
+            console.error("Failed to update reminder:", error);
+            enqueueSnackbar("Kon herinnering niet bijwerken", { variant: "error" });
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleCancelEdit = () => {
+        if (appointmentData) {
+            setEditTitle(appointmentData.title || "");
+            setEditDescription(appointmentData.description || "");
+            setEditStartTime(appointmentData.startTime ? new Date(appointmentData.startTime).toISOString().slice(0, 16) : "");
+            setEditEndTime(appointmentData.endTime ? new Date(appointmentData.endTime).toISOString().slice(0, 16) : "");
+            setEditLocation(appointmentData.location || "");
+            setEditStatus(appointmentData.status || "confirmed");
+            setEditType(appointmentData.type || "general");
+            setEditParticipants(appointmentData.participants || []);
+        }
+        if (reminderData) {
+            setEditIsCompleted(reminderData.isCompleted || false);
+        }
+        setIsEditing(false);
+    };
+
+    const handleDeleteConfirm = async () => {
+        if (!event) return;
+
+        setIsDeleting(true);
+        try {
+            if (event.apiType === "reminder") {
+                await deleteReminder(event.id);
+                enqueueSnackbar("Herinnering succesvol verwijderd!", { variant: "success" });
+            } else {
+                await deleteAppointment(event.id);
+                enqueueSnackbar("Afspraak succesvol verwijderd!", { variant: "success" });
+            }
+            setShowDeleteConfirm(false);
+            onOpenChange(false);
+            onSuccess?.();
+        } catch (error) {
+            console.error("Failed to delete:", error);
+            enqueueSnackbar(event.apiType === "reminder" ? "Kon herinnering niet verwijderen" : "Kon afspraak niet verwijderen", { variant: "error" });
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
     if (!event) return null;
 
     const config = eventTypeConfig[event.type];
-    const startDate = parseISO(event.startTime);
-    const endDate = parseISO(event.endTime);
-    const colorIndex = event.clientName ? event.clientName.charCodeAt(0) % avatarColors.length : 0;
+    const isReminder = event.apiType === "reminder";
+
+    // Display data from API or fallback to event data
+    const displayData = {
+        title: (isReminder ? reminderData?.title : appointmentData?.title) || event.title,
+        description: (isReminder ? reminderData?.description : appointmentData?.description) || event.description,
+        startTime: isReminder ? reminderData?.dueTime : appointmentData?.startTime || event.startTime,
+        endTime: isReminder ? reminderData?.dueTime : appointmentData?.endTime || event.endTime,
+        location: appointmentData?.location || event.location,
+        status: appointmentData?.status,
+        type: appointmentData?.type,
+        isCompleted: reminderData?.isCompleted,
+        participants: appointmentData?.participants,
+        organizerId: appointmentData?.organizerId,
+        createdAt: appointmentData?.createdAt || reminderData?.createdAt,
+        updatedAt: appointmentData?.updatedAt || reminderData?.updatedAt,
+    };
+
+    const startDate = parseISO(displayData.startTime || event.startTime || new Date().toISOString());
+    const endDate = parseISO(displayData.endTime || event.endTime || event.startTime || new Date().toISOString());
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="bg-slate-900/90 backdrop-blur-2xl border-white/10 max-w-md shadow-2xl rounded-3xl p-0 overflow-hidden">
-                <div className={`h-2 w-full ${config.accentColor}`} />
-                <div className="p-8">
-                    <DialogHeader className="mb-8">
-                        <DialogTitle className="flex items-center gap-4">
-                            <div className={`p-3 rounded-2xl ${config.bgColor} border ${config.borderColor} shadow-lg shadow-black/20`}>
-                                <CalendarIcon className={`h-6 w-6 ${config.color}`} />
+        <>
+            <Dialog open={open} onOpenChange={onOpenChange}>
+                <DialogContent className="bg-slate-900/90 backdrop-blur-2xl border-white/10 max-w-lg shadow-2xl rounded-3xl p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
+                    <div className={`h-2 w-full ${config.accentColor}`} />
+                    <div className="p-8">
+                        {isLoading ? (
+                            <div className="flex items-center justify-center py-12">
+                                <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
                             </div>
-                            <div className="text-left">
-                                <span className="text-2xl font-bold text-white tracking-tight leading-tight">{event.title}</span>
-                                <div className="mt-1 flex items-center gap-2">
-                                    <Badge variant="outline" className={`${config.bgColor} ${config.color} ${config.borderColor} text-[10px] font-bold uppercase tracking-widest`}>
-                                        {config.label}
-                                    </Badge>
-                                </div>
-                            </div>
-                        </DialogTitle>
-                    </DialogHeader>
-                    <div className="space-y-6">
-                        <div className="flex items-start gap-4 group">
-                            <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
-                                <Clock className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
-                            </div>
-                            <div>
-                                <p className="font-bold text-slate-100">{format(startDate, "EEEE, d MMMM yyyy", { locale: nl })}</p>
-                                <p className="text-sm text-slate-400 font-medium">
-                                    {format(startDate, "HH:mm")} - {format(endDate, "HH:mm")}
-                                </p>
-                            </div>
-                        </div>
+                        ) : isEditing && !isReminder ? (
+                            // Edit Mode for Appointments
+                            <>
+                                <DialogHeader className="mb-6">
+                                    <DialogTitle className="text-xl font-bold text-white">Afspraak Bewerken</DialogTitle>
+                                </DialogHeader>
+                                <div className="space-y-4">
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium text-foreground">Titel *</Label>
+                                        <Input
+                                            value={editTitle}
+                                            onChange={(e) => setEditTitle(e.target.value)}
+                                            className="bg-muted/50 border-input"
+                                        />
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium text-foreground">Starttijd *</Label>
+                                            <Input
+                                                type="datetime-local"
+                                                value={editStartTime}
+                                                onChange={(e) => setEditStartTime(e.target.value)}
+                                                className="bg-muted/50 border-input"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium text-foreground">Eindtijd *</Label>
+                                            <Input
+                                                type="datetime-local"
+                                                value={editEndTime}
+                                                onChange={(e) => setEditEndTime(e.target.value)}
+                                                className="bg-muted/50 border-input"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium text-foreground">Locatie</Label>
+                                        <Input
+                                            value={editLocation}
+                                            onChange={(e) => setEditLocation(e.target.value)}
+                                            className="bg-muted/50 border-input"
+                                        />
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium text-foreground">Type</Label>
+                                            <Select value={editType} onValueChange={(v) => setEditType(v as AppointmentType)}>
+                                                <SelectTrigger className="bg-muted/50 border-input">
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent className="bg-popover border-border">
+                                                    {(Object.entries(appointmentTypeLabels) as [AppointmentType, string][]).map(([value, label]) => (
+                                                        <SelectItem key={value} value={value}>{label}</SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium text-foreground">Status</Label>
+                                            <Select value={editStatus} onValueChange={(v) => setEditStatus(v as AppointmentStatus)}>
+                                                <SelectTrigger className="bg-muted/50 border-input">
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent className="bg-popover border-border">
+                                                    {(Object.entries(appointmentStatusLabels) as [AppointmentStatus, string][]).map(([value, label]) => (
+                                                        <SelectItem key={value} value={value}>{label}</SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium text-foreground">Beschrijving</Label>
+                                        <Textarea
+                                            value={editDescription}
+                                            onChange={(e) => setEditDescription(e.target.value)}
+                                            className="bg-muted/50 border-input min-h-[80px]"
+                                        />
+                                    </div>
 
-                        {event.description && (
-                            <div className="flex items-start gap-4 group">
-                                <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
-                                    <List className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
-                                </div>
-                                <p className="text-sm text-slate-300 leading-relaxed font-medium">{event.description}</p>
-                            </div>
-                        )}
+                                    {/* Participants Selection */}
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium text-foreground">Coördinatoren</Label>
+                                            <Popover open={coordinatorsOpen} onOpenChange={setCoordinatorsOpen}>
+                                                <PopoverTrigger asChild>
+                                                    <Button
+                                                        variant="outline"
+                                                        role="combobox"
+                                                        aria-expanded={coordinatorsOpen}
+                                                        className="w-full justify-between bg-muted/50 border-input h-10"
+                                                        disabled={isLoadingParticipants}
+                                                    >
+                                                        {isLoadingParticipants ? "Laden..." : "Selecteer medewerkers"}
+                                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                    </Button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-full p-0 bg-popover border-border" align="start">
+                                                    <Command>
+                                                        <CommandInput placeholder="Zoek medewerker..." />
+                                                        <CommandList>
+                                                            <CommandEmpty>Geen medewerkers gevonden.</CommandEmpty>
+                                                            <CommandGroup>
+                                                                {participantOptions.filter(p => p.type === "employee").map((employee) => (
+                                                                    <CommandItem
+                                                                        key={employee.id}
+                                                                        value={employee.name}
+                                                                        onSelect={() => toggleParticipant(employee)}
+                                                                        className="cursor-pointer"
+                                                                    >
+                                                                        <Check className={cn("mr-2 h-4 w-4", editParticipants.some(p => p.id === employee.id && p.type === "employee") ? "opacity-100" : "opacity-0")} />
+                                                                        {employee.name}
+                                                                    </CommandItem>
+                                                                ))}
+                                                            </CommandGroup>
+                                                        </CommandList>
+                                                    </Command>
+                                                </PopoverContent>
+                                            </Popover>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium text-foreground">Cliënten</Label>
+                                            <Popover open={clientsOpen} onOpenChange={setClientsOpen}>
+                                                <PopoverTrigger asChild>
+                                                    <Button
+                                                        variant="outline"
+                                                        role="combobox"
+                                                        aria-expanded={clientsOpen}
+                                                        className="w-full justify-between bg-muted/50 border-input h-10"
+                                                        disabled={isLoadingParticipants}
+                                                    >
+                                                        {isLoadingParticipants ? "Laden..." : "Selecteer cliënten"}
+                                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                    </Button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-full p-0 bg-popover border-border" align="start">
+                                                    <Command>
+                                                        <CommandInput placeholder="Zoek cliënt..." />
+                                                        <CommandList>
+                                                            <CommandEmpty>Geen cliënten gevonden.</CommandEmpty>
+                                                            <CommandGroup>
+                                                                {participantOptions.filter(p => p.type === "client").map((client) => (
+                                                                    <CommandItem
+                                                                        key={client.id}
+                                                                        value={client.name}
+                                                                        onSelect={() => toggleParticipant(client)}
+                                                                        className="cursor-pointer"
+                                                                    >
+                                                                        <Check className={cn("mr-2 h-4 w-4", editParticipants.some(p => p.id === client.id && p.type === "client") ? "opacity-100" : "opacity-0")} />
+                                                                        {client.name}
+                                                                    </CommandItem>
+                                                                ))}
+                                                            </CommandGroup>
+                                                        </CommandList>
+                                                    </Command>
+                                                </PopoverContent>
+                                            </Popover>
+                                        </div>
+                                    </div>
 
-                        {event.location && (
-                            <div className="flex items-start gap-4 group">
-                                <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
-                                    <MapPin className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
+                                    {/* Selected Participants Display */}
+                                    {editParticipants.length > 0 && (
+                                        <div className="flex flex-wrap gap-2">
+                                            {editParticipants.map((p, idx) => (
+                                                <Badge
+                                                    key={`${p.type}-${p.id}-${idx}`}
+                                                    variant="outline"
+                                                    className={`${p.type === "employee" ? "bg-purple-500/10 text-purple-400 border-purple-500/20" : "bg-blue-500/10 text-blue-400 border-blue-500/20"} flex items-center gap-1`}
+                                                >
+                                                    {getParticipantName(p)}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => removeParticipant(p)}
+                                                        className="ml-1 hover:opacity-70"
+                                                    >
+                                                        <X className="h-3 w-3" />
+                                                    </button>
+                                                </Badge>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
-                                <p className="text-sm text-slate-300 font-medium leading-relaxed">{event.location}</p>
-                            </div>
-                        )}
+                                <div className="mt-6 flex gap-3">
+                                    <Button
+                                        onClick={handleSave}
+                                        disabled={isSaving || !editTitle || !editStartTime || !editEndTime}
+                                        className="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white border-0 shadow-lg shadow-purple-900/40 font-bold rounded-2xl h-12"
+                                    >
+                                        {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                                        Opslaan
+                                    </Button>
+                                    <Button
+                                        variant="outline"
+                                        onClick={handleCancelEdit}
+                                        disabled={isSaving}
+                                        className="flex-1 border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white font-bold rounded-2xl h-12"
+                                    >
+                                        Annuleren
+                                    </Button>
+                                </div>
+                            </>
+                        ) : isEditing && isReminder ? (
+                            // Edit Mode for Reminders
+                            <>
+                                <DialogHeader className="mb-6">
+                                    <DialogTitle className="text-xl font-bold text-white">Herinnering Bewerken</DialogTitle>
+                                </DialogHeader>
+                                <div className="space-y-6">
+                                    <div className="p-4 rounded-xl bg-slate-950/50 border border-white/10">
+                                        <p className="text-lg font-bold text-slate-100 mb-2">{reminderData?.title}</p>
+                                        {reminderData?.description && (
+                                            <p className="text-sm text-slate-400 mb-4">{reminderData.description}</p>
+                                        )}
+                                        <div className="flex items-center gap-3 text-sm text-slate-400">
+                                            <Clock className="h-4 w-4" />
+                                            <span>Deadline: {reminderData?.dueTime ? format(parseISO(reminderData.dueTime), "d MMM yyyy HH:mm", { locale: nl }) : "-"}</span>
+                                        </div>
+                                    </div>
 
-                        {event.clientName && (
-                            <div className="flex items-start gap-4 group">
-                                <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
-                                    <User className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <Avatar className="h-10 w-10 border-2 border-white/5 shadow-lg group-hover:border-purple-500/30 transition-all">
-                                        <AvatarFallback className={`bg-gradient-to-br ${avatarColors[colorIndex]} text-white text-sm font-bold`}>
-                                            {getInitials(event.clientName)}
-                                        </AvatarFallback>
-                                    </Avatar>
-                                    <div>
-                                        <p className="text-sm font-bold text-slate-100 group-hover:text-purple-300 transition-colors">{event.clientName}</p>
-                                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Client</p>
+                                    <div className="flex items-center justify-between p-4 rounded-xl bg-slate-950/50 border border-white/10">
+                                        <div>
+                                            <Label className="text-sm font-medium text-foreground">Status</Label>
+                                            <p className="text-xs text-slate-400 mt-1">Markeer als voltooid of nog open</p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setEditIsCompleted(!editIsCompleted)}
+                                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-slate-900 ${editIsCompleted ? 'bg-green-500' : 'bg-slate-700'}`}
+                                        >
+                                            <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${editIsCompleted ? 'translate-x-6' : 'translate-x-1'}`} />
+                                        </button>
+                                    </div>
+
+                                    <div className={`p-3 rounded-xl ${editIsCompleted ? 'bg-green-500/10 border-green-500/20' : 'bg-amber-500/10 border-amber-500/20'} border flex items-center gap-3`}>
+                                        {editIsCompleted ? (
+                                            <>
+                                                <Check className="h-5 w-5 text-green-400" />
+                                                <span className="text-green-400 font-medium">Herinnering wordt als voltooid gemarkeerd</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Clock className="h-5 w-5 text-amber-400" />
+                                                <span className="text-amber-400 font-medium">Herinnering blijft open</span>
+                                            </>
+                                        )}
                                     </div>
                                 </div>
-                            </div>
-                        )}
+                                <div className="mt-6 flex gap-3">
+                                    <Button
+                                        onClick={handleSaveReminder}
+                                        disabled={isSaving}
+                                        className="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white border-0 shadow-lg shadow-purple-900/40 font-bold rounded-2xl h-12"
+                                    >
+                                        {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                                        Opslaan
+                                    </Button>
+                                    <Button
+                                        variant="outline"
+                                        onClick={handleCancelEdit}
+                                        disabled={isSaving}
+                                        className="flex-1 border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white font-bold rounded-2xl h-12"
+                                    >
+                                        Annuleren
+                                    </Button>
+                                </div>
+                            </>
+                        ) : (
+                            // View Mode
+                            <>
+                                <DialogHeader className="mb-8">
+                                    <DialogTitle className="flex items-center gap-4">
+                                        <div className={`p-3 rounded-2xl ${config.bgColor} border ${config.borderColor} shadow-lg shadow-black/20`}>
+                                            <CalendarIcon className={`h-6 w-6 ${config.color}`} />
+                                        </div>
+                                        <div className="text-left">
+                                            <span className="text-2xl font-bold text-white tracking-tight leading-tight">{displayData.title}</span>
+                                            <div className="mt-1 flex items-center gap-2 flex-wrap">
+                                                <Badge variant="outline" className={`${config.bgColor} ${config.color} ${config.borderColor} text-[10px] font-bold uppercase tracking-widest`}>
+                                                    {isReminder ? "Herinnering" : config.label}
+                                                </Badge>
+                                                {displayData.status && (
+                                                    <Badge variant="outline" className="bg-white/5 text-slate-300 border-white/10 text-[10px] font-bold">
+                                                        {appointmentStatusLabels[displayData.status] || displayData.status}
+                                                    </Badge>
+                                                )}
+                                                {displayData.type && !isReminder && (
+                                                    <Badge variant="outline" className="bg-white/5 text-slate-300 border-white/10 text-[10px] font-bold">
+                                                        {appointmentTypeLabels[displayData.type] || displayData.type}
+                                                    </Badge>
+                                                )}
+                                                {displayData.isCompleted !== undefined && (
+                                                    <Badge variant="outline" className={displayData.isCompleted ? "bg-green-500/10 text-green-400 border-green-500/20" : "bg-amber-500/10 text-amber-400 border-amber-500/20"}>
+                                                        {displayData.isCompleted ? "Voltooid" : "Open"}
+                                                    </Badge>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </DialogTitle>
+                                </DialogHeader>
+                                <div className="space-y-4">
+                                    {/* Time */}
+                                    <div className="flex items-start gap-4 group">
+                                        <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
+                                            <Clock className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
+                                        </div>
+                                        <div>
+                                            <p className="font-bold text-slate-100">{format(startDate, "EEEE, d MMMM yyyy", { locale: nl })}</p>
+                                            {isReminder ? (
+                                                <p className="text-sm text-slate-400 font-medium">Deadline: {format(startDate, "HH:mm")}</p>
+                                            ) : (
+                                                <p className="text-sm text-slate-400 font-medium">
+                                                    {format(startDate, "HH:mm")} - {format(endDate, "HH:mm")}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
 
-                        {event.participants && event.participants.length > 0 && (
-                            <div className="flex items-start gap-4 group">
-                                <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
-                                    <Users className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
+                                    {/* Description */}
+                                    {displayData.description && (
+                                        <div className="flex items-start gap-4 group">
+                                            <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
+                                                <List className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
+                                            </div>
+                                            <p className="text-sm text-slate-300 leading-relaxed font-medium">{displayData.description}</p>
+                                        </div>
+                                    )}
+
+                                    {/* Location */}
+                                    {displayData.location && (
+                                        <div className="flex items-start gap-4 group">
+                                            <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
+                                                <MapPin className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
+                                            </div>
+                                            <p className="text-sm text-slate-300 font-medium leading-relaxed">{displayData.location}</p>
+                                        </div>
+                                    )}
+
+                                    {/* Participants */}
+                                    {displayData.participants && displayData.participants.length > 0 && (
+                                        <div className="flex items-start gap-4 group">
+                                            <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
+                                                <Users className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
+                                            </div>
+                                            <div className="flex flex-wrap gap-2">
+                                                {displayData.participants.map((participant, idx) => (
+                                                    <Badge key={idx} variant="outline" className={`text-[10px] font-bold rounded-lg px-3 py-1 ${participant.type === 'employee' ? 'bg-purple-500/10 text-purple-400 border-purple-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
+                                                        {participant.type === 'employee' ? 'Medewerker' : 'Cliënt'}: {participant.id}
+                                                    </Badge>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Organizer */}
+                                    {displayData.organizerId && (
+                                        <div className="flex items-start gap-4 group">
+                                            <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
+                                                <User className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
+                                            </div>
+                                            <div>
+                                                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Organisator</p>
+                                                <p className="text-sm text-slate-300 font-medium">{displayData.organizerId}</p>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Timestamps */}
+                                    {(displayData.createdAt || displayData.updatedAt) && (
+                                        <div className="pt-4 border-t border-white/5">
+                                            <div className="flex gap-6 text-xs text-slate-500">
+                                                {displayData.createdAt && (
+                                                    <span>Aangemaakt: {format(parseISO(displayData.createdAt), "d MMM yyyy HH:mm", { locale: nl })}</span>
+                                                )}
+                                                {displayData.updatedAt && (
+                                                    <span>Bijgewerkt: {format(parseISO(displayData.updatedAt), "d MMM yyyy HH:mm", { locale: nl })}</span>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
-                                <div className="flex flex-wrap gap-2">
-                                    {event.participants.map((participant, idx) => (
-                                        <Badge key={idx} variant="outline" className="bg-white/5 text-slate-300 border-white/10 text-[10px] font-bold rounded-lg px-3 py-1 hover:bg-white/10 transition-colors">
-                                            {participant}
-                                        </Badge>
-                                    ))}
+                                <div className="mt-8 space-y-3">
+                                    <div className="flex gap-3">
+                                        <Button
+                                            onClick={() => setIsEditing(true)}
+                                            className="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white border-0 shadow-lg shadow-purple-900/40 font-bold rounded-2xl h-12"
+                                        >
+                                            Aanpassen
+                                        </Button>
+                                        <Button variant="outline" onClick={() => onOpenChange(false)} className="flex-1 border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white font-bold rounded-2xl h-12">
+                                            Sluiten
+                                        </Button>
+                                    </div>
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => setShowDeleteConfirm(true)}
+                                        className="w-full border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 hover:text-red-300 font-bold rounded-2xl h-12"
+                                    >
+                                        <Trash2 className="h-4 w-4 mr-2" />
+                                        Verwijderen
+                                    </Button>
                                 </div>
-                            </div>
+                            </>
                         )}
                     </div>
-                    <div className="mt-10 flex gap-3">
-                        <Button className="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white border-0 shadow-lg shadow-purple-900/40 font-bold rounded-2xl h-12">
-                            Aanpassen
-                        </Button>
-                        <Button variant="outline" className="flex-1 border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white font-bold rounded-2xl h-12">
-                            Sluiten
-                        </Button>
+                </DialogContent>
+            </Dialog>
+
+            {/* Delete Confirmation Dialog */}
+            <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+                <DialogContent className="bg-slate-900/95 backdrop-blur-2xl border-white/10 max-w-md shadow-2xl rounded-3xl p-0 overflow-hidden">
+                    <div className="h-1.5 w-full bg-gradient-to-r from-red-500 to-rose-500" />
+                    <div className="p-8">
+                        <DialogHeader className="mb-6">
+                            <div className="mx-auto p-4 rounded-2xl bg-red-500/10 border border-red-500/20 w-fit mb-4">
+                                <Trash2 className="h-8 w-8 text-red-400" />
+                            </div>
+                            <DialogTitle className="text-xl font-bold text-white text-center">
+                                {isReminder ? "Herinnering Verwijderen" : "Afspraak Verwijderen"}
+                            </DialogTitle>
+                        </DialogHeader>
+                        <p className="text-slate-400 text-center mb-6">
+                            {isReminder
+                                ? "Weet u zeker dat u deze herinnering wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
+                                : "Weet u zeker dat u deze afspraak wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."}
+                        </p>
+                        <div className="flex gap-3">
+                            <Button
+                                variant="outline"
+                                onClick={() => setShowDeleteConfirm(false)}
+                                disabled={isDeleting}
+                                className="flex-1 border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white font-bold rounded-2xl h-12"
+                            >
+                                Annuleren
+                            </Button>
+                            <Button
+                                onClick={handleDeleteConfirm}
+                                disabled={isDeleting}
+                                className="flex-1 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white border-0 shadow-lg shadow-red-900/40 font-bold rounded-2xl h-12"
+                            >
+                                {isDeleting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                                Verwijderen
+                            </Button>
+                        </div>
                     </div>
-                </div>
-            </DialogContent>
-        </Dialog>
+                </DialogContent>
+            </Dialog>
+        </>
     );
 }
 
@@ -666,7 +1294,7 @@ function DayView({ currentDate, events, onEventClick }: DayViewProps) {
 // Main Page Component
 // ===========================================
 
-export default function AgendaPage() {
+function AgendaContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const pathname = usePathname();
@@ -682,6 +1310,7 @@ export default function AgendaPage() {
     const [eventDialogOpen, setEventDialogOpen] = useState(false);
     const [selectedCoordinator, setSelectedCoordinator] = useState("all");
     const [coordinatorOpen, setCoordinatorOpen] = useState(false);
+    const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
     // Admin state (hardcoded for UI setup as requested)
     const isAdmin = true;
@@ -696,7 +1325,7 @@ export default function AgendaPage() {
         if (isValid(parsedDate) && format(parsedDate, "yyyy-MM-dd") !== format(currentDate, "yyyy-MM-dd")) {
             setCurrentDate(parsedDate);
         }
-    }, [searchParams]);
+    }, [searchParams, view, currentDate]);
 
     // Update URL when state changes
     const updateUrl = (newView: ViewType, newDate: Date) => {
@@ -706,7 +1335,51 @@ export default function AgendaPage() {
         router.push(`${pathname}?${params.toString()}`, { scroll: false });
     };
 
-    const events = useMemo(() => generateDemoEvents(), []);
+    // Events state
+    const [events, setEvents] = useState<CalendarEvent[]>([]);
+    const [isLoadingEvents, setIsLoadingEvents] = useState(false);
+    const [refreshKey, setRefreshKey] = useState(0);
+
+    // Calculate date range based on view
+    const getDateRange = (date: Date, viewType: ViewType) => {
+        let start: Date;
+        let end: Date;
+        if (viewType === "month") {
+            start = startOfWeek(startOfMonth(date), { weekStartsOn: 1 });
+            end = endOfWeek(endOfMonth(date), { weekStartsOn: 1 });
+        } else if (viewType === "week") {
+            start = startOfWeek(date, { weekStartsOn: 1 });
+            end = endOfWeek(date, { weekStartsOn: 1 });
+        } else {
+            start = startOfDay(date);
+            end = addDays(start, 1);
+        }
+        return { start, end };
+    };
+
+    // Fetch events from API
+    useEffect(() => {
+        const fetchEvents = async () => {
+            setIsLoadingEvents(true);
+            try {
+                const { start, end } = getDateRange(currentDate, view);
+                const startISO = start.toISOString();
+                const endISO = end.toISOString();
+                const data = await getCalendarView(startISO, endISO);
+                setEvents(data.map(mapDTOToEvent));
+            } catch (error) {
+                console.error("Failed to fetch calendar events:", error);
+                setEvents([]);
+            } finally {
+                setIsLoadingEvents(false);
+            }
+        };
+        fetchEvents();
+    }, [currentDate, view, refreshKey]);
+
+    const handleRefreshEvents = () => {
+        setRefreshKey((k) => k + 1);
+    };
 
     const navigateDate = (direction: "prev" | "next") => {
         let newDate: Date;
@@ -767,7 +1440,10 @@ export default function AgendaPage() {
                     <p className="text-slate-400 mt-2">Beheer uw afspraken en planning</p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <Button className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg shadow-purple-900/20 border border-white/10">
+                    <Button
+                        onClick={() => setCreateDialogOpen(true)}
+                        className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg shadow-purple-900/20 border border-white/10"
+                    >
                         <Plus className="h-4 w-4 mr-2" />
                         Nieuwe Afspraak
                     </Button>
@@ -1009,7 +1685,26 @@ export default function AgendaPage() {
             </motion.div>
 
             {/* Event Detail Dialog */}
-            <EventDetailDialog event={selectedEvent} open={eventDialogOpen} onOpenChange={setEventDialogOpen} />
+            <EventDetailDialog event={selectedEvent} open={eventDialogOpen} onOpenChange={setEventDialogOpen} onSuccess={handleRefreshEvents} />
+
+            {/* Create Event Dialog */}
+            <CreateEventDialog
+                open={createDialogOpen}
+                onOpenChange={setCreateDialogOpen}
+                onSuccess={handleRefreshEvents}
+            />
         </div>
+    );
+}
+
+export default function AgendaPage() {
+    return (
+        <Suspense fallback={
+            <div className="flex h-screen items-center justify-center bg-slate-950">
+                <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+            </div>
+        }>
+            <AgendaContent />
+        </Suspense>
     );
 }
