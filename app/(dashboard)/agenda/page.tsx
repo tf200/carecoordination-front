@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, Suspense } from "react";
+import { useState, useMemo, useEffect, Suspense, useRef } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import {
@@ -234,37 +234,37 @@ const coordinators = [
 
 const eventTypeConfig: Record<EventType, { color: string; bgColor: string; borderColor: string; accentColor: string; label: string }> = {
     evaluation: {
-        color: "text-purple-300",
-        bgColor: "bg-purple-900/30",
-        borderColor: "border-purple-500/30",
+        color: "text-purple-700 dark:text-purple-300",
+        bgColor: "bg-purple-50 dark:bg-purple-900/30",
+        borderColor: "border-purple-200 dark:border-purple-500/30",
         accentColor: "bg-purple-500",
         label: "Evaluatie",
     },
     intake: {
-        color: "text-blue-300",
-        bgColor: "bg-blue-900/30",
-        borderColor: "border-blue-500/30",
+        color: "text-blue-700 dark:text-blue-300",
+        bgColor: "bg-blue-50 dark:bg-blue-900/30",
+        borderColor: "border-blue-200 dark:border-blue-500/30",
         accentColor: "bg-blue-500",
         label: "Intake",
     },
     meeting: {
-        color: "text-amber-300",
-        bgColor: "bg-amber-900/30",
-        borderColor: "border-amber-500/30",
+        color: "text-amber-700 dark:text-amber-300",
+        bgColor: "bg-amber-50 dark:bg-amber-900/30",
+        borderColor: "border-amber-200 dark:border-amber-500/30",
         accentColor: "bg-amber-500",
         label: "Overleg",
     },
     visit: {
-        color: "text-emerald-300",
-        bgColor: "bg-emerald-900/30",
-        borderColor: "border-emerald-500/30",
+        color: "text-emerald-700 dark:text-emerald-300",
+        bgColor: "bg-emerald-50 dark:bg-emerald-900/30",
+        borderColor: "border-emerald-200 dark:border-emerald-500/30",
         accentColor: "bg-emerald-500",
         label: "Huisbezoek",
     },
     other: {
-        color: "text-slate-300",
-        bgColor: "bg-slate-900/30",
-        borderColor: "border-slate-500/30",
+        color: "text-slate-700 dark:text-slate-300",
+        bgColor: "bg-slate-100 dark:bg-slate-900/30",
+        borderColor: "border-slate-200 dark:border-slate-500/30",
         accentColor: "bg-slate-500",
         label: "Overig",
     },
@@ -319,15 +319,15 @@ function EventCard({ event, compact = false, onClick }: EventCardProps) {
         <motion.div
             whileHover={{ scale: 1.01, translateY: -2 }}
             onClick={onClick}
-            className={`relative p-3 rounded-xl border backdrop-blur-md cursor-pointer ${config.bgColor} ${config.borderColor} hover:shadow-lg hover:shadow-black/20 transition-all overflow-hidden group`}
+            className={`relative p-3 rounded-xl border backdrop-blur-md cursor-pointer ${config.bgColor} ${config.borderColor} hover:shadow-lg dark:hover:shadow-black/20 transition-all overflow-hidden group`}
         >
             <div className={`absolute left-0 top-0 bottom-0 w-1 ${config.accentColor}`} />
             <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
-                    <p className={`font-bold text-sm tracking-tight ${config.color} truncate group-hover:text-white transition-colors`}>
+                    <p className={`font-bold text-sm tracking-tight ${config.color} truncate transition-colors`}>
                         {event.title}
                     </p>
-                    <div className="flex items-center gap-3 mt-2 text-[11px] text-slate-400">
+                    <div className="flex items-center gap-3 mt-2 text-[11px] text-muted-foreground">
                         <div className="flex items-center gap-1">
                             <Clock className="h-3 w-3" />
                             <span>
@@ -600,18 +600,18 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
     return (
         <>
             <Dialog open={open} onOpenChange={onOpenChange}>
-                <DialogContent className="bg-slate-900/90 backdrop-blur-2xl border-white/10 max-w-lg shadow-2xl rounded-3xl p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
+                <DialogContent className="bg-background/95 backdrop-blur-2xl border-border max-w-lg shadow-2xl rounded-3xl p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
                     <div className={`h-2 w-full ${config.accentColor}`} />
                     <div className="p-8">
                         {isLoading ? (
                             <div className="flex items-center justify-center py-12">
-                                <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+                                <Loader2 className="h-8 w-8 animate-spin text-primary" />
                             </div>
                         ) : isEditing && !isReminder ? (
                             // Edit Mode for Appointments
                             <>
                                 <DialogHeader className="mb-6">
-                                    <DialogTitle className="text-xl font-bold text-white">Afspraak Bewerken</DialogTitle>
+                                    <DialogTitle className="text-xl font-bold text-foreground">Afspraak Bewerken</DialogTitle>
                                 </DialogHeader>
                                 <div className="space-y-4">
                                     <div className="space-y-2">
@@ -697,7 +697,7 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
                                                         variant="outline"
                                                         role="combobox"
                                                         aria-expanded={coordinatorsOpen}
-                                                        className="w-full justify-between bg-muted/50 border-input h-10"
+                                                        className="w-full justify-between bg-muted/50 border-input h-10 text-foreground"
                                                         disabled={isLoadingParticipants}
                                                     >
                                                         {isLoadingParticipants ? "Laden..." : "Selecteer medewerkers"}
@@ -735,7 +735,7 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
                                                         variant="outline"
                                                         role="combobox"
                                                         aria-expanded={clientsOpen}
-                                                        className="w-full justify-between bg-muted/50 border-input h-10"
+                                                        className="w-full justify-between bg-muted/50 border-input h-10 text-foreground"
                                                         disabled={isLoadingParticipants}
                                                     >
                                                         {isLoadingParticipants ? "Laden..." : "Selecteer cliënten"}
@@ -774,7 +774,7 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
                                                 <Badge
                                                     key={`${p.type}-${p.id}-${idx}`}
                                                     variant="outline"
-                                                    className={`${p.type === "employee" ? "bg-purple-500/10 text-purple-400 border-purple-500/20" : "bg-blue-500/10 text-blue-400 border-blue-500/20"} flex items-center gap-1`}
+                                                    className={`${p.type === "employee" ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-500/20" : "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/20"} flex items-center gap-1`}
                                                 >
                                                     {getParticipantName(p)}
                                                     <button
@@ -802,7 +802,7 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
                                         variant="outline"
                                         onClick={handleCancelEdit}
                                         disabled={isSaving}
-                                        className="flex-1 border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white font-bold rounded-2xl h-12"
+                                        className="flex-1 border-border bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground font-bold rounded-2xl h-12"
                                     >
                                         Annuleren
                                     </Button>
@@ -812,29 +812,29 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
                             // Edit Mode for Reminders
                             <>
                                 <DialogHeader className="mb-6">
-                                    <DialogTitle className="text-xl font-bold text-white">Herinnering Bewerken</DialogTitle>
+                                    <DialogTitle className="text-xl font-bold text-foreground">Herinnering Bewerken</DialogTitle>
                                 </DialogHeader>
                                 <div className="space-y-6">
-                                    <div className="p-4 rounded-xl bg-slate-950/50 border border-white/10">
-                                        <p className="text-lg font-bold text-slate-100 mb-2">{reminderData?.title}</p>
+                                    <div className="p-4 rounded-xl bg-muted/50 border border-border">
+                                        <p className="text-lg font-bold text-foreground mb-2">{reminderData?.title}</p>
                                         {reminderData?.description && (
-                                            <p className="text-sm text-slate-400 mb-4">{reminderData.description}</p>
+                                            <p className="text-sm text-muted-foreground mb-4">{reminderData.description}</p>
                                         )}
-                                        <div className="flex items-center gap-3 text-sm text-slate-400">
+                                        <div className="flex items-center gap-3 text-sm text-muted-foreground">
                                             <Clock className="h-4 w-4" />
                                             <span>Deadline: {reminderData?.dueTime ? format(parseISO(reminderData.dueTime), "d MMM yyyy HH:mm", { locale: nl }) : "-"}</span>
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center justify-between p-4 rounded-xl bg-slate-950/50 border border-white/10">
+                                    <div className="flex items-center justify-between p-4 rounded-xl bg-muted/50 border border-border">
                                         <div>
                                             <Label className="text-sm font-medium text-foreground">Status</Label>
-                                            <p className="text-xs text-slate-400 mt-1">Markeer als voltooid of nog open</p>
+                                            <p className="text-xs text-muted-foreground mt-1">Markeer als voltooid of nog open</p>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => setEditIsCompleted(!editIsCompleted)}
-                                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-slate-900 ${editIsCompleted ? 'bg-green-500' : 'bg-slate-700'}`}
+                                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-background ${editIsCompleted ? 'bg-green-500' : 'bg-slate-300 dark:bg-slate-700'}`}
                                         >
                                             <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${editIsCompleted ? 'translate-x-6' : 'translate-x-1'}`} />
                                         </button>
@@ -843,13 +843,13 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
                                     <div className={`p-3 rounded-xl ${editIsCompleted ? 'bg-green-500/10 border-green-500/20' : 'bg-amber-500/10 border-amber-500/20'} border flex items-center gap-3`}>
                                         {editIsCompleted ? (
                                             <>
-                                                <Check className="h-5 w-5 text-green-400" />
-                                                <span className="text-green-400 font-medium">Herinnering wordt als voltooid gemarkeerd</span>
+                                                <Check className="h-5 w-5 text-green-500" />
+                                                <span className="text-green-600 dark:text-green-400 font-medium">Herinnering wordt als voltooid gemarkeerd</span>
                                             </>
                                         ) : (
                                             <>
-                                                <Clock className="h-5 w-5 text-amber-400" />
-                                                <span className="text-amber-400 font-medium">Herinnering blijft open</span>
+                                                <Clock className="h-5 w-5 text-amber-500" />
+                                                <span className="text-amber-600 dark:text-amber-400 font-medium">Herinnering blijft open</span>
                                             </>
                                         )}
                                     </div>
@@ -867,7 +867,7 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
                                         variant="outline"
                                         onClick={handleCancelEdit}
                                         disabled={isSaving}
-                                        className="flex-1 border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white font-bold rounded-2xl h-12"
+                                        className="flex-1 border-border bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground font-bold rounded-2xl h-12"
                                     >
                                         Annuleren
                                     </Button>
@@ -878,27 +878,27 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
                             <>
                                 <DialogHeader className="mb-8">
                                     <DialogTitle className="flex items-center gap-4">
-                                        <div className={`p-3 rounded-2xl ${config.bgColor} border ${config.borderColor} shadow-lg shadow-black/20`}>
+                                        <div className={`p-3 rounded-2xl ${config.bgColor} border ${config.borderColor} shadow-lg shadow-black/5 dark:shadow-black/20`}>
                                             <CalendarIcon className={`h-6 w-6 ${config.color}`} />
                                         </div>
                                         <div className="text-left">
-                                            <span className="text-2xl font-bold text-white tracking-tight leading-tight">{displayData.title}</span>
+                                            <span className="text-2xl font-bold text-foreground tracking-tight leading-tight">{displayData.title}</span>
                                             <div className="mt-1 flex items-center gap-2 flex-wrap">
                                                 <Badge variant="outline" className={`${config.bgColor} ${config.color} ${config.borderColor} text-[10px] font-bold uppercase tracking-widest`}>
                                                     {isReminder ? "Herinnering" : config.label}
                                                 </Badge>
                                                 {displayData.status && (
-                                                    <Badge variant="outline" className="bg-white/5 text-slate-300 border-white/10 text-[10px] font-bold">
+                                                    <Badge variant="outline" className="bg-secondary/50 text-muted-foreground border-border text-[10px] font-bold">
                                                         {appointmentStatusLabels[displayData.status] || displayData.status}
                                                     </Badge>
                                                 )}
                                                 {displayData.type && !isReminder && (
-                                                    <Badge variant="outline" className="bg-white/5 text-slate-300 border-white/10 text-[10px] font-bold">
+                                                    <Badge variant="outline" className="bg-secondary/50 text-muted-foreground border-border text-[10px] font-bold">
                                                         {appointmentTypeLabels[displayData.type] || displayData.type}
                                                     </Badge>
                                                 )}
                                                 {displayData.isCompleted !== undefined && (
-                                                    <Badge variant="outline" className={displayData.isCompleted ? "bg-green-500/10 text-green-400 border-green-500/20" : "bg-amber-500/10 text-amber-400 border-amber-500/20"}>
+                                                    <Badge variant="outline" className={displayData.isCompleted ? "bg-green-500/10 text-green-600 dark:text-green-400 border-green-200 dark:border-green-500/20" : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-500/20"}>
                                                         {displayData.isCompleted ? "Voltooid" : "Open"}
                                                     </Badge>
                                                 )}
@@ -909,15 +909,15 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
                                 <div className="space-y-4">
                                     {/* Time */}
                                     <div className="flex items-start gap-4 group">
-                                        <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
-                                            <Clock className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
+                                        <div className="p-2 rounded-xl bg-muted/50 border border-border/50 mt-0.5 group-hover:border-purple-500/30 transition-colors">
+                                            <Clock className="h-4 w-4 text-muted-foreground group-hover:text-purple-500 transition-colors" />
                                         </div>
                                         <div>
-                                            <p className="font-bold text-slate-100">{format(startDate, "EEEE, d MMMM yyyy", { locale: nl })}</p>
+                                            <p className="font-bold text-foreground">{format(startDate, "EEEE, d MMMM yyyy", { locale: nl })}</p>
                                             {isReminder ? (
-                                                <p className="text-sm text-slate-400 font-medium">Deadline: {format(startDate, "HH:mm")}</p>
+                                                <p className="text-sm text-muted-foreground font-medium">Deadline: {format(startDate, "HH:mm")}</p>
                                             ) : (
-                                                <p className="text-sm text-slate-400 font-medium">
+                                                <p className="text-sm text-muted-foreground font-medium">
                                                     {format(startDate, "HH:mm")} - {format(endDate, "HH:mm")}
                                                 </p>
                                             )}
@@ -927,32 +927,32 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
                                     {/* Description */}
                                     {displayData.description && (
                                         <div className="flex items-start gap-4 group">
-                                            <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
-                                                <List className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
+                                            <div className="p-2 rounded-xl bg-muted/50 border border-border/50 mt-0.5 group-hover:border-purple-500/30 transition-colors">
+                                                <List className="h-4 w-4 text-muted-foreground group-hover:text-purple-500 transition-colors" />
                                             </div>
-                                            <p className="text-sm text-slate-300 leading-relaxed font-medium">{displayData.description}</p>
+                                            <p className="text-sm text-muted-foreground leading-relaxed font-medium">{displayData.description}</p>
                                         </div>
                                     )}
 
                                     {/* Location */}
                                     {displayData.location && (
                                         <div className="flex items-start gap-4 group">
-                                            <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
-                                                <MapPin className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
+                                            <div className="p-2 rounded-xl bg-muted/50 border border-border/50 mt-0.5 group-hover:border-purple-500/30 transition-colors">
+                                                <MapPin className="h-4 w-4 text-muted-foreground group-hover:text-purple-500 transition-colors" />
                                             </div>
-                                            <p className="text-sm text-slate-300 font-medium leading-relaxed">{displayData.location}</p>
+                                            <p className="text-sm text-muted-foreground font-medium leading-relaxed">{displayData.location}</p>
                                         </div>
                                     )}
 
                                     {/* Participants */}
                                     {displayData.participants && displayData.participants.length > 0 && (
                                         <div className="flex items-start gap-4 group">
-                                            <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
-                                                <Users className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
+                                            <div className="p-2 rounded-xl bg-muted/50 border border-border/50 mt-0.5 group-hover:border-purple-500/30 transition-colors">
+                                                <Users className="h-4 w-4 text-muted-foreground group-hover:text-purple-500 transition-colors" />
                                             </div>
                                             <div className="flex flex-wrap gap-2">
                                                 {displayData.participants.map((participant, idx) => (
-                                                    <Badge key={idx} variant="outline" className={`text-[10px] font-bold rounded-lg px-3 py-1 ${participant.type === 'employee' ? 'bg-purple-500/10 text-purple-400 border-purple-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
+                                                    <Badge key={idx} variant="outline" className={`text-[10px] font-bold rounded-lg px-3 py-1 ${participant.type === 'employee' ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-500/20' : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/20'}`}>
                                                         {participant.type === 'employee' ? 'Medewerker' : 'Cliënt'}: {participant.id}
                                                     </Badge>
                                                 ))}
@@ -963,20 +963,20 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
                                     {/* Organizer */}
                                     {displayData.organizerId && (
                                         <div className="flex items-start gap-4 group">
-                                            <div className="p-2 rounded-xl bg-slate-950/50 border border-white/5 mt-0.5 group-hover:border-purple-500/30 transition-colors">
-                                                <User className="h-4 w-4 text-slate-400 group-hover:text-purple-400 transition-colors" />
+                                            <div className="p-2 rounded-xl bg-muted/50 border border-border/50 mt-0.5 group-hover:border-purple-500/30 transition-colors">
+                                                <User className="h-4 w-4 text-muted-foreground group-hover:text-purple-500 transition-colors" />
                                             </div>
                                             <div>
-                                                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Organisator</p>
-                                                <p className="text-sm text-slate-300 font-medium">{displayData.organizerId}</p>
+                                                <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">Organisator</p>
+                                                <p className="text-sm text-foreground font-medium">{displayData.organizerId}</p>
                                             </div>
                                         </div>
                                     )}
 
                                     {/* Timestamps */}
                                     {(displayData.createdAt || displayData.updatedAt) && (
-                                        <div className="pt-4 border-t border-white/5">
-                                            <div className="flex gap-6 text-xs text-slate-500">
+                                        <div className="pt-4 border-t border-border/50">
+                                            <div className="flex gap-6 text-xs text-muted-foreground">
                                                 {displayData.createdAt && (
                                                     <span>Aangemaakt: {format(parseISO(displayData.createdAt), "d MMM yyyy HH:mm", { locale: nl })}</span>
                                                 )}
@@ -995,14 +995,14 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
                                         >
                                             Aanpassen
                                         </Button>
-                                        <Button variant="outline" onClick={() => onOpenChange(false)} className="flex-1 border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white font-bold rounded-2xl h-12">
+                                        <Button variant="outline" onClick={() => onOpenChange(false)} className="flex-1 border-border bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground font-bold rounded-2xl h-12">
                                             Sluiten
                                         </Button>
                                     </div>
                                     <Button
                                         variant="outline"
                                         onClick={() => setShowDeleteConfirm(true)}
-                                        className="w-full border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 hover:text-red-300 font-bold rounded-2xl h-12"
+                                        className="w-full border-red-500/30 bg-red-500/10 text-red-500 hover:bg-red-500/20 hover:text-red-400 font-bold rounded-2xl h-12"
                                     >
                                         <Trash2 className="h-4 w-4 mr-2" />
                                         Verwijderen
@@ -1016,18 +1016,18 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
 
             {/* Delete Confirmation Dialog */}
             <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
-                <DialogContent className="bg-slate-900/95 backdrop-blur-2xl border-white/10 max-w-md shadow-2xl rounded-3xl p-0 overflow-hidden">
+                <DialogContent className="bg-background/95 backdrop-blur-2xl border-border max-w-md shadow-2xl rounded-3xl p-0 overflow-hidden">
                     <div className="h-1.5 w-full bg-gradient-to-r from-red-500 to-rose-500" />
                     <div className="p-8">
                         <DialogHeader className="mb-6">
                             <div className="mx-auto p-4 rounded-2xl bg-red-500/10 border border-red-500/20 w-fit mb-4">
-                                <Trash2 className="h-8 w-8 text-red-400" />
+                                <Trash2 className="h-8 w-8 text-red-500" />
                             </div>
-                            <DialogTitle className="text-xl font-bold text-white text-center">
+                            <DialogTitle className="text-xl font-bold text-foreground text-center">
                                 {isReminder ? "Herinnering Verwijderen" : "Afspraak Verwijderen"}
                             </DialogTitle>
                         </DialogHeader>
-                        <p className="text-slate-400 text-center mb-6">
+                        <p className="text-muted-foreground text-center mb-6">
                             {isReminder
                                 ? "Weet u zeker dat u deze herinnering wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
                                 : "Weet u zeker dat u deze afspraak wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."}
@@ -1037,7 +1037,7 @@ function EventDetailDialog({ event, open, onOpenChange, onSuccess }: EventDetail
                                 variant="outline"
                                 onClick={() => setShowDeleteConfirm(false)}
                                 disabled={isDeleting}
-                                className="flex-1 border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white font-bold rounded-2xl h-12"
+                                className="flex-1 border-border bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground font-bold rounded-2xl h-12"
                             >
                                 Annuleren
                             </Button>
@@ -1095,9 +1095,9 @@ function MonthView({ currentDate, events, onEventClick, onDayClick }: MonthViewP
     return (
         <div className="flex flex-col h-full">
             {/* Header */}
-            <div className="grid grid-cols-7 border-b border-slate-700">
+            <div className="grid grid-cols-7 border-b border-border">
                 {weekDays.map((day) => (
-                    <div key={day} className="p-3 text-center text-sm font-medium text-slate-400">
+                    <div key={day} className="p-3 text-center text-sm font-medium text-muted-foreground">
                         {day}
                     </div>
                 ))}
@@ -1106,7 +1106,7 @@ function MonthView({ currentDate, events, onEventClick, onDayClick }: MonthViewP
             {/* Calendar Grid */}
             <div className="flex-1 grid grid-rows-6">
                 {weeks.map((week, weekIdx) => (
-                    <div key={weekIdx} className="grid grid-cols-7 border-b border-slate-800 last:border-b-0">
+                    <div key={weekIdx} className="grid grid-cols-7 border-b border-border last:border-b-0">
                         {week.map((date, dayIdx) => {
                             const dayEvents = getEventsForDay(date);
                             const isCurrentMonth = isSameMonth(date, currentDate);
@@ -1116,9 +1116,8 @@ function MonthView({ currentDate, events, onEventClick, onDayClick }: MonthViewP
                             return (
                                 <motion.div
                                     key={dayIdx}
-                                    whileHover={{ backgroundColor: "rgba(30, 41, 59, 0.4)" }}
                                     onClick={() => onDayClick(date)}
-                                    className={`min-h-[120px] p-3 border-r border-slate-800 last:border-r-0 cursor-pointer transition-all relative group/cell ${!isCurrentMonth ? "bg-slate-950/20" : isWeekend ? "bg-slate-900/10" : "bg-transparent"
+                                    className={`min-h-[120px] p-3 border-r border-border last:border-r-0 cursor-pointer transition-all relative group/cell hover:bg-slate-100 dark:hover:bg-slate-900/50 ${!isCurrentMonth ? "bg-slate-50 dark:bg-slate-950/20" : isWeekend ? "bg-slate-50/50 dark:bg-slate-900/10" : "bg-white dark:bg-transparent"
                                         }`}
                                 >
                                     <div className="flex items-center justify-between mb-3">
@@ -1126,8 +1125,8 @@ function MonthView({ currentDate, events, onEventClick, onDayClick }: MonthViewP
                                             className={`text-sm font-bold w-8 h-8 flex items-center justify-center rounded-xl transition-all ${isCurrentDay
                                                 ? "bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-lg shadow-purple-500/30 scale-110"
                                                 : isCurrentMonth
-                                                    ? "text-slate-200 group-hover/cell:text-white"
-                                                    : "text-slate-600"
+                                                    ? "text-foreground group-hover/cell:text-primary"
+                                                    : "text-muted-foreground"
                                                 }`}
                                         >
                                             {format(date, "d")}
@@ -1149,7 +1148,7 @@ function MonthView({ currentDate, events, onEventClick, onDayClick }: MonthViewP
                                             />
                                         ))}
                                         {dayEvents.length > 3 && (
-                                            <p className="text-[10px] font-bold text-slate-500 px-2 uppercase tracking-tight group-hover/cell:text-purple-400 transition-colors">
+                                            <p className="text-[10px] font-bold text-muted-foreground px-2 uppercase tracking-tight group-hover/cell:text-primary transition-colors">
                                                 +{dayEvents.length - 3} afspraken
                                             </p>
                                         )}
@@ -1185,13 +1184,13 @@ function WeekView({ currentDate, events, onEventClick }: WeekViewProps) {
     return (
         <div className="flex flex-col h-full overflow-hidden">
             {/* Header with days */}
-            <div className="grid grid-cols-8 border-b border-slate-700 shrink-0">
-                <div className="p-3 border-r border-slate-800" /> {/* Empty corner */}
+            <div className="grid grid-cols-8 border-b border-border shrink-0">
+                <div className="p-3 border-r border-border" /> {/* Empty corner */}
                 {weekDays.map((day) => (
-                    <div key={day.toISOString()} className="p-3 text-center border-r border-slate-800 last:border-r-0">
-                        <p className="text-xs text-slate-500 uppercase">{format(day, "EEE", { locale: nl })}</p>
+                    <div key={day.toISOString()} className="p-3 text-center border-r border-border last:border-r-0">
+                        <p className="text-xs text-muted-foreground uppercase">{format(day, "EEE", { locale: nl })}</p>
                         <p
-                            className={`text-lg font-semibold mt-1 ${isToday(day) ? "text-purple-400" : "text-white"
+                            className={`text-lg font-semibold mt-1 ${isToday(day) ? "text-purple-600 dark:text-purple-400" : "text-foreground"
                                 }`}
                         >
                             {format(day, "d")}
@@ -1202,11 +1201,11 @@ function WeekView({ currentDate, events, onEventClick }: WeekViewProps) {
 
             {/* Time grid */}
             <ScrollArea className="flex-1">
-                <div className="grid grid-cols-8 bg-slate-900/20">
+                <div className="grid grid-cols-8 bg-slate-50 dark:bg-slate-900/20">
                     {hours.map((hour) => (
                         <div key={hour} className="contents">
                             {/* Time label */}
-                            <div className="p-4 text-xs font-bold text-slate-500 border-r border-b border-slate-800/50 text-right pr-6 bg-slate-950/20">
+                            <div className="p-4 text-xs font-bold text-muted-foreground border-r border-b border-border/50 text-right pr-6 bg-muted/30">
                                 {hour}:00
                             </div>
                             {/* Day cells */}
@@ -1215,7 +1214,7 @@ function WeekView({ currentDate, events, onEventClick }: WeekViewProps) {
                                 return (
                                     <div
                                         key={`${day.toISOString()}-${hour}`}
-                                        className="min-h-[80px] p-2 border-r border-b border-slate-800/50 last:border-r-0 hover:bg-white/[0.02] transition-colors relative"
+                                        className="min-h-[80px] p-2 border-r border-b border-border/50 last:border-r-0 hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors relative"
                                     >
                                         <div className="space-y-1.5">
                                             {hourEvents.map((event) => (
@@ -1259,21 +1258,21 @@ function DayView({ currentDate, events, onEventClick }: DayViewProps) {
     return (
         <div className="flex flex-col h-full overflow-hidden">
             {/* Header */}
-            <div className="p-4 border-b border-slate-700 shrink-0">
-                <p className="text-lg font-semibold text-white">
+            <div className="p-4 border-b border-border shrink-0">
+                <p className="text-lg font-semibold text-foreground">
                     {format(currentDate, "EEEE, d MMMM yyyy", { locale: nl })}
                 </p>
-                <p className="text-sm text-slate-400 mt-1">{dayEvents.length} afspraken vandaag</p>
+                <p className="text-sm text-muted-foreground mt-1">{dayEvents.length} afspraken vandaag</p>
             </div>
 
             {/* Time slots */}
             <ScrollArea className="flex-1">
-                <div className="divide-y divide-slate-800/50 bg-slate-900/20">
+                <div className="divide-y divide-border/50 bg-slate-50 dark:bg-slate-900/20">
                     {hours.map((hour) => {
                         const hourEvents = getEventsForHour(hour);
                         return (
-                            <div key={hour} className="flex min-h-[100px] hover:bg-white/[0.02] transition-colors group">
-                                <div className="w-24 p-6 text-sm font-bold text-slate-500 border-r border-slate-800/50 shrink-0 text-right pr-8 group-hover:text-slate-300 transition-colors bg-slate-950/20">
+                            <div key={hour} className="flex min-h-[100px] hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors group">
+                                <div className="w-24 p-6 text-sm font-bold text-muted-foreground border-r border-border/50 shrink-0 text-right pr-8 group-hover:text-foreground transition-colors bg-muted/30">
                                     {hour}:00
                                 </div>
                                 <div className="flex-1 p-4 space-y-3">
@@ -1434,10 +1433,10 @@ function AgendaContent() {
                 className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
             >
                 <div>
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+                    <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 to-purple-600 dark:from-white dark:to-purple-200 bg-clip-text text-transparent">
                         Agenda
                     </h1>
-                    <p className="text-slate-400 mt-2">Beheer uw afspraken en planning</p>
+                    <p className="text-muted-foreground mt-2">Beheer uw afspraken en planning</p>
                 </div>
                 <div className="flex items-center gap-3">
                     <Button
@@ -1457,60 +1456,60 @@ function AgendaContent() {
                 transition={{ delay: 0.1 }}
                 className="grid grid-cols-1 md:grid-cols-4 gap-4"
             >
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-gradient-to-br from-white to-slate-50 dark:from-slate-900/50 dark:to-slate-800/50 backdrop-blur-sm border-slate-200 dark:border-slate-800">
                     <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-slate-400">Vandaag</p>
-                                <p className="text-2xl font-bold text-white mt-1">{todayEvents.length}</p>
+                                <p className="text-sm text-muted-foreground">Vandaag</p>
+                                <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{todayEvents.length}</p>
                             </div>
                             <div className="p-2.5 rounded-xl bg-gradient-to-r from-purple-500/20 to-pink-500/20">
-                                <CalendarIcon className="h-5 w-5 text-purple-400" />
+                                <CalendarIcon className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                             </div>
                         </div>
                     </CardContent>
                 </Card>
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-gradient-to-br from-white to-slate-50 dark:from-slate-900/50 dark:to-slate-800/50 backdrop-blur-sm border-slate-200 dark:border-slate-800">
                     <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-slate-400">Evaluaties</p>
-                                <p className="text-2xl font-bold text-purple-400 mt-1">
+                                <p className="text-sm text-muted-foreground">Evaluaties</p>
+                                <p className="text-2xl font-bold text-purple-600 dark:text-purple-400 mt-1">
                                     {events.filter((e) => e.type === "evaluation").length}
                                 </p>
                             </div>
                             <div className="p-2.5 rounded-xl bg-purple-500/20">
-                                <User className="h-5 w-5 text-purple-400" />
+                                <User className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                             </div>
                         </div>
                     </CardContent>
                 </Card>
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-gradient-to-br from-white to-slate-50 dark:from-slate-900/50 dark:to-slate-800/50 backdrop-blur-sm border-slate-200 dark:border-slate-800">
                     <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-slate-400">Intakes</p>
-                                <p className="text-2xl font-bold text-blue-400 mt-1">
+                                <p className="text-sm text-muted-foreground">Intakes</p>
+                                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-1">
                                     {events.filter((e) => e.type === "intake").length}
                                 </p>
                             </div>
                             <div className="p-2.5 rounded-xl bg-blue-500/20">
-                                <User className="h-5 w-5 text-blue-400" />
+                                <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                             </div>
                         </div>
                     </CardContent>
                 </Card>
-                <Card className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 backdrop-blur-sm border-slate-800">
+                <Card className="bg-gradient-to-br from-white to-slate-50 dark:from-slate-900/50 dark:to-slate-800/50 backdrop-blur-sm border-slate-200 dark:border-slate-800">
                     <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-slate-400">Huisbezoeken</p>
-                                <p className="text-2xl font-bold text-emerald-400 mt-1">
+                                <p className="text-sm text-muted-foreground">Huisbezoeken</p>
+                                <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
                                     {events.filter((e) => e.type === "visit").length}
                                 </p>
                             </div>
                             <div className="p-2.5 rounded-xl bg-emerald-500/20">
-                                <MapPin className="h-5 w-5 text-emerald-400" />
+                                <MapPin className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                             </div>
                         </div>
                     </CardContent>
@@ -1524,8 +1523,8 @@ function AgendaContent() {
                 transition={{ delay: 0.2 }}
                 className="flex-1"
             >
-                <Card className="bg-slate-900/40 backdrop-blur-xl border-slate-800/50 h-full flex flex-col shadow-2xl">
-                    <CardHeader className="border-b border-slate-800/50 pb-6 pt-6">
+                <Card className="bg-white/80 dark:bg-slate-900/40 backdrop-blur-xl border-slate-200 dark:border-slate-800/50 h-full flex flex-col shadow-2xl">
+                    <CardHeader className="border-b border-border pb-6 pt-6">
                         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
                             {/* Navigation */}
                             <div className="flex items-center gap-4">
@@ -1534,36 +1533,36 @@ function AgendaContent() {
                                         variant="ghost"
                                         size="sm"
                                         onClick={() => handleViewChange("month")}
-                                        className="text-slate-400 hover:text-purple-400 hover:bg-purple-500/10 rounded-xl transition-all gap-2"
+                                        className="text-muted-foreground hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-500/10 rounded-xl transition-all gap-2"
                                     >
                                         <ArrowLeft className="h-4 w-4" />
                                         <span className="hidden sm:inline font-bold text-xs uppercase tracking-widest">Maand</span>
                                     </Button>
                                 )}
-                                <div className="flex items-center bg-slate-950/50 border border-white/5 rounded-2xl p-1 shadow-inner">
+                                <div className="flex items-center bg-white dark:bg-slate-950/50 border border-slate-200 dark:border-white/5 rounded-2xl p-1 shadow-inner">
                                     <Button
                                         variant="ghost"
                                         size="icon"
                                         onClick={() => navigateDate("prev")}
-                                        className="h-10 w-10 text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-all"
+                                        className="h-10 w-10 text-muted-foreground hover:text-primary hover:bg-muted rounded-xl transition-all"
                                     >
                                         <ChevronLeft className="h-5 w-5" />
                                     </Button>
-                                    <h2 className="text-xl font-bold text-white px-6 min-w-[240px] text-center capitalize tracking-tight">
+                                    <h2 className="text-xl font-bold text-foreground px-6 min-w-[240px] text-center capitalize tracking-tight">
                                         {getHeaderTitle()}
                                     </h2>
                                     <Button
                                         variant="ghost"
                                         size="icon"
                                         onClick={() => navigateDate("next")}
-                                        className="h-10 w-10 text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-all"
+                                        className="h-10 w-10 text-muted-foreground hover:text-primary hover:bg-muted rounded-xl transition-all"
                                     >
                                         <ChevronRight className="h-5 w-5" />
                                     </Button>
                                 </div>
                                 {isAdmin && (
                                     <div className="flex items-center gap-2">
-                                        <div className="h-4 w-[1px] bg-white/10 mx-2 hidden sm:block" />
+                                        <div className="h-4 w-[1px] bg-border mx-2 hidden sm:block" />
                                         <Popover open={coordinatorOpen} onOpenChange={setCoordinatorOpen}>
                                             <div className="flex items-center gap-2">
                                                 <PopoverTrigger asChild>
@@ -1571,7 +1570,7 @@ function AgendaContent() {
                                                         variant="ghost"
                                                         role="combobox"
                                                         aria-expanded={coordinatorOpen}
-                                                        className="w-[200px] justify-between bg-slate-950/50 border border-white/5 text-slate-300 rounded-xl h-10 shadow-inner hover:bg-white/5 hover:text-white transition-all px-4"
+                                                        className="w-[200px] justify-between bg-white dark:bg-slate-950/50 border border-slate-200 dark:border-white/5 text-slate-700 dark:text-slate-300 rounded-xl h-10 shadow-inner hover:bg-muted hover:text-foreground transition-all px-4"
                                                     >
                                                         <span className="truncate">
                                                             {selectedCoordinator === "all"
@@ -1586,21 +1585,21 @@ function AgendaContent() {
                                                         variant="ghost"
                                                         size="icon"
                                                         onClick={() => setSelectedCoordinator("all")}
-                                                        className="h-10 w-10 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all"
+                                                        className="h-10 w-10 text-muted-foreground hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all"
                                                         title="Filter wissen"
                                                     >
                                                         <X className="h-4 w-4" />
                                                     </Button>
                                                 )}
                                             </div>
-                                            <PopoverContent className="w-[200px] p-0 bg-slate-900/95 backdrop-blur-xl border-white/10 shadow-2xl rounded-2xl overflow-hidden">
+                                            <PopoverContent className="w-[200px] p-0 bg-background/95 backdrop-blur-xl border-border shadow-2xl rounded-2xl overflow-hidden">
                                                 <Command className="bg-transparent">
                                                     <CommandInput
                                                         placeholder="Zoek coördinator..."
-                                                        className="h-10 text-slate-200 border-none focus:ring-0 placeholder:text-slate-500"
+                                                        className="h-10 text-foreground border-none focus:ring-0 placeholder:text-muted-foreground"
                                                     />
                                                     <CommandList className="max-h-[220px]">
-                                                        <CommandEmpty className="py-4 text-center text-sm text-slate-500">
+                                                        <CommandEmpty className="py-4 text-center text-sm text-muted-foreground">
                                                             Geen resultaten gevonden.
                                                         </CommandEmpty>
                                                         <CommandGroup>
@@ -1612,7 +1611,7 @@ function AgendaContent() {
                                                                         setSelectedCoordinator(c.id);
                                                                         setCoordinatorOpen(false);
                                                                     }}
-                                                                    className="flex items-center gap-2 px-3 py-2.5 cursor-pointer aria-selected:bg-purple-500/10 aria-selected:text-purple-300 text-slate-400 font-medium transition-colors"
+                                                                    className="flex items-center gap-2 px-3 py-2.5 cursor-pointer aria-selected:bg-purple-500/10 aria-selected:text-purple-600 dark:aria-selected:text-purple-300 text-muted-foreground font-medium transition-colors"
                                                                 >
                                                                     <Check
                                                                         className={cn(
@@ -1638,7 +1637,7 @@ function AgendaContent() {
                                         setCurrentDate(today);
                                         updateUrl(view, today);
                                     }}
-                                    className="border-purple-500/20 bg-purple-500/5 text-purple-400 hover:bg-purple-500/10 hover:text-purple-300 rounded-xl px-4 h-10 font-semibold transition-all"
+                                    className="border-purple-500/20 bg-purple-500/5 text-purple-600 dark:text-purple-400 hover:bg-purple-500/10 hover:text-purple-700 dark:hover:text-purple-300 rounded-xl px-4 h-10 font-semibold transition-all"
                                 >
                                     Vandaag
                                 </Button>
@@ -1646,7 +1645,7 @@ function AgendaContent() {
 
                             {/* View Toggle */}
                             <Tabs value={view} onValueChange={(v) => handleViewChange(v as ViewType)} className="w-full xl:w-auto">
-                                <TabsList className="bg-slate-950/50 border border-white/5 p-1 h-12 rounded-2xl w-full xl:w-auto">
+                                <TabsList className="bg-white dark:bg-slate-950/50 border border-slate-200 dark:border-white/5 p-1 h-12 rounded-2xl w-full xl:w-auto">
                                     {[
                                         { value: "month", icon: LayoutGrid, label: "Maand" },
                                         { value: "week", icon: CalendarDays, label: "Week" },

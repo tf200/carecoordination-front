@@ -388,7 +388,7 @@ export function CreateEventDialog({ open, onOpenChange, onSuccess }: CreateEvent
                                             <Badge
                                                 key={`employee-${p.id}`}
                                                 variant="secondary"
-                                                className="flex items-center gap-1 bg-purple-500/10 text-purple-400 border-purple-500/20 text-xs"
+                                                className="flex items-center gap-1 bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-500/20 text-xs"
                                             >
                                                 {getParticipantName(p)}
                                                 <button type="button" onClick={() => removeParticipant(p)} className="ml-1 hover:text-destructive">
@@ -462,7 +462,7 @@ export function CreateEventDialog({ open, onOpenChange, onSuccess }: CreateEvent
                                             <Badge
                                                 key={`client-${p.id}`}
                                                 variant="secondary"
-                                                className="flex items-center gap-1 bg-blue-500/10 text-blue-400 border-blue-500/20 text-xs"
+                                                className="flex items-center gap-1 bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/20 text-xs"
                                             >
                                                 {getParticipantName(p)}
                                                 <button type="button" onClick={() => removeParticipant(p)} className="ml-1 hover:text-destructive">
