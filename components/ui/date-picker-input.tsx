@@ -80,7 +80,7 @@ export function DatePickerInput({
             <Input
                 value={inputValue}
                 placeholder={placeholder}
-                className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500 pr-10"
+                className="bg-background border-input text-foreground placeholder:text-muted-foreground pr-10"
                 onChange={handleInputChange}
                 onKeyDown={(e) => {
                     if (e.key === "ArrowDown") {
@@ -93,14 +93,14 @@ export function DatePickerInput({
                 <PopoverTrigger asChild>
                     <Button
                         variant="ghost"
-                        className="absolute top-1/2 right-2 size-6 -translate-y-1/2 text-slate-400 hover:text-white hover:bg-slate-700/50 p-0 h-6 w-6"
+                        className="absolute top-1/2 right-2 size-6 -translate-y-1/2 text-muted-foreground hover:text-foreground hover:bg-accent p-0 h-6 w-6"
                     >
                         <CalendarIcon className="size-3.5" />
                         <span className="sr-only">Selecteer datum</span>
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                    className="w-auto overflow-hidden p-0 bg-slate-900 border-slate-700"
+                    className="w-auto overflow-hidden p-0 bg-popover border-border"
                     align="end"
                     alignOffset={-8}
                     sideOffset={10}
@@ -111,7 +111,7 @@ export function DatePickerInput({
                         month={month}
                         onMonthChange={setMonth}
                         onSelect={handleDateSelect}
-                        className="bg-slate-900 text-white [&_select]:bg-slate-900 [&_select]:text-white [&_option]:bg-slate-900 [&_option]:text-white"
+                        className="bg-popover text-popover-foreground [&_select]:bg-popover [&_select]:text-popover-foreground [&_option]:bg-popover [&_option]:text-popover-foreground"
                         captionLayout="dropdown"
                         fromYear={1900}
                         toYear={2100}

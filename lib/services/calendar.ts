@@ -18,11 +18,18 @@ import {
  */
 export async function getCalendarView(
     start: string,
-    end: string
+    end: string,
+    employeeId?: string
 ): Promise<CalendarEventDTO[]> {
+    const params: Record<string, string> = { start, end };
+    if (employeeId) {
+        params.employee_id = employeeId;
+    }
+    console.log(`[CalendarAPI] getCalendarView params:`, params);
+
     const response = await api.get<ApiResponse<CalendarEventDTO[]>>(
         '/calendar/view',
-        { params: { start, end } }
+        { params }
     );
 
     if (!response.data.success || !response.data.data) {

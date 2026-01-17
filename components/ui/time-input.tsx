@@ -89,7 +89,7 @@ export function TimeInput({
 
     return (
         <div className={cn("flex items-center gap-1", className)}>
-            <Clock className="h-4 w-4 text-slate-500 mr-1" />
+            <Clock className="h-4 w-4 text-muted-foreground mr-1" />
             <input
                 type="text"
                 inputMode="numeric"
@@ -100,9 +100,9 @@ export function TimeInput({
                 onBlur={handleHoursBlur}
                 disabled={disabled}
                 placeholder="00"
-                className="w-10 h-10 text-center rounded-md border border-slate-700 bg-slate-800/50 text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50"
+                className="w-10 h-10 text-center rounded-md border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50"
             />
-            <span className="text-white font-bold text-lg">:</span>
+            <span className="text-foreground font-bold text-lg">:</span>
             <input
                 type="text"
                 inputMode="numeric"
@@ -113,9 +113,9 @@ export function TimeInput({
                 onBlur={handleMinutesBlur}
                 disabled={disabled}
                 placeholder="00"
-                className="w-10 h-10 text-center rounded-md border border-slate-700 bg-slate-800/50 text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50"
+                className="w-10 h-10 text-center rounded-md border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50"
             />
-            <span className="text-slate-400 text-sm ml-1">uur</span>
+            <span className="text-muted-foreground text-sm ml-1">uur</span>
         </div>
     );
 }

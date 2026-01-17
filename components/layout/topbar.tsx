@@ -1,6 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect } from "react";
+import { formatDistanceToNow } from "date-fns";
+import { nl } from "date-fns/locale"; // Dutch locale if appropriate
+import { getNotifications, markAllAsRead, markAsRead, getUnreadCount } from "@/lib/services/notifications";
+import { Notification } from "@/lib/types/notifications";
+import { useWebSocket } from "@/lib/hooks/use-websocket";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "next-themes";
 import {
@@ -34,19 +40,75 @@ import { Separator } from "@/components/ui/separator";
 export default function Topbar() {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const [notifications, setNotifications] = useState(3);
+  const [notificationsList, setNotificationsList] = useState<Notification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const { lastMessage } = useWebSocket();
 
   // Prevent hydration mismatch
   useEffect(() => {
     setMounted(true);
+    fetchNotifications();
   }, []);
 
-  const notificationsList = [
-    { id: 1, text: "New user registered", time: "2 min ago", unread: true },
-    { id: 2, text: "Project update completed", time: "1 hour ago", unread: true },
-    { id: 3, text: "Security alert resolved", time: "3 hours ago", unread: false },
-    { id: 4, text: "Monthly report ready", time: "1 day ago", unread: false },
-  ];
+  const fetchNotifications = async () => {
+    try {
+      const [res, unread] = await Promise.all([
+        getNotifications({ page: 1, page_size: 5 }),
+        getUnreadCount()
+      ]);
+
+      // Always set unread count if available
+      if (typeof unread === 'number') {
+        setUnreadCount(unread);
+      }
+
+      // Handle list if available
+      if (res && res.data) {
+        setNotificationsList(res.data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch notifications", error);
+    }
+  };
+
+
+  const handleMarkAllRead = async () => {
+    try {
+      await markAllAsRead();
+      setUnreadCount(0);
+      setNotificationsList(prev => prev.map(n => ({ ...n, is_read: true })));
+    } catch (error) {
+      console.error("Failed to mark all read", error);
+    }
+  };
+
+  const handleMarkAsRead = async (id: string, isRead: boolean) => {
+    if (isRead) return;
+    try {
+      await markAsRead(id);
+      setNotificationsList(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
+      setUnreadCount(prev => Math.max(0, prev - 1));
+    } catch (error) {
+      console.error("Failed to mark read", error);
+    }
+  };
+
+  // Handle Realtime updates
+  useEffect(() => {
+    if (!lastMessage) return;
+    try {
+      const event = JSON.parse(lastMessage.data);
+      // Assuming event structure: { type: 'notification_created', data: Notification }
+      // Adjust based on actual backend
+      if (event && (event.type === 'notification' || event.title)) {
+        const newNotif = event.data || event;
+        setNotificationsList(prev => [newNotif, ...prev]);
+        setUnreadCount(prev => prev + 1);
+      }
+    } catch (e) {
+      // Ignore parse errors (ping/pong)
+    }
+  }, [lastMessage]);
 
   const toggleTheme = () => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
@@ -129,17 +191,17 @@ export default function Topbar() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="relative text-muted-foreground hover:text-foreground hover:bg-accent"
+                className="relative text-muted-foreground hover:text-foreground hover:bg-accent overflow-visible"
               >
                 <Bell className="h-4 w-4" />
-                {notifications > 0 && (
+                {unreadCount > 0 && (
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="absolute -top-1 -right-1"
+                    className="absolute -top-1 -right-1 z-10"
                   >
-                    <Badge className="h-5 w-5 flex items-center justify-center p-0 bg-gradient-to-r from-red-500 to-pink-500 text-xs">
-                      {notifications}
+                    <Badge className="h-5 w-5 flex items-center justify-center p-0 bg-gradient-to-r from-red-500 to-pink-500 text-xs text-white border-white">
+                      {unreadCount}
                     </Badge>
                   </motion.div>
                 )}
@@ -153,7 +215,10 @@ export default function Topbar() {
                 <Badge
                   variant="secondary"
                   className="cursor-pointer text-xs hover:bg-accent"
-                  onClick={() => setNotifications(0)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleMarkAllRead();
+                  }}
                 >
                   Mark all read
                 </Badge>
@@ -170,28 +235,35 @@ export default function Topbar() {
                   transition={{ delay: index * 0.1 }}
                 >
                   <DropdownMenuItem
-                    className={`flex flex-col items-start p-3 cursor-pointer hover:bg-accent ${notification.unread ? "border-l-2 border-purple-500" : ""
+                    className={`flex flex-col items-start p-3 cursor-pointer hover:bg-accent ${!notification.is_read ? "border-l-2 border-purple-500" : ""
                       }`}
-                    onClick={() => {
-                      if (notification.unread) {
-                        setNotifications(prev => prev - 1);
-                      }
+                    onClick={(e) => {
+                      e.preventDefault(); // Keep menu open? Or let it close. 
+                      // Usually clicking a notification navigates. 
+                      // If we just mark read, we might want to stay or close.
+                      // User request: "Mark notification as read".
+                      // I'll mark read and let it close (default behavior of DropdownMenuItem).
+                      handleMarkAsRead(notification.id, notification.is_read);
                     }}
                   >
                     <div className="flex items-start justify-between w-full">
-                      <p className="text-sm text-foreground">{notification.text}</p>
-                      {notification.unread && (
+                      <p className="text-sm text-foreground">{notification.title || notification.message}</p>
+                      {!notification.is_read && (
                         <div className="h-2 w-2 bg-purple-500 rounded-full" />
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1">{notification.time}</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {notification.created_at ? formatDistanceToNow(new Date(notification.created_at), { addSuffix: true }) : ''}
+                    </p>
                   </DropdownMenuItem>
                 </motion.div>
               ))}
             </AnimatePresence>
             <DropdownMenuSeparator className="bg-border" />
-            <DropdownMenuItem className="justify-center text-muted-foreground hover:text-foreground hover:bg-accent">
-              View all notifications
+            <DropdownMenuItem asChild className="justify-center text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer">
+              <Link href="/notifications">
+                View all notifications
+              </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

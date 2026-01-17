@@ -221,12 +221,7 @@ const mapDTOToEvent = (dto: CalendarEventDTO): CalendarEvent => ({
     participants: undefined,
 });
 
-const coordinators = [
-    { id: "all", name: "Alle Coördinatoren" },
-    { id: "1", name: "Maria Janssen" },
-    { id: "2", name: "Peter de Groot" },
-    { id: "3", name: "Anna Smit" },
-];
+
 
 // ===========================================
 // Styling Helpers
@@ -1297,19 +1292,45 @@ function AgendaContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const pathname = usePathname();
+    const { enqueueSnackbar } = useSnackbar();
 
     // Sync state with URL search params
     const initialView = (searchParams.get("view") as ViewType) || "month";
     const dateParam = searchParams.get("date");
     const initialDate = dateParam ? parse(dateParam, "yyyy-MM-dd", new Date()) : new Date();
+    const initialEmployeeId = searchParams.get("employeeId") || "all";
 
     const [currentDate, setCurrentDate] = useState(isValid(initialDate) ? initialDate : new Date());
     const [view, setView] = useState<ViewType>(initialView);
     const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
     const [eventDialogOpen, setEventDialogOpen] = useState(false);
-    const [selectedCoordinator, setSelectedCoordinator] = useState("all");
+    const [selectedCoordinator, setSelectedCoordinator] = useState(initialEmployeeId);
+    const [coordinators, setCoordinators] = useState<{ id: string; name: string }[]>([
+        { id: "all", name: "Alle Coördinatoren" }
+    ]);
     const [coordinatorOpen, setCoordinatorOpen] = useState(false);
     const [createDialogOpen, setCreateDialogOpen] = useState(false);
+
+    useEffect(() => {
+        const fetchCoordinators = async () => {
+            try {
+                const response = await getEmployees({ page: 1, page_size: 100 });
+                if (response.data) {
+                    const employees = response.data.map((e: any) => ({
+                        id: String(e.id),
+                        name: `${e.firstName} ${e.lastName}`
+                    }));
+                    setCoordinators([
+                        { id: "all", name: "Alle Coördinatoren" },
+                        ...employees
+                    ]);
+                }
+            } catch (error) {
+                console.error("Failed to fetch coordinators:", error);
+            }
+        };
+        fetchCoordinators();
+    }, []);
 
     // Admin state (hardcoded for UI setup as requested)
     const isAdmin = true;
@@ -1318,19 +1339,33 @@ function AgendaContent() {
     useEffect(() => {
         const viewParam = (searchParams.get("view") as ViewType) || "month";
         const dParam = searchParams.get("date");
+        const eParam = searchParams.get("employeeId") || "all";
         const parsedDate = dParam ? parse(dParam, "yyyy-MM-dd", new Date()) : new Date();
 
         if (viewParam !== view) setView(viewParam);
         if (isValid(parsedDate) && format(parsedDate, "yyyy-MM-dd") !== format(currentDate, "yyyy-MM-dd")) {
             setCurrentDate(parsedDate);
         }
-    }, [searchParams, view, currentDate]);
+        if (eParam !== selectedCoordinator) {
+            setSelectedCoordinator(eParam);
+        }
+    }, [searchParams, view, currentDate, selectedCoordinator]);
 
     // Update URL when state changes
-    const updateUrl = (newView: ViewType, newDate: Date) => {
+    const updateUrl = (newView: ViewType, newDate: Date, newEmployeeId: string | null = null) => {
         const params = new URLSearchParams(searchParams.toString());
         params.set("view", newView);
         params.set("date", format(newDate, "yyyy-MM-dd"));
+
+        // Use provided employeeId or current state
+        const empId = newEmployeeId !== null ? newEmployeeId : selectedCoordinator;
+
+        if (empId && empId !== "all") {
+            params.set("employeeId", empId);
+        } else {
+            params.delete("employeeId");
+        }
+
         router.push(`${pathname}?${params.toString()}`, { scroll: false });
     };
 
@@ -1364,7 +1399,12 @@ function AgendaContent() {
                 const { start, end } = getDateRange(currentDate, view);
                 const startISO = start.toISOString();
                 const endISO = end.toISOString();
-                const data = await getCalendarView(startISO, endISO);
+                // Pass selectedCoordinator if it's not "all"
+                const employeeId = selectedCoordinator === "all" ? undefined : selectedCoordinator;
+                // Debug filter
+                enqueueSnackbar(`Filtering by: ${employeeId || "ALL"}`, { variant: "info", autoHideDuration: 2000 });
+
+                const data = await getCalendarView(startISO, endISO, employeeId);
                 setEvents(data.map(mapDTOToEvent));
             } catch (error) {
                 console.error("Failed to fetch calendar events:", error);
@@ -1374,7 +1414,7 @@ function AgendaContent() {
             }
         };
         fetchEvents();
-    }, [currentDate, view, refreshKey]);
+    }, [currentDate, view, refreshKey, selectedCoordinator]);
 
     const handleRefreshEvents = () => {
         setRefreshKey((k) => k + 1);
@@ -1584,7 +1624,7 @@ function AgendaContent() {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        onClick={() => setSelectedCoordinator("all")}
+                                                        onClick={() => updateUrl(view, currentDate, "all")}
                                                         className="h-10 w-10 text-muted-foreground hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all"
                                                         title="Filter wissen"
                                                     >
@@ -1608,7 +1648,7 @@ function AgendaContent() {
                                                                     key={c.id}
                                                                     value={c.name}
                                                                     onSelect={() => {
-                                                                        setSelectedCoordinator(c.id);
+                                                                        updateUrl(view, currentDate, c.id);
                                                                         setCoordinatorOpen(false);
                                                                     }}
                                                                     className="flex items-center gap-2 px-3 py-2.5 cursor-pointer aria-selected:bg-purple-500/10 aria-selected:text-purple-600 dark:aria-selected:text-purple-300 text-muted-foreground font-medium transition-colors"

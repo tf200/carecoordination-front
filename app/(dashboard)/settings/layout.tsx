@@ -3,13 +3,14 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Shield, Key, Users, ChevronRight } from "lucide-react";
+import { Shield, Key, Users, ChevronRight, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const settingsNav = [
     { icon: Shield, label: "Rollen", href: "/settings/roles" },
     { icon: Key, label: "Permissies", href: "/settings/permissions" },
     { icon: Users, label: "Coördinators", href: "/settings/coordinators" }, // Future
+    { icon: History, label: "Audit Logs", href: "/settings/audit-logs" },
 ];
 
 export default function SettingsLayout({

@@ -42,6 +42,7 @@ import {
   Plus,
   X,
   Target,
+  Clock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getLocations } from "@/lib/services/locations";
@@ -83,6 +84,7 @@ export function IntakeDialog({
     goals: [],
     limitations: "",
     notes: "",
+    evaluationIntervalWeeks: 6,
   });
 
   // Searchable select states
@@ -187,6 +189,7 @@ export function IntakeDialog({
         goals: [],
         limitations: "",
         notes: "",
+        evaluationIntervalWeeks: 6,
       });
       setSelectedLocation(null);
       setSelectedRegistration(null);
@@ -208,6 +211,7 @@ export function IntakeDialog({
             goals: data.goals || [],
             limitations: data.limitations || "",
             notes: data.notes || "",
+            evaluationIntervalWeeks: data.evaluationIntervalWeeks ?? 6,
           });
           // Set selected values for display
           setSelectedLocation({ id: data.locationId, name: data.locationName } as Location);
@@ -257,6 +261,7 @@ export function IntakeDialog({
           goals: formData.goals || [],
           limitations: formData.limitations || "",
           notes: formData.notes || "",
+          evaluationIntervalWeeks: formData.evaluationIntervalWeeks,
         });
       } else {
         // Create new intake
@@ -272,6 +277,7 @@ export function IntakeDialog({
           goals: formData.goals || [],
           limitations: formData.limitations || "",
           notes: formData.notes || "",
+          evaluationIntervalWeeks: formData.evaluationIntervalWeeks,
         });
       }
 
@@ -553,14 +559,33 @@ export function IntakeDialog({
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label className="text-foreground">verwijzer zijn</Label>
-                <Input
-                  placeholder="Naam van de hoofdaanbieder..."
-                  className="bg-muted border-input text-foreground"
-                  value={formData.mainProvider}
-                  onChange={(e) => setFormData(prev => ({ ...prev, mainProvider: e.target.value }))}
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-foreground">Verwijzer</Label>
+                  <Input
+                    placeholder="Naam van de hoofdaanbieder..."
+                    className="bg-muted border-input text-foreground"
+                    value={formData.mainProvider}
+                    onChange={(e) => setFormData(prev => ({ ...prev, mainProvider: e.target.value }))}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-foreground flex items-center gap-2">
+                    Evaluatie Interval (weken)
+                  </Label>
+                  <Input
+                    type="number"
+                    min={1}
+                    max={52}
+                    placeholder="6"
+                    className="bg-muted border-input text-foreground"
+                    value={formData.evaluationIntervalWeeks ?? 6}
+                    onChange={(e) => setFormData(prev => ({ ...prev, evaluationIntervalWeeks: parseInt(e.target.value) || 6 }))}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Aantal weken tussen evaluatiemomenten
+                  </p>
+                </div>
               </div>
             </div>
 
