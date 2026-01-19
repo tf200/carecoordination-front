@@ -28,9 +28,9 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      await login({ email, password },{
-        displayProgress:true,
-        displaySuccess:true,
+      await login({ email, password }, {
+        displayProgress: true,
+        displaySuccess: true,
       });
       // Redirect is handled by the auth provider
       router.push(Routes.Common.Home);
@@ -267,6 +267,7 @@ export default function LoginPage() {
                   type="button"
                   variant="link"
                   className="text-purple-400 hover:text-purple-300 p-0"
+                  onClick={() => router.push(Routes.Auth.Aanmelden)}
                 >
                   Registreren
                 </Button>

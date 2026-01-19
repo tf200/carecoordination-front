@@ -2,238 +2,735 @@
 
 import { motion } from "framer-motion";
 import {
-  TrendingUp,
   Users,
-  DollarSign,
-  Activity,
-  Shield,
-  Zap,
+  UserPlus,
   Clock,
-  BarChart3
+  AlertTriangle,
+  TrendingUp,
+  Calendar,
+  FileText,
+  Shield,
+  Home,
+  Stethoscope,
+  Building2,
+  MapPin,
+  ClipboardList,
+  AlertCircle,
+  CheckCircle2,
+  ArrowRight,
+  Activity,
+  Target,
+  ChevronRight,
+  Zap,
+  HeartPulse,
+  BarChart3,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Progress } from "@/components/ui/progress";
+import Link from "next/link";
 
-const stats = [
+// ============================================================================
+// STATIC DATA - Replace with API calls later
+// ============================================================================
+
+const overviewStats = {
+  totalActiveClients: 127,
+  waitingListCount: 23,
+  pendingRegistrations: 8,
+  capacityRate: 85,
+  totalCoordinators: 12,
+  openIncidents: 3,
+};
+
+const criticalAlerts = [
   {
-    title: "Total Revenue",
-    value: "$45,231.89",
-    change: "+20.1%",
-    icon: DollarSign,
-    color: "from-green-500 to-emerald-500",
-    trend: "up"
+    id: 1,
+    type: "evaluation",
+    title: "5 evaluaties achterstallig",
+    description: "Vereist onmiddellijke actie",
+    severity: "critical",
+    link: "/evaluaties",
   },
   {
-    title: "Active Users",
-    value: "2,350",
-    change: "+18.5%",
-    icon: Users,
-    color: "from-blue-500 to-cyan-500",
-    trend: "up"
+    id: 2,
+    type: "contract",
+    title: "8 contracten verlopen binnen 30 dagen",
+    description: "Herindicatie nodig",
+    severity: "warning",
+    link: "/inzorg",
   },
   {
-    title: "Performance",
-    value: "99.8%",
-    change: "+2.3%",
-    icon: Activity,
-    color: "from-purple-500 to-pink-500",
-    trend: "up"
-  },
-  {
-    title: "Security Score",
-    value: "A+",
-    change: "Excellent",
-    icon: Shield,
-    color: "from-orange-500 to-red-500",
-    trend: "neutral"
+    id: 3,
+    type: "incident",
+    title: "3 incidenten in onderzoek",
+    description: "2 ernstig, 1 gemiddeld",
+    severity: "warning",
+    link: "/incidenten",
   },
 ];
+
+const pipelineStats = {
+  registrations: 45,
+  intakes: 32,
+  waitingList: 23,
+  inCare: 127,
+  discharged: 89,
+};
+
+const careTypeDistribution = [
+  { type: "Beschermd Wonen", count: 42, percentage: 33, color: "bg-purple-500", icon: Shield },
+  { type: "Semi-zelfstandig", count: 35, percentage: 28, color: "bg-blue-500", icon: Home },
+  { type: "Begeleid Zelfstandig", count: 28, percentage: 22, color: "bg-emerald-500", icon: Users },
+  { type: "Ambulante Zorg", count: 22, percentage: 17, color: "bg-amber-500", icon: Stethoscope },
+];
+
+const locationCapacity = [
+  { name: "Locatie Amsterdam", capacity: 40, occupied: 38, percentage: 95 },
+  { name: "Locatie Rotterdam", capacity: 35, occupied: 28, percentage: 80 },
+  { name: "Locatie Utrecht", capacity: 30, occupied: 25, percentage: 83 },
+  { name: "Locatie Den Haag", capacity: 25, occupied: 20, percentage: 80 },
+];
+
+const topReferrers = [
+  { name: "GGZ Noord-Holland", clients: 24, trend: "+3" },
+  { name: "Gemeente Amsterdam", clients: 18, trend: "+2" },
+  { name: "Reclassering Nederland", clients: 15, trend: "+1" },
+  { name: "MEE & De Wering", clients: 12, trend: "0" },
+  { name: "Leger des Heils", clients: 9, trend: "+1" },
+];
+
+const upcomingAppointments = [
+  { id: 1, type: "evaluation", client: "Jan de Vries", time: "09:00", location: "Amsterdam" },
+  { id: 2, type: "intake", client: "Sophie Bakker", time: "10:30", location: "Rotterdam" },
+  { id: 3, type: "visit", client: "Emma Mulder", time: "14:00", location: "Utrecht" },
+  { id: 4, type: "meeting", client: "Team Overleg", time: "15:30", location: "Kantoor" },
+];
+
+const recentActivity = [
+  { time: "10:42", action: "Nieuwe aanmelding ontvangen", client: "Pieter Jansen", type: "registration" },
+  { time: "09:15", action: "Intake voltooid", client: "Maria van Dijk", type: "intake" },
+  { time: "Gisteren", action: "Evaluatie afgerond", client: "Tom Smit", type: "evaluation" },
+  { time: "Gisteren", action: "Naar zorg overgeplaatst", client: "Anne de Groot", type: "care" },
+  { time: "17 jan", action: "Uitstroom gestart", client: "Hendrik Visser", type: "discharge" },
+];
+
+const evaluationStats = {
+  completionRate: 78,
+  completed: 45,
+  total: 58,
+  overdue: 5,
+  dueSoon: 8,
+};
+
+const dischargeStats = {
+  thisMonth: 7,
+  thisYear: 89,
+  plannedRate: 82,
+  averageDays: 245,
+};
+
+// ============================================================================
+// COMPONENT
+// ============================================================================
 
 export default function DashboardContent() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+      >
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Dashboard Overview</h1>
-          <p className="text-muted-foreground">Welcome back! Here's what's happening with your system.</p>
+          <h1 className="text-3xl font-bold text-foreground">
+            Dashboard
+          </h1>
+          <p className="text-muted-foreground mt-2">
+            Welkom terug! Hier is een overzicht van uw zorgcoördinatie.
+          </p>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="border-border text-foreground hover:bg-accent hover:text-accent-foreground">
-            <Clock className="h-4 w-4 mr-2" />
-            Last 30 days
-          </Button>
-          <Button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
-            <Zap className="h-4 w-4 mr-2" />
-            Generate Report
-          </Button>
+          <Badge variant="outline" className="border-border text-muted-foreground px-3 py-1.5">
+            <Calendar className="h-3.5 w-3.5 mr-2" />
+            {new Date().toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+          </Badge>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, index) => (
-          <motion.div
-            key={stat.title}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-            whileHover={{ y: -5 }}
-          >
-            <Card className="bg-card backdrop-blur-sm border-border overflow-hidden">
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    {stat.title}
-                  </CardTitle>
-                  <div className={`p-2 rounded-lg bg-gradient-to-r ${stat.color}`}>
-                    <stat.icon className="h-4 w-4 text-white" />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-foreground">{stat.value}</div>
-                <div className="flex items-center text-xs mt-2">
-                  <span className={`font-medium ${stat.trend === "up" ? "text-green-400" :
-                    stat.trend === "down" ? "text-red-400" : "text-yellow-400"
-                    }`}>
-                    {stat.change}
-                  </span>
-                  <span className="text-muted-foreground ml-2">from last month</span>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Chart Area */}
+      {/* Critical Alerts Banner */}
+      {criticalAlerts.length > 0 && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.4 }}
-          className="lg:col-span-2"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
         >
-          <Card className="h-full bg-card backdrop-blur-sm border-border">
-            <CardHeader>
-              <CardTitle className="text-foreground">Performance Overview</CardTitle>
-              <CardDescription className="text-muted-foreground">
-                Track your system performance metrics
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="h-80 flex items-center justify-center border-2 border-dashed border-border rounded-lg">
-                <div className="text-center">
-                  <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">Interactive chart would be here</p>
-                  <p className="text-sm text-muted-foreground">Using Chart.js or Recharts</p>
+          <Card className="bg-gradient-to-r from-red-500/10 via-orange-500/10 to-amber-500/10 border-red-500/30">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="p-2 rounded-lg bg-red-500/20">
+                  <AlertTriangle className="h-5 w-5 text-red-400" />
                 </div>
+                <div>
+                  <h3 className="font-semibold text-foreground">Aandacht Vereist</h3>
+                  <p className="text-sm text-muted-foreground">{criticalAlerts.length} items vereisen uw aandacht</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {criticalAlerts.map((alert) => (
+                  <Link key={alert.id} href={alert.link}>
+                    <div className={`p-3 rounded-lg border ${alert.severity === "critical" ? "border-red-500/30 bg-red-500/5" : "border-amber-500/30 bg-amber-500/5"} hover:border-primary/50 transition-colors cursor-pointer`}>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          {alert.severity === "critical" ? (
+                            <AlertCircle className="h-4 w-4 text-red-400" />
+                          ) : (
+                            <AlertTriangle className="h-4 w-4 text-amber-400" />
+                          )}
+                          <span className="font-medium text-sm text-foreground">{alert.title}</span>
+                        </div>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1 ml-6">{alert.description}</p>
+                    </div>
+                  </Link>
+                ))}
               </div>
             </CardContent>
           </Card>
         </motion.div>
+      )}
 
-        {/* Recent Activity */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.5 }}
-        >
-          <Card className="h-full bg-card backdrop-blur-sm border-border">
-            <CardHeader>
-              <CardTitle className="text-foreground">Recent Activity</CardTitle>
-              <CardDescription className="text-muted-foreground">
-                Latest system events and updates
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {[
-                { time: "10:42 AM", action: "Security audit completed", user: "System" },
-                { time: "09:15 AM", action: "New user registered", user: "Alex Johnson" },
-                { time: "Yesterday", action: "Database backup", user: "System" },
-                { time: "Mar 12", action: "Performance optimization", user: "Admin" },
-                { time: "Mar 11", action: "Security patch applied", user: "System" },
-              ].map((activity, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.6 + index * 0.1 }}
-                  className="flex items-start gap-3 p-3 hover:bg-accent rounded-lg transition-colors"
-                >
-                  <div className="p-2 bg-muted rounded-lg">
-                    <Activity className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm text-foreground">{activity.action}</p>
-                    <div className="flex items-center justify-between mt-1">
-                      <p className="text-xs text-muted-foreground">{activity.user}</p>
-                      <p className="text-xs text-muted-foreground">{activity.time}</p>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </CardContent>
-          </Card>
-        </motion.div>
-      </div>
-
-      {/* Bottom Section */}
+      {/* Quick Overview Stats */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
-        className="grid grid-cols-1 md:grid-cols-2 gap-6"
+        transition={{ delay: 0.1 }}
+        className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"
       >
-        <Card className="bg-card backdrop-blur-sm border-purple-500/30">
-          <CardHeader>
-            <CardTitle className="text-foreground">System Status</CardTitle>
-            <CardDescription className="text-purple-300">
-              All systems operational
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {["Web Server", "Database", "API", "Cache", "Storage"].map((service, index) => (
-                <div key={service} className="flex items-center justify-between">
-                  <span className="text-muted-foreground">{service}</span>
-                  <div className="flex items-center gap-2">
-                    <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-                    <span className="text-sm text-green-400">Operational</span>
-                  </div>
-                </div>
-              ))}
+        <Card className="bg-card border-border hover:border-blue-500/30 transition-colors">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground">Actieve Cliënten</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats.totalActiveClients}</p>
+              </div>
+              <div className="p-2 rounded-lg bg-blue-500/20">
+                <Users className="h-4 w-4 text-blue-400" />
+              </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-card backdrop-blur-sm border-blue-500/30">
-          <CardHeader>
-            <CardTitle className="text-foreground">Quick Actions</CardTitle>
-            <CardDescription className="text-blue-300">
-              Common tasks and shortcuts
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-3">
-              <Button variant="outline" className="border-border text-foreground hover:bg-accent hover:text-accent-foreground">
-                New Project
-              </Button>
-              <Button variant="outline" className="border-border text-foreground hover:bg-accent hover:text-accent-foreground">
-                Invite Team
-              </Button>
-              <Button variant="outline" className="border-border text-foreground hover:bg-accent hover:text-accent-foreground">
-                Run Backup
-              </Button>
-              <Button variant="outline" className="border-border text-foreground hover:bg-accent hover:text-accent-foreground">
-                View Logs
-              </Button>
+        <Card className="bg-card border-border hover:border-amber-500/30 transition-colors">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground">Wachtlijst</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats.waitingListCount}</p>
+              </div>
+              <div className="p-2 rounded-lg bg-amber-500/20">
+                <Clock className="h-4 w-4 text-amber-400" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card border-border hover:border-green-500/30 transition-colors">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground">Nieuwe Aanmeldingen</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats.pendingRegistrations}</p>
+              </div>
+              <div className="p-2 rounded-lg bg-green-500/20">
+                <UserPlus className="h-4 w-4 text-green-400" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card border-border hover:border-purple-500/30 transition-colors">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground">Bezettingsgraad</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats.capacityRate}%</p>
+              </div>
+              <div className="p-2 rounded-lg bg-purple-500/20">
+                <Building2 className="h-4 w-4 text-purple-400" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card border-border hover:border-cyan-500/30 transition-colors">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground">Coördinatoren</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats.totalCoordinators}</p>
+              </div>
+              <div className="p-2 rounded-lg bg-cyan-500/20">
+                <HeartPulse className="h-4 w-4 text-cyan-400" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card border-border hover:border-red-500/30 transition-colors">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground">Open Incidenten</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats.openIncidents}</p>
+              </div>
+              <div className="p-2 rounded-lg bg-red-500/20">
+                <AlertCircle className="h-4 w-4 text-red-400" />
+              </div>
             </div>
           </CardContent>
         </Card>
       </motion.div>
+
+      {/* Main Content Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Column - 2/3 width */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Client Pipeline Funnel */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+          >
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <CardTitle className="text-foreground flex items-center gap-2">
+                  <TrendingUp className="h-5 w-5 text-primary" />
+                  Cliënt Pipeline
+                </CardTitle>
+                <CardDescription className="text-muted-foreground">
+                  Overzicht van cliënten door het zorgtraject
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  {[
+                    { label: "Aanmeldingen", value: pipelineStats.registrations, color: "bg-blue-500", link: "/aanmeldingen" },
+                    { label: "Intakes", value: pipelineStats.intakes, color: "bg-cyan-500", link: "/intakes" },
+                    { label: "Wachtlijst", value: pipelineStats.waitingList, color: "bg-amber-500", link: "/wachtlijst" },
+                    { label: "In Zorg", value: pipelineStats.inCare, color: "bg-emerald-500", link: "/inzorg" },
+                    { label: "Uitstroom", value: pipelineStats.discharged, color: "bg-purple-500", link: "/uitstroom" },
+                  ].map((stage, index, arr) => (
+                    <div key={stage.label} className="flex items-center gap-2">
+                      <Link href={stage.link}>
+                        <div className="text-center group cursor-pointer">
+                          <div className={`${stage.color} text-white font-bold text-xl px-4 py-3 rounded-lg group-hover:scale-105 transition-transform`}>
+                            {stage.value}
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-2 group-hover:text-primary transition-colors">{stage.label}</p>
+                        </div>
+                      </Link>
+                      {index < arr.length - 1 && (
+                        <ArrowRight className="h-5 w-5 text-muted-foreground hidden md:block" />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          {/* Two Column Section */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Care Type Distribution */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              <Card className="bg-card border-border h-full">
+                <CardHeader>
+                  <CardTitle className="text-foreground text-base flex items-center gap-2">
+                    <BarChart3 className="h-4 w-4 text-primary" />
+                    Verdeling Zorgtypes
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {careTypeDistribution.map((type) => {
+                    const Icon = type.icon;
+                    return (
+                      <div key={type.type} className="space-y-2">
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center gap-2">
+                            <Icon className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-foreground">{type.type}</span>
+                          </div>
+                          <span className="font-semibold text-foreground">{type.count}</span>
+                        </div>
+                        <Progress value={type.percentage} className="h-2" />
+                      </div>
+                    );
+                  })}
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Evaluation Progress */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25 }}
+            >
+              <Card className="bg-card border-border h-full">
+                <CardHeader>
+                  <CardTitle className="text-foreground text-base flex items-center gap-2">
+                    <ClipboardList className="h-4 w-4 text-primary" />
+                    Evaluatie Voortgang
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center justify-center mb-6">
+                    <div className="relative">
+                      <svg className="w-32 h-32 transform -rotate-90">
+                        <circle
+                          cx="64"
+                          cy="64"
+                          r="56"
+                          stroke="currentColor"
+                          strokeWidth="12"
+                          fill="none"
+                          className="text-muted/30"
+                        />
+                        <circle
+                          cx="64"
+                          cy="64"
+                          r="56"
+                          stroke="currentColor"
+                          strokeWidth="12"
+                          fill="none"
+                          strokeDasharray={`${evaluationStats.completionRate * 3.52} 352`}
+                          className="text-emerald-500"
+                        />
+                      </svg>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-3xl font-bold text-foreground">{evaluationStats.completionRate}%</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 text-center">
+                    <div className="p-2 rounded-lg bg-emerald-500/10">
+                      <p className="text-lg font-bold text-emerald-400">{evaluationStats.completed}</p>
+                      <p className="text-xs text-muted-foreground">Voltooid</p>
+                    </div>
+                    <div className="p-2 rounded-lg bg-amber-500/10">
+                      <p className="text-lg font-bold text-amber-400">{evaluationStats.dueSoon}</p>
+                      <p className="text-xs text-muted-foreground">Binnenkort</p>
+                    </div>
+                    <div className="p-2 rounded-lg bg-red-500/10">
+                      <p className="text-lg font-bold text-red-400">{evaluationStats.overdue}</p>
+                      <p className="text-xs text-muted-foreground">Achterstallig</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+
+          {/* Location Capacity */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-foreground flex items-center gap-2">
+                      <MapPin className="h-5 w-5 text-primary" />
+                      Capaciteit per Locatie
+                    </CardTitle>
+                    <CardDescription className="text-muted-foreground">
+                      Bezettingsgraad per zorglocatie
+                    </CardDescription>
+                  </div>
+                  <Link href="/capaciteit">
+                    <Button variant="outline" size="sm" className="border-border text-muted-foreground hover:text-foreground">
+                      Bekijk alle
+                      <ChevronRight className="h-4 w-4 ml-1" />
+                    </Button>
+                  </Link>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {locationCapacity.map((location) => (
+                    <div key={location.name} className="p-4 rounded-lg border border-border bg-muted/30">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-medium text-foreground">{location.name}</span>
+                        <Badge
+                          variant="outline"
+                          className={
+                            location.percentage >= 90
+                              ? "border-red-500/30 text-red-400"
+                              : location.percentage >= 75
+                                ? "border-amber-500/30 text-amber-400"
+                                : "border-green-500/30 text-green-400"
+                          }
+                        >
+                          {location.percentage}%
+                        </Badge>
+                      </div>
+                      <Progress
+                        value={location.percentage}
+                        className={`h-2 ${location.percentage >= 90
+                            ? "[&>div]:bg-red-500"
+                            : location.percentage >= 75
+                              ? "[&>div]:bg-amber-500"
+                              : "[&>div]:bg-green-500"
+                          }`}
+                      />
+                      <p className="text-xs text-muted-foreground mt-2">
+                        {location.occupied} / {location.capacity} plaatsen bezet
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          {/* Discharge Stats */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35 }}
+          >
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <CardTitle className="text-foreground flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-primary" />
+                  Uitstroom Statistieken
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="text-center p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                    <p className="text-2xl font-bold text-blue-400">{dischargeStats.thisMonth}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Deze maand</p>
+                  </div>
+                  <div className="text-center p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
+                    <p className="text-2xl font-bold text-purple-400">{dischargeStats.thisYear}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Dit jaar</p>
+                  </div>
+                  <div className="text-center p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+                    <p className="text-2xl font-bold text-emerald-400">{dischargeStats.plannedRate}%</p>
+                    <p className="text-xs text-muted-foreground mt-1">Volgens plan</p>
+                  </div>
+                  <div className="text-center p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                    <p className="text-2xl font-bold text-amber-400">{dischargeStats.averageDays}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Gem. zorgdagen</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+
+        {/* Right Column - 1/3 width */}
+        <div className="space-y-6">
+          {/* Today's Agenda */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-foreground flex items-center gap-2">
+                    <Calendar className="h-5 w-5 text-primary" />
+                    Vandaag
+                  </CardTitle>
+                  <Link href="/agenda">
+                    <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+                      Agenda
+                      <ChevronRight className="h-4 w-4 ml-1" />
+                    </Button>
+                  </Link>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {upcomingAppointments.map((apt) => (
+                  <div
+                    key={apt.id}
+                    className="flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors"
+                  >
+                    <div className={`p-2 rounded-lg ${apt.type === "evaluation" ? "bg-purple-500/20" :
+                        apt.type === "intake" ? "bg-blue-500/20" :
+                          apt.type === "visit" ? "bg-emerald-500/20" :
+                            "bg-amber-500/20"
+                      }`}>
+                      {apt.type === "evaluation" && <ClipboardList className="h-4 w-4 text-purple-400" />}
+                      {apt.type === "intake" && <UserPlus className="h-4 w-4 text-blue-400" />}
+                      {apt.type === "visit" && <Home className="h-4 w-4 text-emerald-400" />}
+                      {apt.type === "meeting" && <Users className="h-4 w-4 text-amber-400" />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-foreground text-sm truncate">{apt.client}</p>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <span>{apt.time}</span>
+                        <span>•</span>
+                        <span className="truncate">{apt.location}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          {/* Top Referrers */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25 }}
+          >
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-foreground flex items-center gap-2">
+                    <Building2 className="h-5 w-5 text-primary" />
+                    Top Verwijzers
+                  </CardTitle>
+                  <Link href="/hoofdaanbieder">
+                    <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+                      Alle
+                      <ChevronRight className="h-4 w-4 ml-1" />
+                    </Button>
+                  </Link>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {topReferrers.map((referrer, index) => (
+                  <div
+                    key={referrer.name}
+                    className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors"
+                  >
+                    <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-xs font-medium text-muted-foreground">
+                      {index + 1}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-foreground truncate">{referrer.name}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="bg-muted text-foreground">
+                        {referrer.clients}
+                      </Badge>
+                      {referrer.trend !== "0" && (
+                        <span className={`text-xs ${referrer.trend.startsWith("+") ? "text-green-400" : "text-red-400"}`}>
+                          {referrer.trend}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          {/* Recent Activity */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <CardTitle className="text-foreground flex items-center gap-2">
+                  <Activity className="h-5 w-5 text-primary" />
+                  Recente Activiteit
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {recentActivity.map((activity, index) => (
+                  <div
+                    key={index}
+                    className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors"
+                  >
+                    <div className={`p-1.5 rounded-lg mt-0.5 ${activity.type === "registration" ? "bg-blue-500/20" :
+                        activity.type === "intake" ? "bg-cyan-500/20" :
+                          activity.type === "evaluation" ? "bg-purple-500/20" :
+                            activity.type === "care" ? "bg-emerald-500/20" :
+                              "bg-amber-500/20"
+                      }`}>
+                      {activity.type === "registration" && <UserPlus className="h-3 w-3 text-blue-400" />}
+                      {activity.type === "intake" && <ClipboardList className="h-3 w-3 text-cyan-400" />}
+                      {activity.type === "evaluation" && <Target className="h-3 w-3 text-purple-400" />}
+                      {activity.type === "care" && <CheckCircle2 className="h-3 w-3 text-emerald-400" />}
+                      {activity.type === "discharge" && <FileText className="h-3 w-3 text-amber-400" />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-foreground">{activity.action}</p>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span className="text-xs text-muted-foreground truncate">{activity.client}</span>
+                        <span className="text-xs text-muted-foreground">•</span>
+                        <span className="text-xs text-muted-foreground">{activity.time}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          {/* Quick Actions */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35 }}
+          >
+            <Card className="bg-gradient-to-br from-purple-500/10 to-pink-500/10 border-purple-500/20">
+              <CardHeader>
+                <CardTitle className="text-foreground flex items-center gap-2">
+                  <Zap className="h-5 w-5 text-purple-400" />
+                  Snelle Acties
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="grid grid-cols-2 gap-3">
+                <Link href="/aanmeldingen">
+                  <Button variant="outline" className="w-full border-border text-foreground hover:bg-accent hover:text-accent-foreground h-auto py-3 flex-col gap-1">
+                    <UserPlus className="h-4 w-4" />
+                    <span className="text-xs">Nieuwe Aanmelding</span>
+                  </Button>
+                </Link>
+                <Link href="/intakes">
+                  <Button variant="outline" className="w-full border-border text-foreground hover:bg-accent hover:text-accent-foreground h-auto py-3 flex-col gap-1">
+                    <ClipboardList className="h-4 w-4" />
+                    <span className="text-xs">Intake Starten</span>
+                  </Button>
+                </Link>
+                <Link href="/evaluaties">
+                  <Button variant="outline" className="w-full border-border text-foreground hover:bg-accent hover:text-accent-foreground h-auto py-3 flex-col gap-1">
+                    <Target className="h-4 w-4" />
+                    <span className="text-xs">Evaluatie</span>
+                  </Button>
+                </Link>
+                <Link href="/incidenten">
+                  <Button variant="outline" className="w-full border-border text-foreground hover:bg-accent hover:text-accent-foreground h-auto py-3 flex-col gap-1">
+                    <AlertTriangle className="h-4 w-4" />
+                    <span className="text-xs">Incident Melden</span>
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+      </div>
     </div>
   );
 }
