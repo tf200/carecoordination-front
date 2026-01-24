@@ -50,6 +50,11 @@ export interface MyProfileResponse {
   userId: string;
 }
 
+export interface EmployeeProfile extends Employee {
+  locationAddress?: string;
+  locationPostalCode?: string;
+}
+
 // Request body for updating an employee (PUT /employees/{id})
 export interface UpdateEmployeeRequest {
   bsn?: string;
