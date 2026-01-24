@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
     Users,
@@ -30,7 +31,24 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
+import {
+    getCoordinatorStats,
+    getCoordinatorClients,
+    getUrgentAlerts,
+    getTodaySchedule,
+    getGoalsProgress,
+    getCoordinatorIncidents,
+    getCoordinatorReminders,
+    CoordinatorStats,
+    CoordinatorClient,
+    UrgentAlert,
+    TodayAppointment,
+    GoalsProgress,
+    Incident,
+    Reminder,
+} from "@/lib/services/coordinator-dashboard";
 
 // ============================================================================
 // STATIC DATA - Coordinator-specific data (filtered to their assigned clients)
@@ -44,132 +62,12 @@ const currentCoordinator = {
     role: "Zorgcoördinator",
 };
 
-const personalStats = {
-    myActiveClients: 18,
-    myUpcomingEvaluations: 4,
-    myPendingIntakes: 2,
-    myWaitingListClients: 5,
-};
-
-const urgentAlerts = [
-    {
-        id: 1,
-        type: "evaluation",
-        title: "2 evaluaties achterstallig",
-        client: "Jan de Vries, Maria Bakker",
-        severity: "critical",
-        link: "/evaluaties",
-    },
-    {
-        id: 2,
-        type: "contract",
-        title: "Contract verloopt over 5 dagen",
-        client: "Tom Smit",
-        severity: "warning",
-        link: "/inzorg",
-    },
-    {
-        id: 3,
-        type: "draft",
-        title: "1 concept evaluatie niet afgerond",
-        client: "Sophie Jansen",
-        severity: "info",
-        link: "/evaluaties",
-    },
-];
-
-const todaySchedule = [
-    { id: 1, time: "09:00", type: "evaluation", client: "Jan de Vries", location: "Locatie Amsterdam", status: "upcoming" },
-    { id: 2, time: "10:30", type: "visit", client: "Emma Mulder", location: "Thuisadres", status: "upcoming" },
-    { id: 3, time: "13:00", type: "intake", client: "Nieuwe cliënt", location: "Locatie Rotterdam", status: "upcoming" },
-    { id: 4, time: "14:30", type: "evaluation", client: "Sophie Bakker", location: "Locatie Amsterdam", status: "upcoming" },
-    { id: 5, time: "16:00", type: "meeting", client: "Teamoverleg", location: "Kantoor", status: "upcoming" },
-];
-
-const upcomingReminders = [
-    { id: 1, title: "Herindicatie aanvragen", client: "Tom Smit", dueDate: "Vandaag", priority: "high" },
-    { id: 2, title: "Zorgplan bijwerken", client: "Anne de Groot", dueDate: "Morgen", priority: "medium" },
-    { id: 3, title: "Familie gesprek plannen", client: "Pieter Jansen", dueDate: "23 jan", priority: "low" },
-    { id: 4, title: "Medicatie review", client: "Maria van Dijk", dueDate: "25 jan", priority: "medium" },
-];
-
-const myClients = [
-    {
-        id: 1,
-        firstName: "Jan",
-        lastName: "de Vries",
-        careType: "Beschermd Wonen",
-        location: "Amsterdam",
-        daysUntilEnd: 45,
-        status: "active",
-        nextEvaluation: "Vandaag",
-        evaluationStatus: "overdue",
-    },
-    {
-        id: 2,
-        firstName: "Sophie",
-        lastName: "Bakker",
-        careType: "Semi-zelfstandig",
-        location: "Rotterdam",
-        daysUntilEnd: 120,
-        status: "active",
-        nextEvaluation: "Vandaag",
-        evaluationStatus: "due_soon",
-    },
-    {
-        id: 3,
-        firstName: "Emma",
-        lastName: "Mulder",
-        careType: "Ambulante Zorg",
-        location: "Utrecht",
-        daysUntilEnd: 90,
-        status: "active",
-        nextEvaluation: "3 dagen",
-        evaluationStatus: "upcoming",
-    },
-    {
-        id: 4,
-        firstName: "Tom",
-        lastName: "Smit",
-        careType: "Begeleid Zelfstandig",
-        location: "Den Haag",
-        daysUntilEnd: 5,
-        status: "expiring",
-        nextEvaluation: "7 dagen",
-        evaluationStatus: "upcoming",
-    },
-    {
-        id: 5,
-        firstName: "Anne",
-        lastName: "de Groot",
-        careType: "Beschermd Wonen",
-        location: "Amsterdam",
-        daysUntilEnd: 200,
-        status: "active",
-        nextEvaluation: "14 dagen",
-        evaluationStatus: "upcoming",
-    },
-];
-
-const myGoalsProgress = {
-    onTrack: 24,
-    delayed: 8,
-    achieved: 15,
-    notStarted: 5,
-    total: 52,
-};
-
 const recentClientActivity = [
     { time: "10:42", action: "Evaluatie voltooid", client: "Maria van Dijk", type: "evaluation" },
     { time: "09:15", action: "Huisbezoek afgerond", client: "Pieter Jansen", type: "visit" },
     { time: "Gisteren", action: "Zorgdoel behaald", client: "Anne de Groot", type: "goal" },
     { time: "Gisteren", action: "Incident gemeld", client: "Tom Smit", type: "incident" },
     { time: "17 jan", action: "Notitie toegevoegd", client: "Emma Mulder", type: "note" },
-];
-
-const myIncidents = [
-    { id: 1, client: "Tom Smit", type: "Veiligheid", severity: "moderate", date: "16 jan", status: "under_investigation" },
-    { id: 2, client: "Jan de Vries", type: "Ongewenst gedrag", severity: "minor", date: "14 jan", status: "completed" },
 ];
 
 const evaluationCalendar = [
@@ -184,9 +82,103 @@ const evaluationCalendar = [
 // ============================================================================
 
 export default function CoordinatorDashboardContent() {
+    // State for API data
+    const [stats, setStats] = useState<CoordinatorStats | null>(null);
+    const [clients, setClients] = useState<CoordinatorClient[]>([]);
+    const [alerts, setAlerts] = useState<UrgentAlert[]>([]);
+    const [schedule, setSchedule] = useState<TodayAppointment[]>([]);
+    const [goalsProgress, setGoalsProgress] = useState<GoalsProgress | null>(null);
+    const [incidents, setIncidents] = useState<Incident[]>([]);
+    const [reminders, setReminders] = useState<Reminder[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+
     const getInitials = (firstName: string, lastName: string) => {
         return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
     };
+
+    useEffect(() => {
+        async function fetchData() {
+            setIsLoading(true);
+            try {
+                const [
+                    statsData,
+                    clientsData,
+                    alertsData,
+                    scheduleData,
+                    goalsData,
+                    incidentsData,
+                    remindersData,
+                ] = await Promise.all([
+                    getCoordinatorStats(),
+                    getCoordinatorClients(),
+                    getUrgentAlerts(),
+                    getTodaySchedule(),
+                    getGoalsProgress(),
+                    getCoordinatorIncidents(),
+                    getCoordinatorReminders(),
+                ]);
+
+                setStats(statsData);
+                setClients(clientsData.clients);
+                setAlerts(alertsData.alerts);
+                setSchedule(scheduleData.appointments);
+                setGoalsProgress(goalsData);
+                setIncidents(incidentsData.incidents);
+                setReminders(remindersData.reminders);
+            } catch (error) {
+                console.error("Failed to fetch coordinator dashboard data:", error);
+            } finally {
+                setIsLoading(false);
+            }
+        }
+
+        fetchData();
+    }, []);
+
+    if (isLoading) {
+        return (
+            <div className="space-y-6">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                        <Skeleton className="h-14 w-14 rounded-full" />
+                        <div className="space-y-2">
+                            <Skeleton className="h-8 w-64" />
+                            <Skeleton className="h-4 w-48" />
+                        </div>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {[...Array(4)].map((_, i) => (
+                        <Card key={i} className="bg-card border-border">
+                            <CardContent className="p-4">
+                                <Skeleton className="h-4 w-24 mb-2" />
+                                <Skeleton className="h-8 w-16 mb-2" />
+                                <Skeleton className="h-3 w-20" />
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="lg:col-span-2 space-y-6">
+                        <Card className="bg-card border-border">
+                            <CardContent className="p-6">
+                                <Skeleton className="h-64 w-full" />
+                            </CardContent>
+                        </Card>
+                    </div>
+                    <div className="space-y-6">
+                        <Card className="bg-card border-border">
+                            <CardContent className="p-6">
+                                <Skeleton className="h-96 w-full" />
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-6">
@@ -214,7 +206,7 @@ export default function CoordinatorDashboardContent() {
                 <div className="flex items-center gap-3">
                     <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 px-3 py-1.5">
                         <CheckCircle2 className="h-3.5 w-3.5 mr-2" />
-                        {personalStats.myActiveClients} cliënten onder uw zorg
+                        {stats?.myActiveClients ?? 0} cliënten onder uw zorg
                     </Badge>
                 </div>
             </motion.div>
@@ -231,7 +223,7 @@ export default function CoordinatorDashboardContent() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-muted-foreground">Mijn Cliënten</p>
-                                <p className="text-3xl font-bold text-foreground mt-1">{personalStats.myActiveClients}</p>
+                                <p className="text-3xl font-bold text-foreground mt-1">{stats?.myActiveClients ?? 0}</p>
                                 <p className="text-xs text-muted-foreground mt-1">In zorg</p>
                             </div>
                             <div className="p-2.5 rounded-lg bg-blue-500/20">
@@ -246,7 +238,7 @@ export default function CoordinatorDashboardContent() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-muted-foreground">Evaluaties</p>
-                                <p className="text-3xl font-bold text-foreground mt-1">{personalStats.myUpcomingEvaluations}</p>
+                                <p className="text-3xl font-bold text-foreground mt-1">{stats?.myUpcomingEvaluations ?? 0}</p>
                                 <p className="text-xs text-muted-foreground mt-1">Deze week</p>
                             </div>
                             <div className="p-2.5 rounded-lg bg-purple-500/20">
@@ -261,7 +253,7 @@ export default function CoordinatorDashboardContent() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-muted-foreground">Intakes Gepland</p>
-                                <p className="text-3xl font-bold text-foreground mt-1">{personalStats.myPendingIntakes}</p>
+                                <p className="text-3xl font-bold text-foreground mt-1">{stats?.myPendingIntakes ?? 0}</p>
                                 <p className="text-xs text-muted-foreground mt-1">Komende week</p>
                             </div>
                             <div className="p-2.5 rounded-lg bg-cyan-500/20">
@@ -276,7 +268,7 @@ export default function CoordinatorDashboardContent() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-muted-foreground">Wachtlijst</p>
-                                <p className="text-3xl font-bold text-foreground mt-1">{personalStats.myWaitingListClients}</p>
+                                <p className="text-3xl font-bold text-foreground mt-1">{stats?.myWaitingListClients ?? 0}</p>
                                 <p className="text-xs text-muted-foreground mt-1">Mijn cliënten</p>
                             </div>
                             <div className="p-2.5 rounded-lg bg-amber-500/20">
@@ -288,7 +280,7 @@ export default function CoordinatorDashboardContent() {
             </motion.div>
 
             {/* Urgent Alerts */}
-            {urgentAlerts.length > 0 && (
+            {alerts.length > 0 && (
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -302,15 +294,15 @@ export default function CoordinatorDashboardContent() {
                                 </div>
                                 <div>
                                     <h3 className="font-semibold text-foreground">Aandacht Vereist</h3>
-                                    <p className="text-sm text-muted-foreground">{urgentAlerts.length} items vereisen uw directe aandacht</p>
+                                    <p className="text-sm text-muted-foreground">{alerts.length} items vereisen uw directe aandacht</p>
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                {urgentAlerts.map((alert) => (
+                                {alerts.map((alert) => (
                                     <Link key={alert.id} href={alert.link}>
                                         <div className={`flex items-center justify-between p-3 rounded-lg border ${alert.severity === "critical" ? "border-red-500/30 bg-red-500/5" :
-                                                alert.severity === "warning" ? "border-amber-500/30 bg-amber-500/5" :
-                                                    "border-blue-500/30 bg-blue-500/5"
+                                            alert.severity === "warning" ? "border-amber-500/30 bg-amber-500/5" :
+                                                "border-blue-500/30 bg-blue-500/5"
                                             } hover:border-primary/50 transition-colors cursor-pointer`}>
                                             <div className="flex items-center gap-3">
                                                 {alert.severity === "critical" ? (
@@ -322,7 +314,7 @@ export default function CoordinatorDashboardContent() {
                                                 )}
                                                 <div>
                                                     <span className="font-medium text-sm text-foreground">{alert.title}</span>
-                                                    <p className="text-xs text-muted-foreground">{alert.client}</p>
+                                                    <p className="text-xs text-muted-foreground">{alert.description || alert.clientIds?.join(", ")}</p>
                                                 </div>
                                             </div>
                                             <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -354,7 +346,7 @@ export default function CoordinatorDashboardContent() {
                                             Vandaag's Agenda
                                         </CardTitle>
                                         <CardDescription className="text-muted-foreground">
-                                            {todaySchedule.length} afspraken gepland
+                                            {schedule.length} afspraken gepland
                                         </CardDescription>
                                     </div>
                                     <Link href="/agenda">
@@ -371,7 +363,7 @@ export default function CoordinatorDashboardContent() {
                                     <div className="absolute left-[52px] top-0 bottom-0 w-px bg-border" />
 
                                     <div className="space-y-4">
-                                        {todaySchedule.map((item, index) => (
+                                        {schedule.map((item, index) => (
                                             <div key={item.id} className="flex items-start gap-4">
                                                 {/* Time */}
                                                 <div className="w-12 text-right">
@@ -380,9 +372,9 @@ export default function CoordinatorDashboardContent() {
 
                                                 {/* Dot */}
                                                 <div className={`relative z-10 w-3 h-3 rounded-full mt-1.5 ${item.type === "evaluation" ? "bg-purple-500" :
-                                                        item.type === "visit" ? "bg-emerald-500" :
-                                                            item.type === "intake" ? "bg-blue-500" :
-                                                                "bg-amber-500"
+                                                    item.type === "visit" ? "bg-emerald-500" :
+                                                        item.type === "intake" ? "bg-blue-500" :
+                                                            "bg-amber-500"
                                                     }`} />
 
                                                 {/* Content */}
@@ -390,20 +382,20 @@ export default function CoordinatorDashboardContent() {
                                                     <div className="flex items-center justify-between">
                                                         <div className="flex items-center gap-2">
                                                             <Badge variant="outline" className={`text-xs ${item.type === "evaluation" ? "border-purple-500/30 text-purple-400" :
-                                                                    item.type === "visit" ? "border-emerald-500/30 text-emerald-400" :
-                                                                        item.type === "intake" ? "border-blue-500/30 text-blue-400" :
-                                                                            "border-amber-500/30 text-amber-400"
+                                                                item.type === "visit" ? "border-emerald-500/30 text-emerald-400" :
+                                                                    item.type === "intake" ? "border-blue-500/30 text-blue-400" :
+                                                                        "border-amber-500/30 text-amber-400"
                                                                 }`}>
                                                                 {item.type === "evaluation" && "Evaluatie"}
                                                                 {item.type === "visit" && "Huisbezoek"}
                                                                 {item.type === "intake" && "Intake"}
                                                                 {item.type === "meeting" && "Overleg"}
                                                             </Badge>
-                                                            <span className="font-medium text-foreground">{item.client}</span>
+                                                            <span className="font-medium text-foreground">{item.clientName}</span>
                                                         </div>
                                                         <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                                             <MapPin className="h-3 w-3" />
-                                                            {item.location}
+                                                            {item.locationName}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -443,7 +435,7 @@ export default function CoordinatorDashboardContent() {
                             </CardHeader>
                             <CardContent>
                                 <div className="space-y-3">
-                                    {myClients.map((client) => {
+                                    {clients.map((client) => {
                                         const avatarColors = [
                                             "from-purple-600 to-pink-600",
                                             "from-blue-600 to-cyan-600",
@@ -481,8 +473,8 @@ export default function CoordinatorDashboardContent() {
                                                 </div>
                                                 <div className="text-right">
                                                     <Badge variant="outline" className={`text-xs ${client.evaluationStatus === "overdue" ? "border-red-500/30 text-red-400" :
-                                                            client.evaluationStatus === "due_soon" ? "border-amber-500/30 text-amber-400" :
-                                                                "border-muted text-muted-foreground"
+                                                        client.evaluationStatus === "due_soon" ? "border-amber-500/30 text-amber-400" :
+                                                            "border-muted text-muted-foreground"
                                                         }`}>
                                                         <ClipboardList className="h-3 w-3 mr-1" />
                                                         {client.nextEvaluation}
@@ -516,33 +508,33 @@ export default function CoordinatorDashboardContent() {
                                         <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-center">
                                             <div className="flex items-center justify-center gap-1">
                                                 <TrendingUp className="h-4 w-4 text-emerald-400" />
-                                                <p className="text-2xl font-bold text-emerald-400">{myGoalsProgress.onTrack}</p>
+                                                <p className="text-2xl font-bold text-emerald-400">{goalsProgress?.onTrack ?? 0}</p>
                                             </div>
                                             <p className="text-xs text-muted-foreground mt-1">Op schema</p>
                                         </div>
                                         <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-center">
                                             <div className="flex items-center justify-center gap-1">
                                                 <Timer className="h-4 w-4 text-amber-400" />
-                                                <p className="text-2xl font-bold text-amber-400">{myGoalsProgress.delayed}</p>
+                                                <p className="text-2xl font-bold text-amber-400">{goalsProgress?.delayed ?? 0}</p>
                                             </div>
                                             <p className="text-xs text-muted-foreground mt-1">Vertraagd</p>
                                         </div>
                                         <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-center">
                                             <div className="flex items-center justify-center gap-1">
                                                 <Award className="h-4 w-4 text-blue-400" />
-                                                <p className="text-2xl font-bold text-blue-400">{myGoalsProgress.achieved}</p>
+                                                <p className="text-2xl font-bold text-blue-400">{goalsProgress?.achieved ?? 0}</p>
                                             </div>
                                             <p className="text-xs text-muted-foreground mt-1">Behaald</p>
                                         </div>
                                         <div className="p-3 rounded-lg bg-muted/50 border border-border text-center">
-                                            <p className="text-2xl font-bold text-muted-foreground">{myGoalsProgress.notStarted}</p>
+                                            <p className="text-2xl font-bold text-muted-foreground">{goalsProgress?.notStarted ?? 0}</p>
                                             <p className="text-xs text-muted-foreground mt-1">Niet gestart</p>
                                         </div>
                                     </div>
                                     <div className="mt-4 pt-3 border-t border-border">
                                         <div className="flex items-center justify-between text-sm">
                                             <span className="text-muted-foreground">Totaal doelen</span>
-                                            <span className="font-medium text-foreground">{myGoalsProgress.total}</span>
+                                            <span className="font-medium text-foreground">{goalsProgress?.total ?? 0}</span>
                                         </div>
                                     </div>
                                 </CardContent>
@@ -570,25 +562,25 @@ export default function CoordinatorDashboardContent() {
                                     </div>
                                 </CardHeader>
                                 <CardContent className="space-y-3">
-                                    {myIncidents.length === 0 ? (
+                                    {incidents.length === 0 ? (
                                         <div className="text-center py-6">
                                             <CheckCircle2 className="h-8 w-8 text-emerald-400 mx-auto mb-2" />
                                             <p className="text-sm text-muted-foreground">Geen actieve incidenten</p>
                                         </div>
                                     ) : (
-                                        myIncidents.map((incident) => (
+                                        incidents.map((incident) => (
                                             <div
                                                 key={incident.id}
                                                 className={`p-3 rounded-lg border ${incident.status === "under_investigation"
-                                                        ? "border-amber-500/30 bg-amber-500/5"
-                                                        : "border-border bg-muted/30"
+                                                    ? "border-amber-500/30 bg-amber-500/5"
+                                                    : "border-border bg-muted/30"
                                                     }`}
                                             >
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-2">
                                                         <Badge variant="outline" className={`text-xs ${incident.severity === "moderate" ? "border-amber-500/30 text-amber-400" :
-                                                                incident.severity === "severe" ? "border-red-500/30 text-red-400" :
-                                                                    "border-muted text-muted-foreground"
+                                                            incident.severity === "severe" ? "border-red-500/30 text-red-400" :
+                                                                "border-muted text-muted-foreground"
                                                             }`}>
                                                             {incident.type}
                                                         </Badge>
@@ -634,14 +626,14 @@ export default function CoordinatorDashboardContent() {
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-3">
-                                {upcomingReminders.map((reminder) => (
+                                {reminders.map((reminder) => (
                                     <div
                                         key={reminder.id}
                                         className={`p-3 rounded-lg border ${reminder.priority === "high"
-                                                ? "border-red-500/30 bg-red-500/5"
-                                                : reminder.priority === "medium"
-                                                    ? "border-amber-500/30 bg-amber-500/5"
-                                                    : "border-border bg-muted/30"
+                                            ? "border-red-500/30 bg-red-500/5"
+                                            : reminder.priority === "medium"
+                                                ? "border-amber-500/30 bg-amber-500/5"
+                                                : "border-border bg-muted/30"
                                             }`}
                                     >
                                         <div className="flex items-start justify-between">
@@ -650,10 +642,10 @@ export default function CoordinatorDashboardContent() {
                                                 <p className="text-xs text-muted-foreground mt-0.5">{reminder.client}</p>
                                             </div>
                                             <Badge variant="outline" className={`text-xs ${reminder.dueDate === "Vandaag"
-                                                    ? "border-red-500/30 text-red-400"
-                                                    : reminder.dueDate === "Morgen"
-                                                        ? "border-amber-500/30 text-amber-400"
-                                                        : "border-muted text-muted-foreground"
+                                                ? "border-red-500/30 text-red-400"
+                                                : reminder.dueDate === "Morgen"
+                                                    ? "border-amber-500/30 text-amber-400"
+                                                    : "border-muted text-muted-foreground"
                                                 }`}>
                                                 {reminder.dueDate}
                                             </Badge>
@@ -723,10 +715,10 @@ export default function CoordinatorDashboardContent() {
                                         className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors"
                                     >
                                         <div className={`p-1.5 rounded-lg mt-0.5 ${activity.type === "evaluation" ? "bg-purple-500/20" :
-                                                activity.type === "visit" ? "bg-emerald-500/20" :
-                                                    activity.type === "goal" ? "bg-blue-500/20" :
-                                                        activity.type === "incident" ? "bg-red-500/20" :
-                                                            "bg-muted"
+                                            activity.type === "visit" ? "bg-emerald-500/20" :
+                                                activity.type === "goal" ? "bg-blue-500/20" :
+                                                    activity.type === "incident" ? "bg-red-500/20" :
+                                                        "bg-muted"
                                             }`}>
                                             {activity.type === "evaluation" && <ClipboardList className="h-3 w-3 text-purple-400" />}
                                             {activity.type === "visit" && <Home className="h-3 w-3 text-emerald-400" />}

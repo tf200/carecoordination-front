@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { IncidentDialog } from "./_components/IncidentDialog";
+import { ViewIncidentDialog } from "./_components/ViewIncidentDialog";
 import {
   Select,
   SelectContent,
@@ -167,6 +168,7 @@ function IncidentenTab() {
   const [statusFilter, setStatusFilter] = useState<string>("alle");
   const [activeTab, setActiveTab] = useState("alle");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [selectedIncident, setSelectedIncident] = useState<Incident | undefined>();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [incidentToDelete, setIncidentToDelete] = useState<Incident | null>(null);
@@ -728,6 +730,18 @@ function IncidentenTab() {
                               <Button
                                 onClick={() => {
                                   setSelectedIncident(incident);
+                                  setViewDialogOpen(true);
+                                }}
+                                variant="outline"
+                                size="sm"
+                                className="flex-1 lg:flex-none border-blue-500/30 text-blue-400 hover:bg-blue-500/10 hover:text-blue-300"
+                              >
+                                <Eye className="h-3.5 w-3.5 mr-2" />
+                                Details
+                              </Button>
+                              <Button
+                                onClick={() => {
+                                  setSelectedIncident(incident);
                                   setDialogOpen(true);
                                 }}
                                 variant="outline"
@@ -801,6 +815,12 @@ function IncidentenTab() {
           fetchData();
           fetchStats();
         }}
+      />
+
+      <ViewIncidentDialog
+        open={viewDialogOpen}
+        onOpenChange={setViewDialogOpen}
+        incidentId={selectedIncident?.id}
       />
 
       <DeleteConfirmDialog

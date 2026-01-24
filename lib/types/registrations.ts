@@ -9,6 +9,7 @@ export interface Registration {
   firstName: string;
   lastName: string;
   bsn: string;
+  gender: string;
   dateOfBirth: string; // ISO date string from Go time.Time
   refferingOrgId: string | null;
   orgName: string | null;

@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { UitstroomDialog } from "./_components/UitstroomDialog";
+import { ViewDischargeDialog } from "./_components/ViewDischargeDialog";
 import { StartDischargeDialog } from "./_components/StartDischargeDialog";
 import { CompleteDischargeDialog } from "./_components/CompleteDischargeDialog";
 import { exportToExcel, exportToPDF, exportAfsluitrapportToPDF } from "@/utils/pdfExportUtils";
@@ -131,6 +132,7 @@ function UitstroomTab() {
   const [redenFilter, setRedenFilter] = useState<string>("alle");
   const [statusFilter, setStatusFilter] = useState<string>("alle");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [startDischargeDialogOpen, setStartDischargeDialogOpen] = useState(false);
   const [completeDischargeDialogOpen, setCompleteDischargeDialogOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -732,7 +734,10 @@ function UitstroomTab() {
                                 {client.dischargeStatus === "in_progress" ? "Afronden" : "Bewerken"}
                               </Button>
                               <Button
-                                onClick={() => alert(`Details voor ${client.firstName} ${client.lastName}`)}
+                                onClick={() => {
+                                  setSelectedClient(client);
+                                  setViewDialogOpen(true);
+                                }}
                                 variant="outline"
                                 size="sm"
                                 className="flex-1 lg:flex-none bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20 hover:text-emerald-300"
@@ -842,6 +847,12 @@ function UitstroomTab() {
         onSuccess={() => {
           handleRefresh();
         }}
+      />
+
+      <ViewDischargeDialog
+        open={viewDialogOpen}
+        onOpenChange={setViewDialogOpen}
+        client={selectedClient || null}
       />
 
       <StartDischargeDialog

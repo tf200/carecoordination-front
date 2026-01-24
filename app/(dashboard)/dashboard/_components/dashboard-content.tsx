@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   Users,
@@ -24,75 +25,38 @@ import {
   Zap,
   HeartPulse,
   BarChart3,
+  Loader2,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
+import {
+  getOverviewStats,
+  getCriticalAlerts,
+  getPipelineStats,
+  getCareTypeDistribution,
+  getLocationCapacity,
+  getEvaluationStats,
+  getDischargeStats,
+  getTodayAppointments,
+  OverviewStats,
+  CriticalAlert,
+  PipelineStats,
+  CareTypeDistributionItem,
+  LocationCapacityItem,
+  LocationCapacityTotals,
+  EvaluationStats,
+  DischargeStats,
+  TodayAppointment,
+} from "@/lib/services/dashboard";
 
 // ============================================================================
-// STATIC DATA - Replace with API calls later
+// STATIC DATA - For referrers & recent activity (no API available yet)
 // ============================================================================
-
-const overviewStats = {
-  totalActiveClients: 127,
-  waitingListCount: 23,
-  pendingRegistrations: 8,
-  capacityRate: 85,
-  totalCoordinators: 12,
-  openIncidents: 3,
-};
-
-const criticalAlerts = [
-  {
-    id: 1,
-    type: "evaluation",
-    title: "5 evaluaties achterstallig",
-    description: "Vereist onmiddellijke actie",
-    severity: "critical",
-    link: "/evaluaties",
-  },
-  {
-    id: 2,
-    type: "contract",
-    title: "8 contracten verlopen binnen 30 dagen",
-    description: "Herindicatie nodig",
-    severity: "warning",
-    link: "/inzorg",
-  },
-  {
-    id: 3,
-    type: "incident",
-    title: "3 incidenten in onderzoek",
-    description: "2 ernstig, 1 gemiddeld",
-    severity: "warning",
-    link: "/incidenten",
-  },
-];
-
-const pipelineStats = {
-  registrations: 45,
-  intakes: 32,
-  waitingList: 23,
-  inCare: 127,
-  discharged: 89,
-};
-
-const careTypeDistribution = [
-  { type: "Beschermd Wonen", count: 42, percentage: 33, color: "bg-purple-500", icon: Shield },
-  { type: "Semi-zelfstandig", count: 35, percentage: 28, color: "bg-blue-500", icon: Home },
-  { type: "Begeleid Zelfstandig", count: 28, percentage: 22, color: "bg-emerald-500", icon: Users },
-  { type: "Ambulante Zorg", count: 22, percentage: 17, color: "bg-amber-500", icon: Stethoscope },
-];
-
-const locationCapacity = [
-  { name: "Locatie Amsterdam", capacity: 40, occupied: 38, percentage: 95 },
-  { name: "Locatie Rotterdam", capacity: 35, occupied: 28, percentage: 80 },
-  { name: "Locatie Utrecht", capacity: 30, occupied: 25, percentage: 83 },
-  { name: "Locatie Den Haag", capacity: 25, occupied: 20, percentage: 80 },
-];
 
 const topReferrers = [
   { name: "GGZ Noord-Holland", clients: 24, trend: "+3" },
@@ -100,13 +64,6 @@ const topReferrers = [
   { name: "Reclassering Nederland", clients: 15, trend: "+1" },
   { name: "MEE & De Wering", clients: 12, trend: "0" },
   { name: "Leger des Heils", clients: 9, trend: "+1" },
-];
-
-const upcomingAppointments = [
-  { id: 1, type: "evaluation", client: "Jan de Vries", time: "09:00", location: "Amsterdam" },
-  { id: 2, type: "intake", client: "Sophie Bakker", time: "10:30", location: "Rotterdam" },
-  { id: 3, type: "visit", client: "Emma Mulder", time: "14:00", location: "Utrecht" },
-  { id: 4, type: "meeting", client: "Team Overleg", time: "15:30", location: "Kantoor" },
 ];
 
 const recentActivity = [
@@ -117,19 +74,19 @@ const recentActivity = [
   { time: "17 jan", action: "Uitstroom gestart", client: "Hendrik Visser", type: "discharge" },
 ];
 
-const evaluationStats = {
-  completionRate: 78,
-  completed: 45,
-  total: 58,
-  overdue: 5,
-  dueSoon: 8,
+// Care type icon mapping
+const careTypeIcons: Record<string, React.ElementType> = {
+  "Beschermd Wonen": Shield,
+  "Semi-zelfstandig": Home,
+  "Begeleid Zelfstandig": Users,
+  "Ambulante Zorg": Stethoscope,
 };
 
-const dischargeStats = {
-  thisMonth: 7,
-  thisYear: 89,
-  plannedRate: 82,
-  averageDays: 245,
+const careTypeColors: Record<string, string> = {
+  "Beschermd Wonen": "bg-purple-500",
+  "Semi-zelfstandig": "bg-blue-500",
+  "Begeleid Zelfstandig": "bg-emerald-500",
+  "Ambulante Zorg": "bg-amber-500",
 };
 
 // ============================================================================
@@ -137,6 +94,109 @@ const dischargeStats = {
 // ============================================================================
 
 export default function DashboardContent() {
+  // State for API data
+  const [overviewStats, setOverviewStats] = useState<OverviewStats | null>(null);
+  const [criticalAlerts, setCriticalAlerts] = useState<CriticalAlert[]>([]);
+  const [pipelineStats, setPipelineStats] = useState<PipelineStats | null>(null);
+  const [careTypeDistribution, setCareTypeDistribution] = useState<CareTypeDistributionItem[]>([]);
+  const [locationCapacity, setLocationCapacity] = useState<LocationCapacityItem[]>([]);
+  const [locationTotals, setLocationTotals] = useState<LocationCapacityTotals | null>(null);
+  const [evaluationStats, setEvaluationStats] = useState<EvaluationStats | null>(null);
+  const [dischargeStats, setDischargeStats] = useState<DischargeStats | null>(null);
+  const [todayAppointments, setTodayAppointments] = useState<TodayAppointment[]>([]);
+
+  // Loading states
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch all dashboard data on mount
+  useEffect(() => {
+    async function fetchDashboardData() {
+      setIsLoading(true);
+      try {
+        const [
+          overviewData,
+          alertsData,
+          pipelineData,
+          careTypeData,
+          locationData,
+          evalData,
+          dischargeData,
+          appointmentsData,
+        ] = await Promise.all([
+          getOverviewStats(),
+          getCriticalAlerts(),
+          getPipelineStats(),
+          getCareTypeDistribution(),
+          getLocationCapacity(4, 'occupancy_desc'),
+          getEvaluationStats(),
+          getDischargeStats(),
+          getTodayAppointments(),
+        ]);
+
+        setOverviewStats(overviewData);
+        setCriticalAlerts(alertsData.alerts);
+        setPipelineStats(pipelineData);
+        setCareTypeDistribution(careTypeData.distribution);
+        setLocationCapacity(locationData.locations);
+        setLocationTotals(locationData.totals);
+        setEvaluationStats(evalData);
+        setDischargeStats(dischargeData);
+        setTodayAppointments(appointmentsData.appointments);
+      } catch (error) {
+        console.error("Failed to fetch dashboard data:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchDashboardData();
+  }, []);
+
+  // Show loading skeleton
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        {/* Header Skeleton */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <Skeleton className="h-9 w-48" />
+            <Skeleton className="h-5 w-72 mt-2" />
+          </div>
+        </div>
+
+        {/* Stats Grid Skeleton */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {[...Array(6)].map((_, i) => (
+            <Card key={i} className="bg-card border-border">
+              <CardContent className="p-4">
+                <Skeleton className="h-4 w-20 mb-2" />
+                <Skeleton className="h-8 w-12" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Main Content Skeleton */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            <Card className="bg-card border-border">
+              <CardContent className="p-6">
+                <Skeleton className="h-24 w-full" />
+              </CardContent>
+            </Card>
+          </div>
+          <div className="space-y-6">
+            <Card className="bg-card border-border">
+              <CardContent className="p-6">
+                <Skeleton className="h-48 w-full" />
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -216,7 +276,7 @@ export default function DashboardContent() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-muted-foreground">Actieve Cliënten</p>
-                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats.totalActiveClients}</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats?.totalActiveClients ?? 0}</p>
               </div>
               <div className="p-2 rounded-lg bg-blue-500/20">
                 <Users className="h-4 w-4 text-blue-400" />
@@ -230,7 +290,7 @@ export default function DashboardContent() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-muted-foreground">Wachtlijst</p>
-                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats.waitingListCount}</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats?.waitingListCount ?? 0}</p>
               </div>
               <div className="p-2 rounded-lg bg-amber-500/20">
                 <Clock className="h-4 w-4 text-amber-400" />
@@ -244,7 +304,7 @@ export default function DashboardContent() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-muted-foreground">Nieuwe Aanmeldingen</p>
-                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats.pendingRegistrations}</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats?.pendingRegistrations ?? 0}</p>
               </div>
               <div className="p-2 rounded-lg bg-green-500/20">
                 <UserPlus className="h-4 w-4 text-green-400" />
@@ -258,7 +318,7 @@ export default function DashboardContent() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-muted-foreground">Bezettingsgraad</p>
-                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats.capacityRate}%</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{locationTotals?.overallPercentage ?? 0}%</p>
               </div>
               <div className="p-2 rounded-lg bg-purple-500/20">
                 <Building2 className="h-4 w-4 text-purple-400" />
@@ -272,7 +332,7 @@ export default function DashboardContent() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-muted-foreground">Coördinatoren</p>
-                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats.totalCoordinators}</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats?.totalCoordinators ?? 0}</p>
               </div>
               <div className="p-2 rounded-lg bg-cyan-500/20">
                 <HeartPulse className="h-4 w-4 text-cyan-400" />
@@ -286,7 +346,7 @@ export default function DashboardContent() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-muted-foreground">Open Incidenten</p>
-                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats.openIncidents}</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{overviewStats?.openIncidents ?? 0}</p>
               </div>
               <div className="p-2 rounded-lg bg-red-500/20">
                 <AlertCircle className="h-4 w-4 text-red-400" />
@@ -319,11 +379,11 @@ export default function DashboardContent() {
               <CardContent>
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   {[
-                    { label: "Aanmeldingen", value: pipelineStats.registrations, color: "bg-blue-500", link: "/aanmeldingen" },
-                    { label: "Intakes", value: pipelineStats.intakes, color: "bg-cyan-500", link: "/intakes" },
-                    { label: "Wachtlijst", value: pipelineStats.waitingList, color: "bg-amber-500", link: "/wachtlijst" },
-                    { label: "In Zorg", value: pipelineStats.inCare, color: "bg-emerald-500", link: "/inzorg" },
-                    { label: "Uitstroom", value: pipelineStats.discharged, color: "bg-purple-500", link: "/uitstroom" },
+                    { label: "Aanmeldingen", value: pipelineStats?.registrations ?? 0, color: "bg-blue-500", link: "/aanmeldingen" },
+                    { label: "Intakes", value: pipelineStats?.intakes ?? 0, color: "bg-cyan-500", link: "/intakes" },
+                    { label: "Wachtlijst", value: pipelineStats?.waitingList ?? 0, color: "bg-amber-500", link: "/wachtlijst" },
+                    { label: "In Zorg", value: pipelineStats?.inCare ?? 0, color: "bg-emerald-500", link: "/inzorg" },
+                    { label: "Uitstroom", value: pipelineStats?.discharged ?? 0, color: "bg-purple-500", link: "/uitstroom" },
                   ].map((stage, index, arr) => (
                     <div key={stage.label} className="flex items-center gap-2">
                       <Link href={stage.link}>
@@ -361,13 +421,13 @@ export default function DashboardContent() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {careTypeDistribution.map((type) => {
-                    const Icon = type.icon;
+                    const Icon = careTypeIcons[type.label] || careTypeIcons[type.careType] || Users;
                     return (
-                      <div key={type.type} className="space-y-2">
+                      <div key={type.careType} className="space-y-2">
                         <div className="flex items-center justify-between text-sm">
                           <div className="flex items-center gap-2">
                             <Icon className="h-4 w-4 text-muted-foreground" />
-                            <span className="text-foreground">{type.type}</span>
+                            <span className="text-foreground">{type.label || type.careType}</span>
                           </div>
                           <span className="font-semibold text-foreground">{type.count}</span>
                         </div>
@@ -412,26 +472,26 @@ export default function DashboardContent() {
                           stroke="currentColor"
                           strokeWidth="12"
                           fill="none"
-                          strokeDasharray={`${evaluationStats.completionRate * 3.52} 352`}
+                          strokeDasharray={`${(evaluationStats?.completionRate ?? 0) * 3.52} 352`}
                           className="text-emerald-500"
                         />
                       </svg>
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-3xl font-bold text-foreground">{evaluationStats.completionRate}%</span>
+                        <span className="text-3xl font-bold text-foreground">{evaluationStats?.completionRate ?? 0}%</span>
                       </div>
                     </div>
                   </div>
                   <div className="grid grid-cols-3 gap-3 text-center">
                     <div className="p-2 rounded-lg bg-emerald-500/10">
-                      <p className="text-lg font-bold text-emerald-400">{evaluationStats.completed}</p>
+                      <p className="text-lg font-bold text-emerald-400">{evaluationStats?.completed ?? 0}</p>
                       <p className="text-xs text-muted-foreground">Voltooid</p>
                     </div>
                     <div className="p-2 rounded-lg bg-amber-500/10">
-                      <p className="text-lg font-bold text-amber-400">{evaluationStats.dueSoon}</p>
+                      <p className="text-lg font-bold text-amber-400">{evaluationStats?.dueSoon ?? 0}</p>
                       <p className="text-xs text-muted-foreground">Binnenkort</p>
                     </div>
                     <div className="p-2 rounded-lg bg-red-500/10">
-                      <p className="text-lg font-bold text-red-400">{evaluationStats.overdue}</p>
+                      <p className="text-lg font-bold text-red-400">{evaluationStats?.overdue ?? 0}</p>
                       <p className="text-xs text-muted-foreground">Achterstallig</p>
                     </div>
                   </div>
@@ -488,10 +548,10 @@ export default function DashboardContent() {
                       <Progress
                         value={location.percentage}
                         className={`h-2 ${location.percentage >= 90
-                            ? "[&>div]:bg-red-500"
-                            : location.percentage >= 75
-                              ? "[&>div]:bg-amber-500"
-                              : "[&>div]:bg-green-500"
+                          ? "[&>div]:bg-red-500"
+                          : location.percentage >= 75
+                            ? "[&>div]:bg-amber-500"
+                            : "[&>div]:bg-green-500"
                           }`}
                       />
                       <p className="text-xs text-muted-foreground mt-2">
@@ -520,19 +580,19 @@ export default function DashboardContent() {
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div className="text-center p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                    <p className="text-2xl font-bold text-blue-400">{dischargeStats.thisMonth}</p>
+                    <p className="text-2xl font-bold text-blue-400">{dischargeStats?.thisMonth ?? 0}</p>
                     <p className="text-xs text-muted-foreground mt-1">Deze maand</p>
                   </div>
                   <div className="text-center p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
-                    <p className="text-2xl font-bold text-purple-400">{dischargeStats.thisYear}</p>
+                    <p className="text-2xl font-bold text-purple-400">{dischargeStats?.thisYear ?? 0}</p>
                     <p className="text-xs text-muted-foreground mt-1">Dit jaar</p>
                   </div>
                   <div className="text-center p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                    <p className="text-2xl font-bold text-emerald-400">{dischargeStats.plannedRate}%</p>
+                    <p className="text-2xl font-bold text-emerald-400">{dischargeStats?.plannedRate ?? 0}%</p>
                     <p className="text-xs text-muted-foreground mt-1">Volgens plan</p>
                   </div>
                   <div className="text-center p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                    <p className="text-2xl font-bold text-amber-400">{dischargeStats.averageDays}</p>
+                    <p className="text-2xl font-bold text-amber-400">{dischargeStats?.averageDaysInCare ?? 0}</p>
                     <p className="text-xs text-muted-foreground mt-1">Gem. zorgdagen</p>
                   </div>
                 </div>
@@ -565,31 +625,36 @@ export default function DashboardContent() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
-                {upcomingAppointments.map((apt) => (
-                  <div
-                    key={apt.id}
-                    className="flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors"
-                  >
-                    <div className={`p-2 rounded-lg ${apt.type === "evaluation" ? "bg-purple-500/20" :
+                {todayAppointments.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-4">Geen afspraken vandaag</p>
+                ) : (
+                  todayAppointments.map((apt) => (
+                    <div
+                      key={apt.id}
+                      className="flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors"
+                    >
+                      <div className={`p-2 rounded-lg ${apt.type === "evaluation" ? "bg-purple-500/20" :
                         apt.type === "intake" ? "bg-blue-500/20" :
                           apt.type === "visit" ? "bg-emerald-500/20" :
                             "bg-amber-500/20"
-                      }`}>
-                      {apt.type === "evaluation" && <ClipboardList className="h-4 w-4 text-purple-400" />}
-                      {apt.type === "intake" && <UserPlus className="h-4 w-4 text-blue-400" />}
-                      {apt.type === "visit" && <Home className="h-4 w-4 text-emerald-400" />}
-                      {apt.type === "meeting" && <Users className="h-4 w-4 text-amber-400" />}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-foreground text-sm truncate">{apt.client}</p>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <span>{apt.time}</span>
-                        <span>•</span>
-                        <span className="truncate">{apt.location}</span>
+                        }`}>
+                        {apt.type === "evaluation" && <ClipboardList className="h-4 w-4 text-purple-400" />}
+                        {apt.type === "intake" && <UserPlus className="h-4 w-4 text-blue-400" />}
+                        {apt.type === "visit" && <Home className="h-4 w-4 text-emerald-400" />}
+                        {apt.type === "meeting" && <Users className="h-4 w-4 text-amber-400" />}
+                        {!["evaluation", "intake", "visit", "meeting"].includes(apt.type) && <Calendar className="h-4 w-4 text-primary" />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-foreground text-sm truncate">{apt.title || apt.clientName}</p>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span>{apt.startTime}</span>
+                          <span>•</span>
+                          <span className="truncate">{apt.locationName}</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </CardContent>
             </Card>
           </motion.div>
@@ -663,10 +728,10 @@ export default function DashboardContent() {
                     className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors"
                   >
                     <div className={`p-1.5 rounded-lg mt-0.5 ${activity.type === "registration" ? "bg-blue-500/20" :
-                        activity.type === "intake" ? "bg-cyan-500/20" :
-                          activity.type === "evaluation" ? "bg-purple-500/20" :
-                            activity.type === "care" ? "bg-emerald-500/20" :
-                              "bg-amber-500/20"
+                      activity.type === "intake" ? "bg-cyan-500/20" :
+                        activity.type === "evaluation" ? "bg-purple-500/20" :
+                          activity.type === "care" ? "bg-emerald-500/20" :
+                            "bg-amber-500/20"
                       }`}>
                       {activity.type === "registration" && <UserPlus className="h-3 w-3 text-blue-400" />}
                       {activity.type === "intake" && <ClipboardList className="h-3 w-3 text-cyan-400" />}

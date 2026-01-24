@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { ReferringOrgDialog } from "./_components/ReferringOrgDialog";
+import { ViewReferringOrgDialog } from "./_components/ViewReferringOrgDialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,7 @@ function HoofdaanbiedersTab() {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [selectedHoofdaanbieder, setSelectedHoofdaanbieder] = useState<ReferringOrganization | undefined>();
 
   // Data state
@@ -450,7 +452,10 @@ function HoofdaanbiedersTab() {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => alert(`Details voor ${org.name}`)}
+                              onClick={() => {
+                                setSelectedHoofdaanbieder(org);
+                                setViewDialogOpen(true);
+                              }}
                               className="border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300"
                             >
                               <Eye className="h-3.5 w-3.5 mr-1" />
@@ -550,6 +555,12 @@ function HoofdaanbiedersTab() {
           fetchData();
           fetchStats();
         }}
+      />
+
+      <ViewReferringOrgDialog
+        open={viewDialogOpen}
+        onOpenChange={setViewDialogOpen}
+        organization={selectedHoofdaanbieder}
       />
     </div>
   );

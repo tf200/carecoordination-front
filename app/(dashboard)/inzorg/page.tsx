@@ -65,6 +65,7 @@ import {
   InCareStats,
 } from "./types";
 import { getInCareClients, getInCareStats } from "@/lib/services/in-care";
+import { ViewInCareDialog } from "./_components/view-in-care-dialog";
 
 // Icon mapping for care types
 const careTypeIcons: Record<CareType, typeof Shield> = {
@@ -98,6 +99,10 @@ function InZorgPage() {
   // Filter state
   const [searchQuery, setSearchQuery] = useState("");
   const [careTypeFilter, setCareTypeFilter] = useState<string>("all");
+
+  // Dialog state
+  const [viewDetailsOpen, setViewDetailsOpen] = useState(false);
+  const [selectedClient, setSelectedClient] = useState<InCareClient | null>(null);
 
   // Fetch clients from API
   const fetchClients = useCallback(async () => {
@@ -260,7 +265,8 @@ function InZorgPage() {
   };
 
   const handleViewDetails = (client: InCareClient) => {
-    alert(`Details voor ${getFullName(client)}`);
+    setSelectedClient(client);
+    setViewDetailsOpen(true);
   };
 
   return (
@@ -705,6 +711,11 @@ function InZorgPage() {
           itemLabel="cliënten"
         />
       )}
+      <ViewInCareDialog
+        open={viewDetailsOpen}
+        onOpenChange={setViewDetailsOpen}
+        client={selectedClient}
+      />
     </div>
   );
 }

@@ -47,6 +47,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { AanmeldingDialog } from "./_components/aanmelding-dialog";
+import { ViewAanmeldingDialog } from "./_components/view-aanmelding-dialog";
 import { getRegistrations, deleteRegistration, getRegistrationStats } from "@/lib/services/registrations";
 import { Registration, RegistrationStatus, RegistrationStats } from "@/lib/types/registrations";
 import { EmptyState, LoadingState, ErrorState } from "@/components/ui/list-states";
@@ -130,7 +131,9 @@ function AanmeldingenPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("alle");
   const [intakeFilter, setIntakeFilter] = useState<IntakeFilter>("alle");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [selectedAanmelding, setSelectedAanmelding] = useState<Registration | undefined>();
+  const [selectedViewAanmelding, setSelectedViewAanmelding] = useState<Registration | null>(null);
   const [deleteConfirmRegistration, setDeleteConfirmRegistration] = useState<Registration | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -250,6 +253,11 @@ function AanmeldingenPage() {
   const handleAdd = () => {
     setSelectedAanmelding(undefined);
     setDialogOpen(true);
+  };
+
+  const handleView = (aanmelding: Registration) => {
+    setSelectedViewAanmelding(aanmelding);
+    setViewDialogOpen(true);
   };
 
   const handleEdit = (aanmelding: Registration) => {
@@ -681,6 +689,7 @@ function AanmeldingenPage() {
                                   variant="outline"
                                   size="sm"
                                   className="flex-1 lg:flex-none border-blue-500/30 text-blue-400 hover:bg-blue-500/10 hover:text-blue-300"
+                                  onClick={() => handleView(aanmelding)}
                                 >
                                   <Eye className="h-3.5 w-3.5 mr-2" />
                                   Bekijken
@@ -735,6 +744,12 @@ function AanmeldingenPage() {
         onOpenChange={setDialogOpen}
         aanmelding={selectedAanmelding}
         onSuccess={fetchRegistrations}
+      />
+
+      <ViewAanmeldingDialog
+        open={viewDialogOpen}
+        onOpenChange={setViewDialogOpen}
+        aanmelding={selectedViewAanmelding}
       />
 
       {/* Delete Confirmation Dialog */}

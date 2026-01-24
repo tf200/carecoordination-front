@@ -74,7 +74,7 @@ export function TransferDetailsDialog({
         switch (status?.toLowerCase()) {
             case "pending":
                 return (
-                    <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30">
+                    <Badge className="bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-500/30">
                         <Clock className="h-3.5 w-3.5 mr-1" />
                         In afwachting
                     </Badge>
@@ -82,7 +82,7 @@ export function TransferDetailsDialog({
             case "completed":
             case "confirmed":
                 return (
-                    <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
+                    <Badge className="bg-green-100 text-green-700 border-green-200 dark:bg-green-500/20 dark:text-green-400 dark:border-green-500/30">
                         <CheckCircle className="h-3.5 w-3.5 mr-1" />
                         Voltooid
                     </Badge>
@@ -90,14 +90,14 @@ export function TransferDetailsDialog({
             case "rejected":
             case "refused":
                 return (
-                    <Badge className="bg-red-500/20 text-red-400 border-red-500/30">
+                    <Badge className="bg-red-100 text-red-700 border-red-200 dark:bg-red-500/20 dark:text-red-400 dark:border-red-500/30">
                         <XCircle className="h-3.5 w-3.5 mr-1" />
                         Geweigerd
                     </Badge>
                 );
             default:
                 return (
-                    <Badge className="bg-slate-500/20 text-slate-400 border-slate-500/30">
+                    <Badge className="bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-500/20 dark:text-slate-400 dark:border-slate-500/30">
                         {status || "Onbekend"}
                     </Badge>
                 );
@@ -106,16 +106,16 @@ export function TransferDetailsDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800">
+            <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-background border-border">
                 {isLoading ? (
                     <div className="flex flex-col items-center justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-blue-400" />
-                        <p className="mt-4 text-slate-400">Details ophalen...</p>
+                        <Loader2 className="h-8 w-8 animate-spin text-blue-600 dark:text-blue-400" />
+                        <p className="mt-4 text-muted-foreground">Details ophalen...</p>
                     </div>
                 ) : error ? (
                     <div className="flex flex-col items-center justify-center py-12">
-                        <AlertCircle className="h-8 w-8 text-red-400" />
-                        <p className="mt-4 text-red-400">{error}</p>
+                        <AlertCircle className="h-8 w-8 text-red-600 dark:text-red-400" />
+                        <p className="mt-4 text-red-600 dark:text-red-400">{error}</p>
                     </div>
                 ) : transfer ? (
                     <motion.div
@@ -125,12 +125,12 @@ export function TransferDetailsDialog({
                     >
                         <DialogHeader className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+                                <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-blue-600 dark:from-white dark:to-blue-200 bg-clip-text text-transparent">
                                     Doorstroom Details
                                 </DialogTitle>
                                 {getStatusBadge(transfer.status)}
                             </div>
-                            <DialogDescription className="text-slate-400">
+                            <DialogDescription className="text-muted-foreground">
                                 Details van de locatieoverdracht voor {getClientFullName(transfer)}
                             </DialogDescription>
                         </DialogHeader>
@@ -139,30 +139,30 @@ export function TransferDetailsDialog({
                             {/* Client Info */}
                             <div className="space-y-3">
                                 <div className="flex items-center gap-2">
-                                    <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/20 to-pink-500/20">
-                                        <User className="h-5 w-5 text-purple-400" />
+                                    <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/10 to-pink-500/10 dark:from-purple-500/20 dark:to-pink-500/20">
+                                        <User className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                                     </div>
-                                    <h3 className="text-lg font-semibold text-white">Cliënt Informatie</h3>
+                                    <h3 className="text-lg font-semibold text-foreground">Cliënt Informatie</h3>
                                 </div>
-                                <div className="p-4 bg-slate-800/30 rounded-lg border border-slate-700">
-                                    <p className="text-xl font-semibold text-white">{getClientFullName(transfer)}</p>
-                                    <p className="text-sm text-slate-400 mt-1">Client ID: {transfer.clientId}</p>
+                                <div className="p-4 bg-muted/50 dark:bg-slate-800/30 rounded-lg border border-border dark:border-slate-700">
+                                    <p className="text-xl font-semibold text-foreground">{getClientFullName(transfer)}</p>
+                                    <p className="text-sm text-muted-foreground mt-1">Client ID: {transfer.clientId}</p>
                                 </div>
                             </div>
 
-                            <Separator className="bg-slate-800" />
+                            <Separator className="bg-border" />
 
                             {/* Transfer Date */}
                             <div className="space-y-3">
                                 <div className="flex items-center gap-2">
-                                    <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
-                                        <Calendar className="h-5 w-5 text-blue-400" />
+                                    <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500/10 to-cyan-500/10 dark:from-blue-500/20 dark:to-cyan-500/20">
+                                        <Calendar className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                                     </div>
-                                    <h3 className="text-lg font-semibold text-white">Transfer Datum</h3>
+                                    <h3 className="text-lg font-semibold text-foreground">Transfer Datum</h3>
                                 </div>
-                                <div className="p-4 bg-slate-800/30 rounded-lg border border-slate-700">
-                                    <p className="text-lg font-medium text-white">{formatDate(transfer.transferDate)}</p>
-                                    <p className="text-sm text-slate-400 mt-1">
+                                <div className="p-4 bg-muted/50 dark:bg-slate-800/30 rounded-lg border border-border dark:border-slate-700">
+                                    <p className="text-lg font-medium text-foreground">{formatDate(transfer.transferDate)}</p>
+                                    <p className="text-sm text-muted-foreground mt-1">
                                         {getDaysUntilTransfer(transfer.transferDate) < 0
                                             ? `${Math.abs(getDaysUntilTransfer(transfer.transferDate))} dagen geleden`
                                             : getDaysUntilTransfer(transfer.transferDate) === 0
@@ -172,23 +172,23 @@ export function TransferDetailsDialog({
                                 </div>
                             </div>
 
-                            <Separator className="bg-slate-800" />
+                            <Separator className="bg-border" />
 
                             {/* Location Transfer */}
                             <div className="space-y-3">
                                 <div className="flex items-center gap-2">
-                                    <div className="p-2 rounded-lg bg-gradient-to-r from-green-500/20 to-emerald-500/20">
-                                        <MapPin className="h-5 w-5 text-green-400" />
+                                    <div className="p-2 rounded-lg bg-gradient-to-r from-green-500/10 to-emerald-500/10 dark:from-green-500/20 dark:to-emerald-500/20">
+                                        <MapPin className="h-5 w-5 text-green-600 dark:text-green-400" />
                                     </div>
-                                    <h3 className="text-lg font-semibold text-white">Locatie Overdracht</h3>
+                                    <h3 className="text-lg font-semibold text-foreground">Locatie Overdracht</h3>
                                 </div>
-                                <div className="p-4 bg-slate-800/30 rounded-lg border border-slate-700">
+                                <div className="p-4 bg-muted/50 dark:bg-slate-800/30 rounded-lg border border-border dark:border-slate-700">
                                     <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                                         {/* From */}
                                         <div className="flex-1 text-center space-y-2">
-                                            <p className="text-sm text-slate-400">Van</p>
-                                            <p className="text-lg font-semibold text-white">{transfer.fromLocationName}</p>
-                                            <p className="text-sm text-slate-400">
+                                            <p className="text-sm text-muted-foreground">Van</p>
+                                            <p className="text-lg font-semibold text-foreground">{transfer.fromLocationName}</p>
+                                            <p className="text-sm text-muted-foreground">
                                                 Coördinator: {getCurrentCoordinatorFullName(transfer)}
                                             </p>
                                         </div>
@@ -197,15 +197,15 @@ export function TransferDetailsDialog({
                                             animate={{ x: [0, 5, 0] }}
                                             transition={{ repeat: Infinity, duration: 2 }}
                                         >
-                                            <div className="p-2 rounded-full bg-gradient-to-r from-blue-500/20 to-cyan-500/20">
-                                                <ArrowRight className="w-6 h-6 text-blue-400" />
+                                            <div className="p-2 rounded-full bg-gradient-to-r from-blue-500/10 to-cyan-500/10 dark:from-blue-500/20 dark:to-cyan-500/20">
+                                                <ArrowRight className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                                             </div>
                                         </motion.div>
                                         {/* To */}
                                         <div className="flex-1 text-center space-y-2">
-                                            <p className="text-sm text-slate-400">Naar</p>
-                                            <p className="text-lg font-semibold text-white">{transfer.toLocationName}</p>
-                                            <p className="text-sm text-slate-400">
+                                            <p className="text-sm text-muted-foreground">Naar</p>
+                                            <p className="text-lg font-semibold text-foreground">{transfer.toLocationName}</p>
+                                            <p className="text-sm text-muted-foreground">
                                                 Coördinator: {getNewCoordinatorFullName(transfer)}
                                             </p>
                                         </div>
@@ -216,16 +216,16 @@ export function TransferDetailsDialog({
                             {/* Reason */}
                             {transfer.reason && (
                                 <>
-                                    <Separator className="bg-slate-800" />
+                                    <Separator className="bg-border" />
                                     <div className="space-y-3">
                                         <div className="flex items-center gap-2">
-                                            <div className="p-2 rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20">
-                                                <FileText className="h-5 w-5 text-amber-400" />
+                                            <div className="p-2 rounded-lg bg-gradient-to-r from-amber-500/10 to-orange-500/10 dark:from-amber-500/20 dark:to-orange-500/20">
+                                                <FileText className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                                             </div>
-                                            <h3 className="text-lg font-semibold text-white">Reden van Doorstroom</h3>
+                                            <h3 className="text-lg font-semibold text-foreground">Reden van Doorstroom</h3>
                                         </div>
-                                        <div className="p-4 bg-slate-800/30 rounded-lg border border-slate-700">
-                                            <p className="text-slate-300 leading-relaxed">{transfer.reason}</p>
+                                        <div className="p-4 bg-muted/50 dark:bg-slate-800/30 rounded-lg border border-border dark:border-slate-700">
+                                            <p className="text-foreground/80 dark:text-slate-300 leading-relaxed">{transfer.reason}</p>
                                         </div>
                                     </div>
                                 </>
@@ -234,16 +234,16 @@ export function TransferDetailsDialog({
                             {/* Rejection Reason */}
                             {transfer.rejectionReason && (
                                 <>
-                                    <Separator className="bg-slate-800" />
+                                    <Separator className="bg-border" />
                                     <div className="space-y-3">
                                         <div className="flex items-center gap-2">
-                                            <div className="p-2 rounded-lg bg-gradient-to-r from-red-500/20 to-rose-500/20">
-                                                <XCircle className="h-5 w-5 text-red-400" />
+                                            <div className="p-2 rounded-lg bg-gradient-to-r from-red-500/10 to-rose-500/10 dark:from-red-500/20 dark:to-rose-500/20">
+                                                <XCircle className="h-5 w-5 text-red-600 dark:text-red-400" />
                                             </div>
-                                            <h3 className="text-lg font-semibold text-white">Reden van Weigering</h3>
+                                            <h3 className="text-lg font-semibold text-foreground">Reden van Weigering</h3>
                                         </div>
-                                        <div className="p-4 bg-red-500/10 rounded-lg border border-red-500/30">
-                                            <p className="text-red-300 leading-relaxed">{transfer.rejectionReason}</p>
+                                        <div className="p-4 bg-red-50 dark:bg-red-500/10 rounded-lg border border-red-200 dark:border-red-500/30">
+                                            <p className="text-red-800 dark:text-red-300 leading-relaxed">{transfer.rejectionReason}</p>
                                         </div>
                                     </div>
                                 </>

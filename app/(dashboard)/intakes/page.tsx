@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/select";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { IntakeDialog } from "./_components/intake-dialog";
+import { ViewIntakeDialog } from "./_components/view-intake-dialog";
 import { MoveToWaitingListDialog } from "./_components/move-to-waiting-list-dialog";
 import { LoadingState, ErrorState, EmptyState } from "@/components/ui/list-states";
 import { PaginationFooter } from "@/components/ui/pagination-footer";
@@ -115,7 +116,9 @@ function IntakesPage() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("alle");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [selectedIntake, setSelectedIntake] = useState<Intake | undefined>();
+  const [selectedViewIntake, setSelectedViewIntake] = useState<Intake | null>(null);
   const [waitingListDialogOpen, setWaitingListDialogOpen] = useState(false);
   const [intakeForWaitingList, setIntakeForWaitingList] = useState<Intake | null>(null);
 
@@ -217,6 +220,11 @@ function IntakesPage() {
   const handleAdd = () => {
     setSelectedIntake(undefined);
     setDialogOpen(true);
+  };
+
+  const handleView = (intake: Intake) => {
+    setSelectedViewIntake(intake);
+    setViewDialogOpen(true);
   };
 
   const handleEdit = (intake: Intake) => {
@@ -547,6 +555,7 @@ function IntakesPage() {
                                   variant="outline"
                                   size="sm"
                                   className="flex-1 lg:flex-none border-blue-500/30 text-blue-400 hover:bg-blue-500/10 hover:text-blue-300"
+                                  onClick={() => handleView(intake)}
                                 >
                                   <Eye className="h-3.5 w-3.5 mr-2" />
                                   Details
@@ -601,6 +610,12 @@ function IntakesPage() {
         onOpenChange={setDialogOpen}
         intake={selectedIntake}
         onSuccess={fetchIntakes}
+      />
+
+      <ViewIntakeDialog
+        open={viewDialogOpen}
+        onOpenChange={setViewDialogOpen}
+        intake={selectedViewIntake}
       />
 
       {/* Move to Waiting List Dialog */}

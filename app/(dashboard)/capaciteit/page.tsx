@@ -36,6 +36,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { CreateLocationDialog, NewLocationData } from "./_components/create-location-dialog";
 import { EditLocationDialog } from "./_components/edit-location-dialog";
+import { ViewLocationDialog } from "./_components/ViewLocationDialog";
 import { Location, CapacityStats } from "@/lib/types/locations";
 import { getLocations, createLocation, updateLocation, deleteLocation, getCapacityStats } from "@/lib/services/locations";
 import { PaginationFooter } from "@/components/ui/pagination-footer";
@@ -60,6 +61,7 @@ function CapaciteitPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
   const [newLocation, setNewLocation] = useState<NewLocationData>({
@@ -496,6 +498,10 @@ function CapaciteitPage() {
                             <Button
                               variant="outline"
                               size="sm"
+                              onClick={() => {
+                                setSelectedLocation(location);
+                                setViewDialogOpen(true);
+                              }}
                               className="flex-1 lg:flex-none border-border hover:bg-accent hover:text-foreground text-foreground"
                             >
                               <Eye className="h-3.5 w-3.5 mr-2" />
@@ -532,10 +538,10 @@ function CapaciteitPage() {
             itemLabel="locaties"
           />
         )}
-      </div >
+      </div>
 
       {/* Create Location Dialog */}
-      < CreateLocationDialog
+      <CreateLocationDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         newLocation={newLocation}
@@ -544,7 +550,7 @@ function CapaciteitPage() {
       />
 
       {/* Edit Location Dialog */}
-      < EditLocationDialog
+      <EditLocationDialog
         open={editDialogOpen}
         onOpenChange={setEditDialogOpen}
         location={selectedLocation}
@@ -553,10 +559,16 @@ function CapaciteitPage() {
         isSaving={isSaving}
       />
 
+      {/* View Location Dialog */}
+      <ViewLocationDialog
+        open={viewDialogOpen}
+        onOpenChange={setViewDialogOpen}
+        location={selectedLocation}
+      />
+
       {/* Delete Confirmation Dialog */}
-      < Dialog
-        open={!!deleteConfirmLocation
-        }
+      <Dialog
+        open={!!deleteConfirmLocation}
         onOpenChange={() => setDeleteConfirmLocation(null)}
       >
         <DialogContent className="bg-card border-border">
@@ -586,10 +598,9 @@ function CapaciteitPage() {
             </Button>
           </DialogFooter>
         </DialogContent>
-      </Dialog >
+      </Dialog>
     </>
   );
-
 }
 
 export default withAuth(CapaciteitPage);
