@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/auth/use-auth";
 import {
   LayoutDashboard,
   Users,
@@ -44,6 +45,7 @@ import {
 
 const navItems = [
   // { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard", badge: null },
+  { icon: Home, label: "Dashboard", href: "/dashboard", badge: null },
   { icon: Calendar, label: "Agenda", href: "/agenda", badge: null },
   { icon: Home, label: "Aanmeldingen", href: "/aanmeldingen", badge: "3" },
   { icon: FileText, label: "Intake", href: "/intakes", badge: null },
@@ -68,6 +70,17 @@ export default function Sidebar() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeItem, setActiveItem] = useState("/dashboard");
   const pathname = usePathname();
+  const router = useRouter();
+  const { logout } = useAuth({ autoFetch: false });
+
+  const handleLogout = async () => {
+    try {
+      await logout({ displayProgress: true, displaySuccess: true });
+      router.push("/login"); // Redirect to login page after logout
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
 
   return (
     <motion.aside
@@ -242,6 +255,7 @@ export default function Sidebar() {
             variant="ghost"
             className={`w-full justify-start text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 ${isCollapsed ? "px-2" : "px-3"
               }`}
+            onClick={handleLogout}
           >
             <LogOut className="h-4 w-4" />
             {!isCollapsed && <span className="ml-3 text-sm">Logout</span>}

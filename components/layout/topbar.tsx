@@ -9,6 +9,8 @@ import { Notification } from "@/lib/types/notifications";
 import { useWebSocket } from "@/lib/hooks/use-websocket";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "next-themes";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/auth/use-auth";
 import {
   Bell,
   Search,
@@ -43,6 +45,17 @@ export default function Topbar() {
   const [notificationsList, setNotificationsList] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const { lastMessage } = useWebSocket();
+  const router = useRouter();
+  const { logout } = useAuth({ autoFetch: false });
+
+  const handleLogout = async () => {
+    try {
+      await logout({ displayProgress: true, displaySuccess: true });
+      router.push("/login");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
 
   // Prevent hydration mismatch
   useEffect(() => {
@@ -317,11 +330,12 @@ export default function Topbar() {
               <span>Support</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-border" />
-            <motion.div whileHover={{ scale: 1.02 }}>
-              <DropdownMenuItem className="text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 cursor-pointer">
-                <span>Log out</span>
-              </DropdownMenuItem>
-            </motion.div>
+            <DropdownMenuItem
+              className="text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 cursor-pointer"
+              onClick={handleLogout}
+            >
+              <span>Log out</span>
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
