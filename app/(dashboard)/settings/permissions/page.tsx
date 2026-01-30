@@ -21,6 +21,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip";
+import withAuth from "@/common/hocs/with-auth";
 
 // ============ MOCK DATA ============
 interface Permission {
@@ -191,7 +192,7 @@ const permissionCategories: PermissionCategory[] = [
 ];
 
 // ============ COMPONENT ============
-export default function PermissionsPage() {
+function PermissionsPage() {
     const [searchQuery, setSearchQuery] = useState("");
 
     // Filter permissions based on search
@@ -358,3 +359,4 @@ export default function PermissionsPage() {
         </div>
     );
 }
+export default withAuth(PermissionsPage);

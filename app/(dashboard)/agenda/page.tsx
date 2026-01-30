@@ -91,6 +91,7 @@ import { CreateEventDialog } from "./_components/CreateEventDialog";
 import { useSnackbar } from "notistack";
 import { getEmployees } from "@/lib/services/employees";
 import { getInCareClients } from "@/lib/services/in-care";
+import withAuth from "@/common/hocs/with-auth";
 
 // ===========================================
 // Types
@@ -1736,7 +1737,7 @@ function AgendaContent() {
     );
 }
 
-export default function AgendaPage() {
+function AgendaPage() {
     return (
         <Suspense fallback={
             <div className="flex h-screen items-center justify-center bg-slate-950">
@@ -1747,3 +1748,4 @@ export default function AgendaPage() {
         </Suspense>
     );
 }
+export default withAuth(AgendaPage);

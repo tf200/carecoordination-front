@@ -20,7 +20,10 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-  const { login } = useAuth({ autoFetch: false });
+  const { login, Verify2FA } = useAuth({ autoFetch: false });
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [preAuthToken, setPreAuthToken] = useState<string | null>(null);
+  const [otpCode, setOtpCode] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,10 +31,18 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      await login({ email, password }, {
+      const response = await login({ email, password }, {
         displayProgress: true,
         displaySuccess: true,
       });
+
+      if (response.mfaRequired && response.preAuthToken) {
+        setMfaRequired(true);
+        setPreAuthToken(response.preAuthToken);
+        setIsLoading(false);
+        return;
+      }
+
       // Redirect is handled by the auth provider
       router.push(Routes.Common.Home);
     } catch (err) {
@@ -44,6 +55,31 @@ export default function LoginPage() {
         setError(axiosError.message);
       } else {
         setError("An unexpected error occurred. Please try again.");
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleMFAVerification = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!preAuthToken) return;
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      await Verify2FA(preAuthToken, otpCode, {
+        displayProgress: true,
+        displaySuccess: true
+      });
+      router.push(Routes.Common.Home);
+    } catch (err) {
+      const axiosError = err as AxiosError<{ message?: string }>;
+      if (axiosError.response?.data?.message) {
+        setError(axiosError.response.data.message);
+      } else {
+        setError("Invalid code. Please try again.");
       }
     } finally {
       setIsLoading(false);
@@ -145,119 +181,181 @@ export default function LoginPage() {
             </CardHeader>
 
             <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Error Message */}
-                {error && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400"
-                  >
-                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                    <p className="text-sm">{error}</p>
-                  </motion.div>
-                )}
-
-                <div className="space-y-4">
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="space-y-2"
-                  >
-                    <Label htmlFor="email" className="text-slate-300">
-                      E-mailadres
-                    </Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="uw@email.nl"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="pl-10 bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
-                        required
-                      />
-                    </div>
-                  </motion.div>
-
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="space-y-2"
-                  >
-                    <Label htmlFor="password" className="text-slate-300">
-                      Wachtwoord
-                    </Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
-                      <Input
-                        id="password"
-                        type={showPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="pl-10 bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
-                        required
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6 text-slate-500 hover:text-white"
-                        onClick={() => setShowPassword(!showPassword)}
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </div>
-                  </motion.div>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="remember" className="border-slate-700 data-[state=checked]:bg-purple-600" />
-                    <Label
-                      htmlFor="remember"
-                      className="text-sm text-slate-400 cursor-pointer"
+              {mfaRequired ? (
+                <form onSubmit={handleMFAVerification} className="space-y-6">
+                  {/* Error Message */}
+                  {error && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400"
                     >
-                      Onthoud mij
-                    </Label>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="link"
-                    className="text-purple-400 hover:text-purple-300 p-0"
-                  >
-                    Wachtwoord vergeten?
-                  </Button>
-                </div>
-
-                <motion.div
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <Button
-                    type="submit"
-                    className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold h-12"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? (
-                      <motion.div
-                        animate={{ rotate: 360 }}
-                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                        className="h-5 w-5 border-2 border-white border-t-transparent rounded-full"
+                      <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                      <p className="text-sm">{error}</p>
+                    </motion.div>
+                  )}
+                  <div className="space-y-4">
+                    <div className="text-center space-y-2">
+                      <div className="mx-auto w-12 h-12 bg-purple-500/20 rounded-full flex items-center justify-center">
+                        <Lock className="h-6 w-6 text-purple-400" />
+                      </div>
+                      <h3 className="text-lg font-medium text-white">Two-Factor Authentication</h3>
+                      <p className="text-sm text-slate-400">Enter the 6-digit code from your authenticator app.</p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="otp" className="text-slate-300">Authentication Code</Label>
+                      <Input
+                        id="otp"
+                        type="text"
+                        placeholder="123456"
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value)}
+                        className="bg-slate-800 border-slate-700 text-white placeholder:text-slate-500 font-mono tracking-widest text-center text-lg"
+                        maxLength={6}
+                        autoFocus
+                        required
                       />
-                    ) : (
-                      "Inloggen"
-                    )}
+                    </div>
+                  </div>
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    <Button
+                      type="submit"
+                      className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold h-12"
+                      disabled={isLoading}
+                    >
+                      {isLoading ? (
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                          className="h-5 w-5 border-2 border-white border-t-transparent rounded-full"
+                        />
+                      ) : (
+                        "Verify"
+                      )}
+                    </Button>
+                  </motion.div>
+                  <Button type="button" variant="link" className="w-full text-slate-400" onClick={() => setMfaRequired(false)}>
+                    Back to Login
                   </Button>
-                </motion.div>
-              </form>
+                </form>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  {/* Error Message */}
+                  {error && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400"
+                    >
+                      <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                      <p className="text-sm">{error}</p>
+                    </motion.div>
+                  )}
+
+                  <div className="space-y-4">
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="space-y-2"
+                    >
+                      <Label htmlFor="email" className="text-slate-300">
+                        E-mailadres
+                      </Label>
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                        <Input
+                          id="email"
+                          type="email"
+                          placeholder="uw@email.nl"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          className="pl-10 bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
+                          required
+                        />
+                      </div>
+                    </motion.div>
+
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.1 }}
+                      className="space-y-2"
+                    >
+                      <Label htmlFor="password" className="text-slate-300">
+                        Wachtwoord
+                      </Label>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                        <Input
+                          id="password"
+                          type={showPassword ? "text" : "password"}
+                          placeholder="••••••••"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          className="pl-10 bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
+                          required
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6 text-slate-500 hover:text-white"
+                          onClick={() => setShowPassword(!showPassword)}
+                        >
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </div>
+                    </motion.div>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <Checkbox id="remember" className="border-slate-700 data-[state=checked]:bg-purple-600" />
+                      <Label
+                        htmlFor="remember"
+                        className="text-sm text-slate-400 cursor-pointer"
+                      >
+                        Onthoud mij
+                      </Label>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="text-purple-400 hover:text-purple-300 p-0"
+                    >
+                      Wachtwoord vergeten?
+                    </Button>
+                  </div>
+
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    <Button
+                      type="submit"
+                      className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold h-12"
+                      disabled={isLoading}
+                    >
+                      {isLoading ? (
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                          className="h-5 w-5 border-2 border-white border-t-transparent rounded-full"
+                        />
+                      ) : (
+                        "Inloggen"
+                      )}
+                    </Button>
+                  </motion.div>
+                </form>
+              )}
             </CardContent>
 
             <CardFooter className="flex flex-col space-y-4">

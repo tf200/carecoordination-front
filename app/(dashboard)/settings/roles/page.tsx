@@ -45,8 +45,9 @@ import {
     removeRolePermission
 } from "@/lib/services/roles";
 import { Role } from "@/lib/types/roles";
+import withAuth from "@/common/hocs/with-auth";
 
-export default function RolesPage() {
+function RolesPage() {
     const [searchQuery, setSearchQuery] = useState("");
     const [typeFilter, setTypeFilter] = useState<string>("all");
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -424,3 +425,4 @@ export default function RolesPage() {
         </div>
     );
 }
+export default withAuth(RolesPage);

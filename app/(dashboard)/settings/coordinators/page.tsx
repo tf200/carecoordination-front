@@ -43,6 +43,7 @@ import { CoordinatorDetailsDrawer } from "./_components/coordinator-details-draw
 import { PaginationFooter } from "@/components/ui/pagination-footer";
 import { getEmployees, deleteEmployee } from "@/lib/services/employees";
 import { Employee } from "@/lib/types/employees";
+import withAuth from "@/common/hocs/with-auth";
 
 // ============ TYPES ============
 const ContractTypeLabels: Record<string, string> = {
@@ -91,7 +92,7 @@ function employeeToCoordinator(employee: Employee): Coordinator {
 const PAGE_SIZE = 10;
 
 // ============ COMPONENT ============
-export default function CoordinatorsPage() {
+function CoordinatorsPage() {
     const [searchQuery, setSearchQuery] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [isFormDrawerOpen, setIsFormDrawerOpen] = useState(false);
@@ -561,3 +562,4 @@ export default function CoordinatorsPage() {
         </div >
     );
 }
+export default withAuth(CoordinatorsPage);

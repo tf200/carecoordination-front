@@ -50,6 +50,11 @@ export function useAuth({ autoFetch = true }: { autoFetch?: boolean }) {
 			);
 			if (!data)
 				throw new Error(error || message || "An unknown error occurred");
+
+			if (data.mfaRequired) {
+				return data; // Return early if MFA is required, let UI handle it
+			}
+
 			const { accessToken, refreshToken } = data;
 
 			// Save token
@@ -154,29 +159,25 @@ export function useAuth({ autoFetch = true }: { autoFetch?: boolean }) {
 		}
 	};
 
-	const setup2FA = async (options?: ApiOptions) => {
+	const setupMFA = async (options?: ApiOptions) => {
 		const { displayProgress = false, displaySuccess = false } = options || {};
 		try {
-			// Display progress bar
 			if (displayProgress) startProgress();
-			if (!user) {
-				throw new Error("User not authenticated");
-			}
 
 			const { message, success, error, data } = await useApi<{
+				otpAuthUrl: string;
 				secret: string;
-				qr_code_base64: string;
-			}>(ApiRoutes.Auth.Setup2FA, "POST", {}, {});
+			}>(ApiRoutes.Auth.MFA.Setup, "POST", {}, {});
+
 			if (!success || !data)
 				throw new Error(error || message || "An unknown error occurred");
 
-			// Display success message
 			if (displaySuccess) {
-				enqueueSnackbar("2FA setup successfully!", { variant: "success" });
+				enqueueSnackbar("MFA setup initiated!", { variant: "success" });
 			}
 			return data;
 		} catch (err: any) {
-			enqueueSnackbar(err?.response?.data?.message || "2FA setup failed", {
+			enqueueSnackbar(err?.response?.data?.message || "MFA setup failed", {
 				variant: "error",
 			});
 			throw err;
@@ -185,32 +186,56 @@ export function useAuth({ autoFetch = true }: { autoFetch?: boolean }) {
 		}
 	};
 
-	const enable2FA = async (validation_code: string, options?: ApiOptions) => {
+	const enableMFA = async (code: string, options?: ApiOptions) => {
 		const { displayProgress = false, displaySuccess = false } = options || {};
 		try {
-			// Display progress bar
 			if (displayProgress) startProgress();
-			if (!user) {
-				throw new Error("User not authenticated");
-			}
 
-			const { message, success, error, data } = await useApi(
-				ApiRoutes.Auth.Enable2FA,
-				"POST",
-				{},
-				{ validation_code }
-			);
+			const { message, success, error, data } = await useApi<{
+				backupCodes: string[];
+			}>(ApiRoutes.Auth.MFA.Enable, "POST", {}, { code });
+
 			if (!success) {
 				throw new Error(error || message || "An unknown error occurred");
 			}
 
-			// Display success message
 			if (displaySuccess) {
-				enqueueSnackbar("2FA enabled successfully!", { variant: "success" });
+				enqueueSnackbar("MFA enabled successfully!", { variant: "success" });
 			}
+			mutate(); // Refresh user profile to reflect MFA status
 			return data;
 		} catch (err: any) {
-			enqueueSnackbar(err?.response?.data?.message || "2FA enable failed", {
+			enqueueSnackbar(err?.response?.data?.message || "MFA enable failed", {
+				variant: "error",
+			});
+			throw err;
+		} finally {
+			if (displayProgress) stopProgress();
+		}
+	};
+
+	const disableMFA = async (password: string, options?: ApiOptions) => {
+		const { displayProgress = false, displaySuccess = false } = options || {};
+		try {
+			if (displayProgress) startProgress();
+
+			const { message, success, error } = await useApi(
+				ApiRoutes.Auth.MFA.Disable,
+				"POST",
+				{},
+				{ password }
+			);
+
+			if (!success) {
+				throw new Error(error || message || "An unknown error occurred");
+			}
+
+			if (displaySuccess) {
+				enqueueSnackbar("MFA disabled successfully!", { variant: "success" });
+			}
+			mutate(); // Refresh user profile
+		} catch (err: any) {
+			enqueueSnackbar(err?.response?.data?.message || "MFA disable failed", {
 				variant: "error",
 			});
 			throw err;
@@ -230,22 +255,20 @@ export function useAuth({ autoFetch = true }: { autoFetch?: boolean }) {
 			if (displayProgress) startProgress();
 
 			const { message, success, error, data } = await useApi<{
-				access: string;
-				refresh: string;
-				requires_2fa: boolean;
-				temp_token: string;
-			}>(ApiRoutes.Auth.Verify2FA, "POST", {}, { temp_token, validation_code });
+				accessToken: string;
+				refreshToken: string;
+			}>(ApiRoutes.Auth.MFA.Verify, "POST", {}, { code: validation_code, preAuthToken: temp_token });
 			if (!success || !data) {
 				throw new Error(error || message || "An unknown error occurred");
 			}
-			localStorage.setItem("accessToken", data.access);
-			localStorage.setItem("refreshToken", data.refresh);
+			localStorage.setItem("accessToken", data.accessToken);
+			localStorage.setItem("refreshToken", data.refreshToken);
 
 			// Display success message
 			if (displaySuccess) {
 				enqueueSnackbar("2FA verified successfully!", { variant: "success" });
 			}
-			mutate(user);
+			mutate();
 			return data;
 		} catch (err: any) {
 			enqueueSnackbar(
@@ -266,8 +289,9 @@ export function useAuth({ autoFetch = true }: { autoFetch?: boolean }) {
 		logout,
 		error,
 		changePassword,
-		setup2FA,
-		enable2FA,
+		setupMFA,
+		enableMFA,
+		disableMFA,
 		Verify2FA,
 	};
 }

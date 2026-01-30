@@ -6,15 +6,16 @@ export interface Employee {
   gender: string,
   id: string,
   lastName: string,
-  permissions: 
-    {
-      action: string,
-      description: string,
-      id: string,
-      resource: string
-    }[]
+  permissions:
+  {
+    action: string,
+    description: string,
+    id: string,
+    resource: string
+  }[]
   ,
   phoneNumber: string,
   role: string,
-  userId: string
+  userId: string,
+  isTwoFactorEnabled?: boolean
 }

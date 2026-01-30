@@ -25,8 +25,9 @@ import { Bell, ChevronLeft, ChevronRight, CheckCircle, Clock, Trash2, Check } fr
 import { getNotifications, markAllAsRead, markAsRead, deleteNotification } from "@/lib/services/notifications";
 import { Notification } from "@/lib/types/notifications";
 import { useRouter } from "next/navigation";
+import withAuth from "@/common/hocs/with-auth";
 
-export default function NotificationsPage() {
+function NotificationsPage() {
     const router = useRouter();
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [loading, setLoading] = useState(true);
@@ -228,3 +229,4 @@ export default function NotificationsPage() {
         </div>
     );
 }
+export default withAuth(NotificationsPage);

@@ -16,55 +16,120 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Building, 
-  Calendar, 
-  Hash, 
-  Briefcase, 
-  User, 
-  Clock, 
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Building,
+  Calendar,
+  Hash,
+  Briefcase,
+  User,
+  Clock,
   Users,
   Lock,
   ShieldCheck,
   Smartphone,
   Check
 } from "lucide-react";
-import { EmployeeProfile } from "@/lib/types/employees";
+import { useAuth } from "@/hooks/auth/use-auth";
+import withAuth from "@/common/hocs/with-auth";
 
-// Note: Metadata export removed because "use client" doesn't support it in the same file.
-// In a real app, layout.tsx handles metadata or this component is wrapped.
-// For now, we focus on the UI functionality.
-
-// Static data based on user request
-const profileData: EmployeeProfile = {
-  id: "emp_N7d8...",
-  userId: "usr_k92L...",
-  firstName: "Sarah",
-  lastName: "Jansen",
-  email: "sarah.j@care-coordination.com",
-  bsn: "123456789",
-  dateOfBirth: "1988-03-15",
-  phoneNumber: "+31612345678",
-  gender: "female",
-  roleName: "coordinator",
-  
-  contractHours: 32,
-  contractType: "payroll_service",
-  clientCount: 8,
-  
-  locationId: "loc_555...",
-  locationName: "Care Location West",
-  locationAddress: "Hoofdstraat 123",
-  locationPostalCode: "1011 AB",
-};
-
-export default function ProfilePage() {
+function ProfilePage() {
   const [showChangePassword, setShowChangePassword] = useState(false);
-  const [is2FAEnabled, setIs2FAEnabled] = useState(false);
+  // Default to user's status if available, else false
+  const { user, isLoading, setupMFA, enableMFA, disableMFA } = useAuth({ autoFetch: true });
+  const [is2FAEnabled, setIs2FAEnabled] = useState(user?.isTwoFactorEnabled || false);
   const [show2FASetup, setShow2FASetup] = useState(false);
+  const [qrCodeUrl, setQrCodeUrl] = useState("");
+  const [secret, setSecret] = useState("");
+  const [verificationCode, setVerificationCode] = useState("");
+  const [backupCodes, setBackupCodes] = useState<string[]>([]);
+  const [passwordForDisable, setPasswordForDisable] = useState("");
+  const [showDisableDialog, setShowDisableDialog] = useState(false);
+
+  // Sync state with user data when it loads
+  if (user?.isTwoFactorEnabled !== undefined && user.isTwoFactorEnabled !== is2FAEnabled) {
+    setIs2FAEnabled(user.isTwoFactorEnabled);
+  }
+
+  const handleSetupMFA = async () => {
+    try {
+      const data = await setupMFA();
+      if (data) {
+        // The API returns otpAuthUrl, we can generate a QR code from it.
+        // For this demo, let's assume we use a library or a simple QR API.
+        // Using a public QR API for demonstration with the otpAuthUrl or secret.
+        // If the backend returns a base64 image (as per previous type definition `qr_code_base64`), use that.
+        // But the new API spec says otpAuthUrl and secret.
+        // We'll use a QR server for now or the otpAuthUrl if it's a data URL.
+        // Let's assume otpAuthUrl is the `otpauth://...` string.
+        setQrCodeUrl(`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(data.otpAuthUrl)}`);
+        setSecret(data.secret);
+        setShow2FASetup(true);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleEnableMFA = async () => {
+    try {
+      const data = await enableMFA(verificationCode);
+      if (data && data.backupCodes) {
+        setBackupCodes(data.backupCodes);
+        setIs2FAEnabled(true);
+        setShow2FASetup(false); // Close setup, maybe show backup codes dialog
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleDisableMFA = async () => {
+    try {
+      await disableMFA(passwordForDisable);
+      setIs2FAEnabled(false);
+      setShowDisableDialog(false);
+      setPasswordForDisable("");
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto p-6 flex items-center justify-center min-h-[50vh]">
+        <div className="animate-pulse space-y-4 text-center">
+          <div className="h-28 w-28 bg-muted rounded-full mx-auto" />
+          <div className="h-8 w-48 bg-muted rounded mx-auto" />
+          <div className="h-4 w-32 bg-muted rounded mx-auto" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="container mx-auto p-6 flex items-center justify-center min-h-[50vh]">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold">User not found</h2>
+          <p className="text-muted-foreground">Please log in to view your profile.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const profileData = {
+    ...user,
+    roleName: user.role,
+    locationName: "N/A", // Placeholder as API doesn't return this yet
+    locationAddress: "N/A", // Placeholder
+    locationPostalCode: "",
+    contractHours: 0, // Placeholder
+    contractType: "N/A", // Placeholder
+    clientCount: 0, // Placeholder
+  };
 
   return (
     <div className="container mx-auto p-6 space-y-8 max-w-5xl">
@@ -75,7 +140,7 @@ export default function ProfilePage() {
             <Avatar className="h-28 w-28 border-4 border-white dark:border-background shadow-xl ring-2 ring-blue-100 dark:ring-blue-900">
               <AvatarImage src="/api/placeholder/150/150" alt={profileData.firstName} />
               <AvatarFallback className="text-3xl bg-blue-600 text-white">
-                {profileData.firstName[0]}{profileData.lastName[0]}
+                {profileData.firstName?.[0]}{profileData.lastName?.[0]}
               </AvatarFallback>
             </Avatar>
             <div className="space-y-2">
@@ -108,7 +173,7 @@ export default function ProfilePage() {
 
         <TabsContent value="overview" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
+
             {/* Personal Information */}
             <Card className="overflow-hidden border-blue-100 dark:border-blue-900/50 shadow-sm hover:shadow-md transition-shadow gap-0 py-0">
               <CardHeader className="bg-blue-50/50 dark:bg-blue-900/10 border-b border-blue-100 dark:border-blue-900/50 pt-6 pb-4">
@@ -136,7 +201,7 @@ export default function ProfilePage() {
                     <Label className="text-muted-foreground text-xs uppercase tracking-wider font-semibold">Gender</Label>
                     <div className="font-medium capitalize text-foreground">{profileData.gender}</div>
                   </div>
-                   <div className="space-y-1.5">
+                  <div className="space-y-1.5">
                     <Label className="text-muted-foreground text-xs uppercase tracking-wider font-semibold">BSN</Label>
                     <div className="font-medium flex items-center gap-2 text-foreground">
                       <Hash className="h-4 w-4 text-blue-500" />
@@ -144,9 +209,9 @@ export default function ProfilePage() {
                     </div>
                   </div>
                 </div>
-                
+
                 <Separator className="bg-blue-100 dark:bg-blue-900/50" />
-                
+
                 <div className="grid grid-cols-1 gap-6">
                   <div className="space-y-1.5">
                     <Label className="text-muted-foreground text-xs uppercase tracking-wider font-semibold">Email Address</Label>
@@ -178,7 +243,7 @@ export default function ProfilePage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 pb-6">
-                   <div className="space-y-1.5">
+                  <div className="space-y-1.5">
                     <Label className="text-muted-foreground text-xs uppercase tracking-wider font-semibold">Contract Type</Label>
                     <div className="font-medium capitalize text-foreground">
                       {profileData.contractType?.replace('_', ' ')}
@@ -218,7 +283,7 @@ export default function ProfilePage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6 pt-6 pb-6">
-                   <div className="space-y-1.5">
+                  <div className="space-y-1.5">
                     <Label className="text-muted-foreground text-xs uppercase tracking-wider font-semibold">Primary Location</Label>
                     <div className="font-medium flex items-center gap-2 text-foreground">
                       <Building className="h-4 w-4 text-emerald-500" />
@@ -258,30 +323,59 @@ export default function ProfilePage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 pt-6 pb-6">
-              {!show2FASetup && !is2FAEnabled && (
-                 <div className="w-full flex items-center justify-between p-4 border rounded-lg bg-muted/20">
-                    <div className="flex items-center gap-4">
-                      <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
-                        <Smartphone className="h-5 w-5 text-muted-foreground" />
+              {/* Backup Codes Display */}
+              {backupCodes.length > 0 && (
+                <div className="p-4 border border-yellow-200 bg-yellow-50 rounded-lg dark:bg-yellow-900/10 dark:border-yellow-900/30 mb-6">
+                  <h4 className="font-semibold text-yellow-800 dark:text-yellow-200 mb-2">Backup Codes</h4>
+                  <p className="text-sm text-yellow-700 dark:text-yellow-300 mb-4">
+                    Save these codes in a safe place. You can use them to access your account if you lose your authenticator device.
+                  </p>
+                  <div className="grid grid-cols-2 gap-2 font-mono text-sm">
+                    {backupCodes.map((code, i) => (
+                      <div key={i} className="bg-white dark:bg-black/20 p-2 rounded border border-yellow-100 dark:border-yellow-900/20 text-center">
+                        {code}
                       </div>
-                      <div>
-                        <p className="font-medium">Authenticator App</p>
-                        <p className="text-sm text-muted-foreground">Use Google Authenticator or similar apps.</p>
-                      </div>
+                    ))}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="mt-4 w-full"
+                    onClick={() => setBackupCodes([])}
+                  >
+                    I have saved them
+                  </Button>
+                </div>
+              )}
+
+              {!is2FAEnabled && !show2FASetup && (
+                <div className="w-full flex items-center justify-between p-4 border rounded-lg bg-muted/20">
+                  <div className="flex items-center gap-4">
+                    <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
+                      <Smartphone className="h-5 w-5 text-muted-foreground" />
                     </div>
-                    <Button onClick={() => setShow2FASetup(true)}>Setup</Button>
-                 </div>
+                    <div>
+                      <p className="font-medium">Authenticator App</p>
+                      <p className="text-sm text-muted-foreground">Use Google Authenticator or similar apps.</p>
+                    </div>
+                  </div>
+                  <Button onClick={handleSetupMFA}>Setup</Button>
+                </div>
               )}
 
               {show2FASetup && !is2FAEnabled && (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   className="space-y-6 overflow-hidden"
                 >
                   <div className="w-full flex flex-col md:flex-row gap-6 items-center md:items-start p-6 border rounded-xl bg-muted/10">
                     <div className="bg-white p-2 rounded-lg shadow-sm shrink-0">
-                       <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=otpauth://totp/CareCoordination:sarah.j?secret=JBSWY3DPEHPK3PXP&issuer=CareCoordination" alt="QR Code" className="h-32 w-32" />
+                      {qrCodeUrl ? (
+                        <img src={qrCodeUrl} alt="QR Code" className="h-32 w-32" />
+                      ) : (
+                        <div className="h-32 w-32 bg-gray-200 animate-pulse rounded" />
+                      )}
                     </div>
                     <div className="space-y-4 flex-1 min-w-0">
                       <div>
@@ -289,12 +383,19 @@ export default function ProfilePage() {
                         <p className="text-sm text-muted-foreground">
                           Open your authenticator app (like Google Authenticator) and scan this QR code.
                         </p>
+                        {secret && <p className="text-xs text-muted-foreground mt-1 font-mono">Secret: {secret}</p>}
                       </div>
                       <div>
                         <h4 className="font-medium mb-2">2. Enter Code</h4>
                         <div className="flex flex-col sm:flex-row gap-2">
-                          <Input placeholder="123456" className="font-mono tracking-widest w-full sm:w-[140px]" maxLength={6} />
-                          <Button onClick={() => { setIs2FAEnabled(true); setShow2FASetup(false); }} className="bg-orange-600 hover:bg-orange-700 text-white w-full sm:w-auto">
+                          <Input
+                            placeholder="123456"
+                            className="font-mono tracking-widest w-full sm:w-[140px]"
+                            maxLength={6}
+                            value={verificationCode}
+                            onChange={(e) => setVerificationCode(e.target.value)}
+                          />
+                          <Button onClick={handleEnableMFA} className="bg-orange-600 hover:bg-orange-700 text-white w-full sm:w-auto">
                             Verify & Enable
                           </Button>
                         </div>
@@ -309,9 +410,23 @@ export default function ProfilePage() {
                 <div className="w-full flex items-center gap-3 text-green-600 bg-green-50 dark:bg-green-900/10 p-4 rounded-lg border border-green-100 dark:border-green-900/30">
                   <Check className="h-5 w-5" />
                   <span className="font-medium">Your account is secured with two-factor authentication.</span>
-                  <Button variant="ghost" size="sm" onClick={() => setIs2FAEnabled(false)} className="ml-auto text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20">
-                    Disable
-                  </Button>
+                  {showDisableDialog ? (
+                    <div className="flex items-center gap-2 ml-auto">
+                      <Input
+                        type="password"
+                        placeholder="Confirm Password"
+                        className="h-8 w-32 md:w-48 text-sm bg-white dark:bg-black/20"
+                        value={passwordForDisable}
+                        onChange={(e) => setPasswordForDisable(e.target.value)}
+                      />
+                      <Button size="sm" variant="destructive" onClick={handleDisableMFA}>Confirm</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setShowDisableDialog(false)}>Cancel</Button>
+                    </div>
+                  ) : (
+                    <Button variant="ghost" size="sm" onClick={() => setShowDisableDialog(true)} className="ml-auto text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20">
+                      Disable
+                    </Button>
+                  )}
                 </div>
               )}
             </CardContent>
@@ -374,3 +489,4 @@ export default function ProfilePage() {
     </div>
   );
 }
+export default withAuth(ProfilePage);

@@ -5,6 +5,8 @@ export type LoginInput = {
 export type LoginResponse = {
     accessToken: string;
     refreshToken: string;
+    mfaRequired?: boolean;
+    preAuthToken?: string;
 };
 export type RefreshResponse = {
     accessToken: string;
