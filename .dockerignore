@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.vscode
+.env*.local
+npm-debug.log
+README.md
+AGENTS.md
+PAGE_SUMMARIES.md
+API.md

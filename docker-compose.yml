@@ -1,0 +1,10 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - NEXT_PUBLIC_BACKEND_URL=https://demo-api.loket.site
+    ports:
+      - "4654:3000"
+    restart: always
